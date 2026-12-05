@@ -1,0 +1,141 @@
+---
+slug: web-chat-vs-desktop-app
+title: "AI에게 일 잘 시키기: 웹 채팅 대신 왜 데스크톱 앱을 쓸까"
+description: 웹 채팅은 내 컴퓨터의 파일을 볼 수 없어서 결과를 직접 옮겨 붙여야 합니다. 데스크톱 앱은 허락한 폴더의 파일을 직접 읽고 고칩니다. 같은 일을 두 화면에서 시켜 보고 차이를 설명합니다.
+keywords:
+  - ai
+  - ai agent
+  - desktop app
+# 같은 날 쓴 시리즈 글 중 가장 위에 오도록 시각을 붙인다.
+date: 2026-12-05T12:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+draft: true
+---
+import { AgentLoop, ChatSimulator, SeriesList, TransferFlow, agentLoop, editDocDesktop, editDocDesktopFlow, editDocWeb, editDocWebFlow, sortMeetingNotes, sortMeetingNotesFlow } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+## Introduction
+
+AI를 통해 작업하려면 데스크톱 앱이 필요합니다. 일반 채팅으로 AI를 많이 써 봤어도, 실제로 컴퓨터에서 데스크톱 앱으로 써 본 사람은 현저히 적다고 생각합니다.
+
+물론 채팅까지만 필요한 사람도 있겠지만, 데스크톱 앱을 써 보고 채팅만 쓰기로 결정하지는 않았으리라 생각합니다.
+
+단순히 웹보다 앱이 좋아서 추천하는 것은 아닙니다. 아래에서 설명할 경험들이 앱에서 가능하기 때문입니다. 데스크톱 앱은 [Claude](https://claude.com/download)와 [Codex](https://learn.chatgpt.com/docs/app)(ChatGPT 데스크톱 앱 안에 있습니다)에서 내려받을 수 있습니다.
+
+AI 모델은 달라지지 않는데, 웹에서 쓸 때와 앱에서 쓸 때 무엇이 다를까요? 이 글에서는 내 컴퓨터에 있는 파일을 고치는 같은 일을 웹 채팅과 데스크톱 앱에 각각 시켜 봅니다. 그다음에는 파일을 읽고 쓸 수 있는 AI가 어디까지 하는지 봅니다.
+
+:::note[Question]
+
+같은 AI인데 왜 웹 채팅 대신 데스크톱 앱을 쓸까?
+
+:::
+
+<!--truncate-->
+
+{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts에 글을 더하면 위아래에 같이 나온다. */}
+<SeriesList boxed />
+
+## 웹 채팅으로 문서 고치기
+
+내 컴퓨터에 있는 송년회 안내문을 AI에게 고쳐 달라고 해 보겠습니다. 왼쪽은 웹 채팅, 오른쪽은 내 컴퓨터의 파일입니다. 빛나는 버튼을 따라 눌러 보세요.
+
+<Figure index={1} title="웹 채팅으로 안내문 고치기" align="stretch">
+  <ChatSimulator scenario={editDocWeb} />
+</Figure>
+
+AI는 내 파일을 볼 수 없어서, 먼저 파일 내용을 복사해 채팅에 붙여 넣었습니다. 고친 결과도 채팅에 글로 왔기 때문에, 다시 복사해서 파일에 붙여 넣었습니다. 두 번째 요청 뒤에도 답을 복사해 파일에 붙여 넣었습니다. 결과는 맞지만 손으로 세 번 붙여 넣었습니다. 한 일을 순서대로 펼치면 이렇습니다.
+
+<Figure index={2} title="웹 채팅으로 고칠 때의 작업 순서" align="stretch">
+  <TransferFlow data={editDocWebFlow} />
+</Figure>
+
+열 단계 중 AI가 한 일은 두 번 답한 것뿐입니다. 나머지 여덟 단계는 파일과 채팅을 오가며 내가 했습니다.
+
+파일을 붙여 넣는 대신 첨부할 수도 있습니다. 그래도 AI가 고친 결과는 채팅 안에서 글이나 내려받을 파일로 옵니다. 그것을 내 파일에 옮기는 일은 여전히 내 몫입니다.
+
+## 데스크톱 앱으로 같은 일 시키기
+
+이번에는 같은 파일, 같은 요청을 데스크톱 앱에 시킵니다. 앱에는 작업할 폴더가 정해져 있습니다.
+
+<Figure index={3} title="데스크톱 앱으로 안내문 고치기" align="stretch">
+  <ChatSimulator scenario={editDocDesktop} />
+</Figure>
+
+AI가 폴더의 파일을 직접 읽고, 고치기 전에 허락을 물었습니다. 허락하자 파일이 바로 바뀌었고, 바뀐 줄이 표시됐습니다. 두 번째 요청도 같았습니다. 이번에는 아무것도 붙여 넣지 않았습니다. 바뀐 곳을 확인만 했습니다. 같은 양식으로 펼치면 이렇습니다.
+
+<Figure index={4} title="데스크톱 앱으로 고칠 때의 작업 순서" align="stretch">
+  <TransferFlow data={editDocDesktopFlow} />
+</Figure>
+
+내가 한 일은 요청과 허락, 마지막 확인뿐입니다. 파일을 읽고 고치는 일은 AI가 했고, 붙여 넣은 횟수는 0입니다.
+
+## 왜 다를까
+
+웹 채팅은 내 컴퓨터의 파일에 접근할 수 없습니다. 그래서 AI는 내가 대화에 붙여 넣거나 첨부한 것만 봅니다. ChatGPT 도움말은 대화에 첨부한 파일로 작업한다고 설명하고([Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq)), Claude 도움말은 채팅에서 만든 파일을 대화에서 내려받는다고 안내합니다([Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
+
+데스크톱 앱은 내가 고른 폴더의 파일을 직접 읽고 씁니다. 지금까지 AI라고 부른 것은 둘로 나뉩니다. 내 컴퓨터에서 실행되는 앱과, 앱이 물어보는 AI 모델입니다. Figure 3에서 안내문을 고칠 때 둘 사이에 오간 일을 펼치면 이렇습니다.
+
+<Figure index={5} title="데스크톱 앱이 AI 모델과 주고받는 일" align="stretch">
+  <AgentLoop data={agentLoop} />
+</Figure>
+
+나는 앱에 요청하고 허락만 했습니다. 앱이 요청을 모델에게 전하고, 모델이 파일을 읽거나 고쳐 달라고 하면 앱이 직접 처리한 뒤 결과를 다시 넘깁니다. 파일을 고치기 전에는 앱이 나에게 먼저 묻습니다. 모델이 더 시킬 일이 없으면 앱이 답을 보여 줍니다. 이렇게 모델이 할 일을 정하고 앱이 파일을 읽고 고치며 일하는 AI를 AI Agent라고 부릅니다. 이 흐름은 OpenAI가 Codex의 작동 방식을 설명한 글을 바탕으로 그렸습니다([Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop)).
+
+웹과 앱의 차이처럼 보이지만, 실제 차이는 AI가 내 파일을 직접 읽고 쓸 수 있느냐입니다.
+
+다만 요즘 데스크톱 앱에는 두 가지 화면이 함께 있는 경우가 많습니다.
+
+- 채팅 화면은 웹 채팅과 같습니다. 파일은 첨부해서 보내고, 결과는 내려받습니다.
+- 작업 화면은 내가 연결한 폴더의 파일을 직접 읽고 고칩니다. 이름은 앱마다 다릅니다. Claude는 [Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), ChatGPT 데스크톱 앱은 [로컬 프로젝트](https://learn.chatgpt.com/docs/projects)라고 부릅니다.
+
+데스크톱 앱을 설치했다면, 폴더를 연결해 파일을 직접 고칠 수 있는 쪽을 골라 써야 합니다.
+
+## 파일을 읽고 쓸 수 있으면 어디까지 할까
+
+안내문 하나를 고치는 일은 웹 채팅으로도 몇 번 옮기면 끝납니다. 이번에는 붙여 넣어서는 하기 어려운 일을 데스크톱 앱에 시켜 봅니다. 폴더에 11월 회의록 10개가 있습니다. 여기서 내 할 일만 모아 마감과 우선순위를 붙이고, 회의록에도 표시해 달라고 합니다.
+
+<Figure index={6} title="데스크톱 앱으로 회의록에서 할 일 모으기" align="stretch">
+  <ChatSimulator scenario={sortMeetingNotes} />
+</Figure>
+
+AI는 먼저 회의록 10개를 모두 읽었습니다. 담당자가 나로 적힌 일 8개를 찾았습니다. 11월 9일 회의에서 정한 요구사항 문서 마감이 11월 23일 회의에서 미뤄진 것도 찾아, 바뀐 마감을 적었습니다. 회의록 두 개를 같이 읽어야 알 수 있는 내용입니다.
+
+그다음에는 두 곳에 썼습니다. 새 파일 `할 일.docx`를 만들었고, 회의록 8개에서는 내 할 일에 형광펜을 칠하고 번호를 붙였습니다. 마감이 없는 할 일은 다른 색으로 칠했습니다. 할 일 목록만이라면 웹 채팅도 답으로 줄 수 있습니다. 하지만 회의록 8개에 표시를 남기려면 내가 파일을 하나씩 열어 칠해야 합니다. 데스크톱 앱은 그 표시까지 원래 파일에 직접 남깁니다.
+
+고객사가 견적서 마감을 당겼다고 한 줄 말하자, AI는 할 일 목록과 고객사 미팅 회의록을 같이 고쳤습니다. 앞에서처럼 작업 순서로 펼치면 이렇습니다.
+
+<Figure index={7} title="회의록에서 할 일을 모을 때의 작업 순서" align="stretch">
+  <TransferFlow data={sortMeetingNotesFlow} />
+</Figure>
+
+AI가 한 네 단계에서 파일 10개를 읽고, 1개를 새로 만들고 8개를 고쳤습니다. 이번에도 내가 한 일은 요청과 허락, 마지막 확인뿐입니다.
+
+## 정리
+
+같은 AI라도 내 파일에 손이 닿느냐에 따라 일하는 방식이 달라집니다.
+
+- 웹 채팅은 내 컴퓨터에 접근할 수 없습니다. 파일을 옮겨 오고 결과를 옮겨 가는 일은 내 몫입니다.
+- 데스크톱 앱은 허락한 폴더의 파일을 직접 읽고 고칩니다. 나는 바뀐 곳을 확인합니다.
+- 파일에 손이 닿으면 AI는 여러 파일을 같이 읽고, 정리한 결과를 새 파일과 원래 파일에 함께 남깁니다.
+- 데스크톱 앱 안에도 채팅 화면이 따로 있습니다. 폴더를 연결해 파일을 직접 고치는 화면을 골라 써야 합니다.
+
+AI Agent의 기본은 파일을 읽고 쓰는 것입니다.
+
+:::tip[Answer]
+
+웹 채팅은 내 파일을 볼 수 없어서 결과를 채팅으로 주고, 옮겨 붙이는 일은 내 몫입니다. 데스크톱 앱은 허락한 폴더의 파일을 직접 읽고 고칩니다. 여러 파일을 읽어 정리하고, 그 결과를 새 파일과 원래 파일에 남깁니다. 나는 바뀐 곳을 확인하면 됩니다. AI Agent는 이렇게 파일을 읽고 쓰는 것에서 시작합니다.
+
+:::
+
+## 시리즈 글
+
+<SeriesList />
+
+## Reference
+
+- [Get started with Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) (Claude 도움말)
+- [Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude) (Claude 도움말)
+- [Projects and chats](https://learn.chatgpt.com/docs/projects) (ChatGPT 문서)
+- [Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq) (OpenAI 도움말)
+- [Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop) (OpenAI 엔지니어링 블로그)
