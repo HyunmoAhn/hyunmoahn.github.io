@@ -24,6 +24,5 @@ export const aiSeriesPosts: SeriesPost[] = [
   {
     slug: 'web-chat-vs-desktop-app',
     title: { ko: '웹 채팅 대신 데스크톱 앱 쓰기', en: 'A desktop app instead of web chat' },
-    draft: true,
   },
 ];

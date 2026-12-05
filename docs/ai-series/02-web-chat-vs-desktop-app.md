@@ -30,7 +30,7 @@ description: (본문을 쓴 뒤 한 문장으로)
 keywords: [ai, ai agent, desktop app]
 authors: HyunmoAhn
 tags: [ai, blog]
-draft: true
+draft: false (2026-12-05 공개)
 ```
 
 - 파일: `blog/YYYY-MM-DD-web-chat-vs-desktop-app.mdx`. 영어판은 `i18n/en/docusaurus-plugin-content-blog/`에 같은 이름으로.
