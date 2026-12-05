@@ -30,6 +30,24 @@ module.exports = () => ({
   },
   themes: ['@docusaurus/theme-mermaid'],
   clientModules: [require.resolve('./src/postListOrigin.ts')],
+  // Google AdSense: site ownership meta + Auto ads script. Skipped in TEST mode (Argos screenshots).
+  headTags:
+    process.env.MODE === 'TEST'
+      ? []
+      : [
+          {
+            tagName: 'meta',
+            attributes: { name: 'google-adsense-account', content: 'ca-pub-2435899767004980' },
+          },
+          {
+            tagName: 'script',
+            attributes: {
+              async: 'true',
+              src: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2435899767004980',
+              crossorigin: 'anonymous',
+            },
+          },
+        ],
   customFields: {
     gameRouteBasePath: GAME_ROUTE_BASE_PATH,
     gameTitle: GAME_TITLE,
