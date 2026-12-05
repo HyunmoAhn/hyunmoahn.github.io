@@ -1,0 +1,6 @@
+// Each post item is wrapped in its own Radix <Theme>. With no parent Theme it
+// becomes a root theme, and Radix gives root themes `min-height: 100dvh`, which
+// leaves empty space under every post shorter than the viewport on list pages.
+.theme:global(.radix-themes) {
+  min-height: auto;
+}
