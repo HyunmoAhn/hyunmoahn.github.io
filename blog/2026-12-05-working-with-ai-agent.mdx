@@ -1,0 +1,46 @@
+---
+slug: working-with-ai-agent
+title: "AI에게 일 잘 시키기: 왜 그렇게 써야 할까"
+description: 흔히 듣는 AI Agent 사용법과 실제로 일하며 익힌 패턴을, 왜 그렇게 쓰는지와 함께 정리하는 시리즈를 소개한다.
+keywords:
+  - ai
+  - ai agent
+authors: HyunmoAhn
+tags: [ai, blog]
+draft: true
+---
+import { ChatSimulator, intro } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+## Introduction
+
+AI를 어떻게 쓰라는 말은 많다. "주제가 바뀌면 새 채팅을 열어라", "매번 하는 말은 지침에 적어 둬라" 같은 것들이다. 이미 그렇게 쓰는 사람도 있고, 따로 생각해 본 적 없이 그렇게 해 온 사람도 있다.
+
+이 시리즈는 그런 말들과 함께 AI Agent와 실제로 일하며 익힌 노하우와 패턴을 하나씩 소개한다. 대부분 당연하거나 어디선가 들어 본 이야기일 것이다. 그래도 이유를 알고 쓰는 것과 모르고 따라 하는 것은 다르다고 생각해서 정리했다.
+
+AI Agent를 한 번도 써 보지 않은 사람에게 도움이 되도록 썼다. AI Agent는 묻는 말에 답만 하는 채팅과 달리, 내 파일을 읽고 연결해 둔 도구를 써서 직접 일을 하는 AI다.
+
+<!--truncate-->
+
+## AI Agent와 일하는 모습
+
+AI Agent는 문서를 만들거나 메일을 보내기 전에 보통 해도 되는지 먼저 묻는다. 시리즈 글마다 아래와 같은 채팅 화면이 나온다. 빛나는 버튼을 따라 눌러 보자.
+
+<Figure index={1} title="AI Agent에게 회의 정리와 출장 준비 맡기기" align="stretch">
+  <ChatSimulator scenario={intro} />
+</Figure>
+
+:::info[채팅 화면 안내]
+
+- 실제 AI가 아니라 미리 정해 둔 장면이다.
+- 글에 따라 몇 시간 걸리는 대화를 클릭 몇 번으로 줄였다.
+- 화면의 토큰(AI가 읽고 쓰는 글의 양을 세는 단위) 숫자는 설명용 근사치다. 실제 한도는 앱과 모델마다 다르다.
+- 특정 앱의 사용법이 아니다. 화면은 여러 데스크톱 AI 앱을 섞어 만들었다.
+
+:::
+
+## 시리즈 글
+
+위 장면에서는 일이 잘 풀렸다. 시리즈의 각 글은 같은 화면에서 일이 꼬이는 장면부터 본다. 글마다 흔히 듣는 말 하나를 골라, 왜 그렇게 써야 하는지 직접 겪어 본다.
+
+{/* 공개된 글이 생기면 여기에 목록을 단다. */}
