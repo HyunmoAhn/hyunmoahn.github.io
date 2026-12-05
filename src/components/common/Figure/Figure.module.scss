@@ -16,6 +16,8 @@
     margin: 10px 0 15px;
 
     .indexing {
+      flex-shrink: 0;
+      white-space: nowrap;
       font-weight: 700;
       color: var(--color-gray-darker);
     }
