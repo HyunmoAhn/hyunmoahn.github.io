@@ -9,7 +9,7 @@ authors: HyunmoAhn
 tags: [ai, blog]
 draft: true
 ---
-import { ChatSimulator, introEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { ChatSimulator, SeriesList, introEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
 ## Introduction
@@ -27,6 +27,9 @@ What this series covers is what stayed while everything else changed week to wee
 I wrote this with people trying AI for the first time in mind. You can follow along even if you have never used an AI agent. Unlike a chat that only answers what you ask, an AI agent is an AI that reads your files and uses the tools you have connected to do the work itself.
 
 <!--truncate-->
+
+{/* Add a post to src/code-snippet/aiChatSimulator/series/series.ts and it shows up here and below. */}
+<SeriesList current="working-with-ai-agent" boxed />
 
 ## Working with an AI agent
 
@@ -49,4 +52,4 @@ Before it creates a document or sends an email, an AI agent usually asks you fir
 
 In the scene above, everything went smoothly. Each post in the series starts from a scene on the same screen where things go wrong. Each one picks a piece of common advice and lets you see for yourself why it holds.
 
-{/* Add the list here once posts are published. */}
+<SeriesList current="working-with-ai-agent" />

@@ -9,7 +9,7 @@ authors: HyunmoAhn
 tags: [ai, blog]
 draft: true
 ---
-import { ChatSimulator, intro } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { ChatSimulator, SeriesList, intro } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
 ## Introduction
@@ -27,6 +27,9 @@ AI의 흐름은 막을 수 없습니다. 많은 사람들이 AI를 사용하면�
 AI를 처음 시도하는 사람을 생각하며 썼습니다. AI Agent를 한 번도 써 보지 않았어도 따라올 수 있습니다. AI Agent는 묻는 말에 답만 하는 채팅과 달리, 내 파일을 읽고 연결해 둔 도구를 써서 직접 일을 하는 AI입니다.
 
 <!--truncate-->
+
+{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts에 글을 더하면 위아래에 같이 나온다. */}
+<SeriesList current="working-with-ai-agent" boxed />
 
 ## AI Agent와 일하는 모습
 
@@ -49,4 +52,4 @@ AI Agent는 문서를 만들거나 메일을 보내기 전에 보통 해도 되�
 
 위 장면에서는 일이 잘 풀렸습니다. 시리즈의 각 글은 같은 화면에서 일이 꼬이는 장면부터 봅니다. 글마다 흔히 듣는 말 하나를 골라, 왜 그렇게 써야 하는지 직접 겪어 봅니다.
 
-{/* 공개된 글이 생기면 여기에 목록을 단다. */}
+<SeriesList current="working-with-ai-agent" />

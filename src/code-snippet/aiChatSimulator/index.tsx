@@ -4,4 +4,5 @@ export { splitByTopicBadEn, splitByTopicGoodEn } from './scenarios/splitByTopic.
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';
+export { SeriesList } from './series/SeriesList';
 export type * from './types';

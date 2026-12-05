@@ -50,6 +50,13 @@
   "aiChatSimulator.messageList.typing": {
     "message": "Writing a reply"
   },
+  "aiChatSimulator.series.current": {
+    "message": "(this post)",
+    "description": "Marks the post being read"
+  },
+  "aiChatSimulator.series.title": {
+    "message": "Putting AI to Work series"
+  },
   "aiChatSimulator.sidebar.ariaLabel": {
     "message": "Chat list"
   },

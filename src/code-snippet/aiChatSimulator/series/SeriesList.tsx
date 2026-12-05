@@ -1,0 +1,66 @@
+import Link from '@docusaurus/Link';
+import Translate, { translate } from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { aiSeriesPosts } from './series';
+import style from './SeriesList.module.scss';
+
+export interface SeriesListProps {
+  /** Slug of the post that shows the list. It is marked instead of linked. */
+  current: string;
+  /** Wraps the list in a titled box, for a spot that has no heading of its own. */
+  boxed?: boolean;
+}
+
+/**
+ * The series' post list. Renders nothing until another post besides the current one is in
+ * `aiSeriesPosts`, so a post can hold the spot before the rest of the series is published.
+ */
+export const SeriesList = ({ current, boxed }: SeriesListProps) => {
+  const { currentLocale } = useDocusaurusContext().i18n;
+  const lang = currentLocale === 'en' ? 'en' : 'ko';
+
+  if (!aiSeriesPosts.some((post) => post.slug !== current)) {
+    return null;
+  }
+
+  const list = (
+    <ol className={style.list}>
+      {aiSeriesPosts.map((post) => (
+        <li key={post.slug}>
+          {post.slug === current ? (
+            <span className={style.current}>
+              {post.title[lang]}{' '}
+              <Translate
+                id="aiChatSimulator.series.current"
+                description="Marks the post being read"
+              >
+                (이 글)
+              </Translate>
+            </span>
+          ) : (
+            <Link to={`/${post.slug}`}>{post.title[lang]}</Link>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+
+  if (!boxed) {
+    return list;
+  }
+
+  return (
+    <nav
+      className={style.box}
+      aria-label={translate({
+        id: 'aiChatSimulator.series.title',
+        message: 'AI에게 일 잘 시키기 시리즈',
+      })}
+    >
+      <div className={style.title}>
+        <Translate id="aiChatSimulator.series.title">AI에게 일 잘 시키기 시리즈</Translate>
+      </div>
+      {list}
+    </nav>
+  );
+};
