@@ -36,7 +36,7 @@ export const SeriesList = ({ boxed }: SeriesListProps) => {
                 id="aiChatSimulator.series.current"
                 description="Marks the post being read"
               >
-                (이 글)
+                (현재 글)
               </Translate>
             </span>
           ) : (
