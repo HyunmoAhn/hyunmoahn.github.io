@@ -48,7 +48,3 @@ export const contextTokens = (chatSteps: Step[]) => {
   const lastCompact = chatSteps.map((step) => step.kind).lastIndexOf('compact');
   return chatSteps.slice(Math.max(lastCompact, 0)).reduce((sum, step) => sum + step.tokens, 0);
 };
-
-/** The caption for a stop: the last note among the steps shown so far. */
-export const latestNote = (shown: Step[], intro: string) =>
-  [...shown].reverse().find((step) => step.note)?.note ?? intro;

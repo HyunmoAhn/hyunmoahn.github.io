@@ -1,0 +1,75 @@
+.titleBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 36px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--chat-border);
+  background: var(--ifm-color-emphasis-200);
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+
+  span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+}
+
+.close {
+  background: #ff5f57;
+}
+
+.minimize {
+  background: #febc2e;
+}
+
+.zoom {
+  background: #28c840;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--chat-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  justify-self: end;
+  gap: 2px;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chat-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--ifm-color-emphasis-300);
+    color: var(--ifm-font-color-base);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+/* The scenario has ended; restart is the only thing left to press. */
+.called {
+  background: var(--blog-accent-soft, var(--ifm-color-emphasis-300));
+  color: var(--ifm-color-primary);
+}

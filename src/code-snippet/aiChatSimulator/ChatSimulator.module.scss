@@ -27,12 +27,15 @@
 }
 
 .window {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
   border: 1px solid var(--chat-border);
   border-radius: var(--blog-radius-lg, 16px);
   background: var(--chat-surface);
   overflow: hidden;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
 }
 
 .main {
@@ -43,7 +46,7 @@
 
 /* The sidebar folds into a strip on top; see the sidebar's own styles. */
 @container (max-width: 520px) {
-  .window {
+  .body {
     grid-template-columns: minmax(0, 1fr);
   }
 }

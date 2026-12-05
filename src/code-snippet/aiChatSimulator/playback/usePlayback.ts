@@ -7,7 +7,6 @@ import {
   initialRevealedCount,
   isAwaitingApproval,
   isReaderStep,
-  latestNote,
   needsApproval,
 } from './steps';
 
@@ -29,29 +28,45 @@ export interface Playback {
   /** True while the AI writes a reply in the chat on screen. */
   typing: boolean;
   action: ReaderAction | undefined;
-  caption: string;
-  canRestart: boolean;
+  /** True once the reader has done something, so there is a stop to go back to. */
+  canGoBack: boolean;
   send: () => void;
   openNewChat: () => void;
+  /** Undoes the reader's last action and returns to the stop before it. */
+  goBack: () => void;
   restart: () => void;
+}
+
+/** Where the scenario stood when it last waited for the reader. */
+interface Stop {
+  revealed: number;
+  openedTabIds: string[];
+  answered: number[];
+  activeTabId: string;
 }
 
 /**
  * Plays a scenario. Steps the reader triggers (send, new chat, switching chats, approvals) wait for
  * a click; the AI's side plays on its own until the next one.
  */
-export const usePlayback = ({ tabs, steps, intro }: Scenario): Playback => {
+export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
   const defaultTabId = tabs[0].id;
   const tabOf = (step: Step) => step.tabId ?? defaultTabId;
   const initialRevealed = initialRevealedCount(steps);
+  const firstStop: Stop = {
+    revealed: initialRevealed,
+    openedTabIds: [],
+    answered: [],
+    activeTabId: defaultTabId,
+  };
 
   const [revealed, setRevealed] = useState(initialRevealed);
   const [playing, setPlaying] = useState(false);
-  // While steps play, the caption stays on the last stop so it does not flicker past the reader.
-  const [captionUpTo, setCaptionUpTo] = useState(initialRevealed);
   const [openedTabIds, setOpenedTabIds] = useState<string[]>([]);
   const [answered, setAnswered] = useState<number[]>([]);
   const [activeTabId, setActiveTabId] = useState(defaultTabId);
+  // Stops before each reader action, newest last.
+  const [history, setHistory] = useState<Stop[]>([]);
 
   const shown = steps.slice(0, revealed);
   const next: Step | undefined = steps[revealed];
@@ -87,38 +102,52 @@ export const usePlayback = ({ tabs, steps, intro }: Scenario): Playback => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, revealed, openedTabIds]);
 
-  const play = (from: number) => {
-    setCaptionUpTo(from);
-    setPlaying(true);
+  /** Remembers the current stop before the reader acts on it. */
+  const record = () => setHistory([...history, { revealed, openedTabIds, answered, activeTabId }]);
+
+  const restore = (stop: Stop) => {
+    setPlaying(false);
+    setRevealed(stop.revealed);
+    setOpenedTabIds(stop.openedTabIds);
+    setAnswered(stop.answered);
+    setActiveTabId(stop.activeTabId);
   };
+
+  const play = () => setPlaying(true);
 
   const send = () => {
     if (action?.type !== 'send') return;
+    record();
     setRevealed(revealed + 1);
-    play(revealed);
+    play();
   };
 
   const openNewChat = () => {
     if (action?.type !== 'newChat' || !next) return;
+    record();
     const tabId = tabOf(next);
     setOpenedTabIds([...openedTabIds, tabId]);
     setActiveTabId(tabId);
-    if (!isReaderStep(next)) play(revealed);
+    if (!isReaderStep(next)) play();
   };
 
   const approve = (index: number) => {
     if (action?.type !== 'approve' || action.index !== index) return;
+    record();
     setAnswered([...answered, index]);
-    play(revealed);
+    play();
+  };
+
+  const goBack = () => {
+    if (history.length === 0) return;
+    const previous = history[history.length - 1];
+    setHistory(history.slice(0, -1));
+    restore(previous);
   };
 
   const restart = () => {
-    setPlaying(false);
-    setAnswered([]);
-    setRevealed(initialRevealed);
-    setCaptionUpTo(initialRevealed);
-    setOpenedTabIds([]);
-    setActiveTabId(defaultTabId);
+    setHistory([]);
+    restore(firstStop);
   };
 
   const activeSteps = shown
@@ -139,10 +168,10 @@ export const usePlayback = ({ tabs, steps, intro }: Scenario): Playback => {
     tokensOf: (tabId) => contextTokens(stepsIn(tabId)),
     typing: playing && next?.kind === 'assistant' && tabOf(next) === activeTabId,
     action,
-    caption: latestNote(steps.slice(0, playing ? captionUpTo : revealed), intro),
-    canRestart: playing || revealed !== initialRevealed,
+    canGoBack: history.length > 0,
     send,
     openNewChat,
+    goBack,
     restart,
   };
 };

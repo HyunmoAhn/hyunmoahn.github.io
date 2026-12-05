@@ -21,7 +21,7 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
     case 'switch':
       return `왼쪽에서 "${tabs.find((tab) => tab.id === action.tabId)?.title}" 채팅을 눌러 주세요`;
     case 'done':
-      return '끝까지 봤어요. 아래 ↺ 버튼으로 처음부터 다시 볼 수 있어요';
+      return '끝까지 봤어요. 오른쪽 위 ↺ 버튼으로 처음부터 다시 볼 수 있어요';
     default:
       return '메시지를 입력하세요';
   }

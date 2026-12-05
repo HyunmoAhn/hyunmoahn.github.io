@@ -3,7 +3,6 @@ import { formatTokens } from '../shared/format';
 import style from './ChatHeader.module.scss';
 
 interface ChatHeaderProps {
-  title: string;
   usedTokens: number;
   contextLimit: number;
 }
@@ -14,13 +13,12 @@ const gaugeLevel = (ratio: number) => {
   return style.safe;
 };
 
-/** Chat title and how much of the conversation the AI has to reread. */
-export const ChatHeader = ({ title, usedTokens, contextLimit }: ChatHeaderProps) => {
+/** How much of the conversation the AI has to reread in the chat on screen. */
+export const ChatHeader = ({ usedTokens, contextLimit }: ChatHeaderProps) => {
   const ratio = Math.min(usedTokens / contextLimit, 1);
 
   return (
     <div className={style.header}>
-      <span className={style.title}>{title}</span>
       <div className={style.gauge}>
         <span className={style.label}>대화 분량</span>
         <div

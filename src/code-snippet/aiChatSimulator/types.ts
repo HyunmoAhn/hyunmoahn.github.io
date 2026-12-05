@@ -24,11 +24,6 @@ interface BaseStep {
   tabId?: string;
   /** How much the step adds to the conversation the AI rereads, in tokens. */
   tokens: number;
-  /**
-   * Caption under the chat. It shows when playback stops after this step and waits for the
-   * reader, so only the last note before each stop is read.
-   */
-  note?: string;
 }
 
 export interface UserStep extends BaseStep {
@@ -94,6 +89,4 @@ export interface Scenario {
   steps: Step[];
   /** Tokens at which the context gauge is full. */
   contextLimit: number;
-  /** Caption shown before any step with a note. */
-  intro: string;
 }
