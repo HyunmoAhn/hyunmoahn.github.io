@@ -49,7 +49,13 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
               steps={playback.activeSteps}
               typing={playback.typing}
             />
-            <Composer action={action} tabs={scenario.tabs} onSend={playback.send} />
+            <Composer
+              action={action}
+              tabs={scenario.tabs}
+              mode={scenario.mode}
+              model={scenario.model}
+              onSend={playback.send}
+            />
           </div>
         </div>
       </div>

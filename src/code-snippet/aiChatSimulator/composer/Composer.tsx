@@ -9,6 +9,9 @@ import style from './Composer.module.scss';
 interface ComposerProps {
   action: ReaderAction | undefined;
   tabs: ChatTab[];
+  /** Permission mode, e.g. auto mode. */
+  mode?: string;
+  model?: string;
   onSend: () => void;
 }
 
@@ -29,25 +32,32 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
 
 /**
  * The message box. It already holds the scripted message, so the reader only presses send.
- * When the next move is elsewhere, it says where.
+ * When the next move is elsewhere, it says where. Its height never changes: the text area keeps
+ * three lines, and the toolbar keeps the mode and model slots even when they are empty.
  */
-export const Composer = ({ action, tabs, onSend }: ComposerProps) => {
+export const Composer = ({ action, tabs, mode, model, onSend }: ComposerProps) => {
   const canSend = action?.type === 'send';
 
   return (
     <div className={clsx(style.composer, canSend && style.ready)}>
-      <span className={clsx(style.text, !canSend && style.hint)}>
+      <div className={clsx(style.text, !canSend && style.hint)}>
         {canSend ? commandText(action.step) : hintFor(action, tabs)}
-      </span>
-      <button
-        type="button"
-        className={clsx(style.send, canSend && motion.attention)}
-        onClick={onSend}
-        disabled={!canSend}
-        aria-label="보내기"
-      >
-        <ArrowUp size={16} />
-      </button>
+      </div>
+      <div className={style.toolbar}>
+        <div className={style.slot}>{mode && <span className={style.chip}>{mode}</span>}</div>
+        <div className={clsx(style.slot, style.end)}>
+          {model && <span className={style.chip}>{model}</span>}
+        </div>
+        <button
+          type="button"
+          className={clsx(style.send, canSend && motion.attention)}
+          onClick={onSend}
+          disabled={!canSend}
+          aria-label="보내기"
+        >
+          <ArrowUp size={16} />
+        </button>
+      </div>
     </div>
   );
 };

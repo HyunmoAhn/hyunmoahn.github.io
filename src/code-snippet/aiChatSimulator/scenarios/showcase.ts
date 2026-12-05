@@ -4,6 +4,8 @@ import { Scenario } from '../types';
 export const showcase: Scenario = {
   tabs: [{ id: 'report', title: '주간 보고' }],
   contextLimit: 30000,
+  mode: '매번 허락받기',
+  model: '기본 모델',
   steps: [
     {
       kind: 'instructions',

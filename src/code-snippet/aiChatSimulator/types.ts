@@ -89,4 +89,7 @@ export interface Scenario {
   steps: Step[];
   /** Tokens at which the context gauge is full. */
   contextLimit: number;
+  /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
+  mode?: string;
+  model?: string;
 }
