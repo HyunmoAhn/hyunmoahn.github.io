@@ -1,4 +1,4 @@
-import { Scenario, Step } from '../types';
+import { RereadDiagramData, Scenario, Snapshot, Step } from '../types';
 
 /** English version of splitByTopic.ts. Keep the steps and token counts in step with it. */
 
@@ -47,6 +47,21 @@ const TRIP_REPLY: Step = {
 
 const ADD_HIRING_REQUEST = 'Add "hiring plan" to the meeting agenda and redo it.';
 
+/** The reply to ADD_HIRING_REQUEST after every topic went into one chat. */
+const BAD_FINAL_REPLY: Step = {
+  kind: 'assistant',
+  tokens: 1000,
+  latency: 9.6,
+  content: [
+    { text: 'Monday weekly meeting agenda (60 min)\n\n1. ' },
+    { text: 'Q3 results: revenue $1.2M, up 8%', mark: 'mixed' },
+    { text: ' (15 min)\n2. Hiring plan (15 min)\n3. Project status (15 min)\n4. ' },
+    { text: 'Review the year-end workshop in Jeju', mark: 'mixed' },
+    { text: ' (10 min)\n5. Other items (5 min)' },
+  ],
+  issues: ['30 min → 60 min', 'Training schedule missing', 'Other topics mixed in'],
+};
+
 export const splitByTopicBadEn: Scenario = {
   tabs: [{ id: 'all', title: 'New chat' }],
   contextLimit: 30000,
@@ -79,19 +94,7 @@ export const splitByTopicBadEn: Scenario = {
       tokens: 100,
       text: ADD_HIRING_REQUEST,
     },
-    {
-      kind: 'assistant',
-      tokens: 1000,
-      latency: 9.6,
-      content: [
-        { text: 'Monday weekly meeting agenda (60 min)\n\n1. ' },
-        { text: 'Q3 results: revenue $1.2M, up 8%', mark: 'mixed' },
-        { text: ' (15 min)\n2. Hiring plan (15 min)\n3. Project status (15 min)\n4. ' },
-        { text: 'Review the year-end workshop in Jeju', mark: 'mixed' },
-        { text: ' (10 min)\n5. Other items (5 min)' },
-      ],
-      issues: ['30 min → 60 min', 'Training schedule missing', 'Other topics mixed in'],
-    },
+    BAD_FINAL_REPLY,
   ],
 };
 
@@ -159,4 +162,37 @@ export const splitByTopicGoodEn: Scenario = {
       checks: ['30 min', 'Training schedule', 'Hiring plan'],
     },
   ],
+};
+
+/** The first and the last meeting reply of splitByTopicBadEn, side by side without playback. */
+export const splitByTopicBadSnapshotEn: Snapshot = {
+  title: 'New chat',
+  steps: [
+    { kind: 'user', tokens: 200, text: MEETING_REQUEST },
+    MEETING_REPLY,
+    { kind: 'skip', tokens: 0, text: '30 more turns after the sales summary and the Jeju trip' },
+    { kind: 'user', tokens: 100, text: ADD_HIRING_REQUEST },
+    BAD_FINAL_REPLY,
+  ],
+};
+
+/** What the AI rereads before each meeting-related reply in splitByTopicBadEn. */
+export const splitByTopicRereadEn: RereadDiagramData = {
+  blocks: [
+    { text: 'Meeting', tokens: 200, main: true },
+    { text: 'Reply', tokens: 900, main: true },
+    { text: 'Sales', tokens: 150 },
+    { text: 'Reply', tokens: 700 },
+    { text: 'Trip', tokens: 150 },
+    { text: 'Reply', tokens: 1400 },
+    { text: '30 turns', tokens: 22000, size: 2.4 },
+    { text: 'Add hiring', tokens: 100, main: true, size: 1.4 },
+  ],
+  rows: [
+    { label: '1st reply', count: 1 },
+    { label: '2nd reply', count: 3 },
+    { label: '3rd reply', count: 5 },
+    { label: 'Last reply', count: 8 },
+  ],
+  legend: { main: 'Meeting agenda', other: 'Other topics' },
 };

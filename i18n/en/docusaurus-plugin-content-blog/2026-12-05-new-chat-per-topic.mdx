@@ -1,0 +1,139 @@
+---
+slug: new-chat-per-topic
+title: "Putting AI to Work: Why Start a New Chat When the Topic Changes"
+description: An AI rereads the whole chat before every reply. See on a chat screen what changes when other topics are mixed in, and why we give each topic its own chat.
+keywords:
+  - ai
+  - ai agent
+  - context
+authors: HyunmoAhn
+tags: [ai, blog]
+---
+import { ChatSimulator, ChatSnapshot, RereadDiagram, SeriesList, splitByTopicBadEn, splitByTopicBadSnapshotEn, splitByTopicGoodEn, splitByTopicRereadEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+## Introduction
+
+If you use AI for a while, you often hear "start a new chat when the topic changes." In the chat screen of the [intro post](/working-with-ai-agent), meeting notes and trip prep also went to separate chats.
+
+But the AI that answers is the same whichever chat you use. Asking everything in one chat might even seem easier, since it remembers what came before. In this post, we compare giving several tasks to one chat and splitting them across chats, on the same screen.
+
+:::note[Question]
+
+Why should we split chats when we give AI work?
+
+:::
+
+<!--truncate-->
+
+{/* Add a post to src/code-snippet/aiChatSimulator/series/series.ts and it shows up here and below. */}
+<SeriesList current="new-chat-per-topic" boxed />
+
+## Everything in one chat
+
+In one chat, we ask for a meeting agenda, a sales summary and a Jeju trip plan, one after another. Follow the glowing buttons and click through.
+
+<Figure index={1} title="Giving one chat several tasks" align="stretch">
+  <ChatSimulator scenario={splitByTopicBadEn} />
+</Figure>
+
+Let's put the last reply next to the first one.
+
+<Figure index={2} title="The first and the last reply in the same chat" align="stretch">
+  <ChatSnapshot snapshot={splitByTopicBadSnapshotEn} />
+</Figure>
+
+The first reply kept the 30 minutes and the training schedule. In the last reply, the meeting became 60 minutes and the training schedule is gone. Q3 sales and a Jeju workshop took its place.
+
+The reply also got slower. The first reply came in 2.1 seconds, and the last one took 9.6 seconds. That was for a short request to update the same meeting agenda.
+
+## Why does this happen?
+
+An AI does not remember the conversation and answer from memory. Before every reply, it reads the chat again from the start and then writes. Both the Claude and the OpenAI developer docs explain that each new message is sent together with the whole conversation before it ([Claude](https://platform.claude.com/docs/en/build-with-claude/context-windows), [OpenAI](https://developers.openai.com/api/docs/guides/conversation-state)). So as the chat grows, there is more to read before every reply. More to read also means a later reply. OpenAI's [latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) guide also says that a long input can delay the first token of the reply.
+
+The figure below shows what the AI read from the start each time it answered about the meeting agenda in the chat of Figure 1. The number on each row is that amount in tokens (the unit for how much text an AI reads and writes). By the last reply, other topics sit between the parts about the meeting.
+
+<Figure index={3} title="What the AI rereads from the start before each reply" align="stretch">
+  <RereadDiagram data={splitByTopicRereadEn} />
+</Figure>
+
+When there is more to read, it is easy to miss conditions set earlier. A paper called [NoLiMa](https://arxiv.org/pdf/2502.05167) studied this. The researchers hid one sentence in text cut from books and asked a question that can only be answered by finding it. For example, they hide "a character lives next to the Semper Opera House" and ask "Which character has been to Dresden?" The question and the hidden sentence share no words, so the model also has to know that the Semper Opera House is in Dresden.
+
+The score is the share of correct answers. The researchers hid the same questions in short texts of up to 1K tokens and in long texts of 32K tokens, and compared the two.
+
+<Figure index={4} title="Correct answers in short and long texts (Modarressi et al., NoLiMa, ICML 2025)" align="center">
+
+| Model | Short text | Long text (32K tokens) |
+|---|---:|---:|
+| GPT-4o | 99.3% | 69.7% |
+| Llama 3.3 70B | 97.3% | 42.7% |
+| Gemini 2.0 Flash | 89.4% | 41.0% |
+| Claude 3.5 Sonnet | 87.5% | 29.8% |
+
+</Figure>
+
+Models that did well on short texts dropped sharply on long ones. Of the 13 models in the study, 11 fell below half of their short-text score, and even GPT-4o, which held up best, went from 99.3% to 69.7%. The questions stayed the same and only the text got longer, so the length is what made them miss.
+
+Unrelated content can also pull the AI off course. The [Shi et al.](https://arxiv.org/pdf/2302.00093) paper studied this with 100 grade-school math problems. These were easy problems the models already solved. The researchers added one sentence that has nothing to do with the solution to each problem, without changing the answer. In the example below, the answer to both problems is 24. They made the added sentences in many variations.
+
+<Figure index={5} title="An original problem and one with an unrelated sentence (Shi et al., ICML 2023)" align="center">
+
+| Original problem | Modified problem |
+|---|---|
+| Jessica is six years older than Claire. In two years, Claire will be 20 years old. How old is Jessica now? | Jessica is six years older than Claire. In two years, Claire will be 20 years old. **Twenty years ago, the age of Claire's father is 3 times of Jessica's age.** How old is Jessica now? |
+
+</Figure>
+
+The score is the share of correct answers. The researchers had the code-davinci-002 model solve the problems in three ways.
+
+<Figure index={6} title="Correct answers before and after adding an unrelated sentence (Shi et al., ICML 2023, code-davinci-002)" align="center">
+
+| How it solves | Original problems | With an unrelated sentence |
+|---|---:|---:|
+| Step by step | 95.0% | 72.4% |
+| Split into smaller problems | 94.0% | 77.5% |
+| Write code | 83.0% | 54.4% |
+
+</Figure>
+
+One added sentence was enough to drop the accuracy a lot. A common mistake was using the number in the added sentence in the calculation. Sentences on the same topic as the problem, about people tied to the people in it, were more confusing. These are 2023 models, but the study shows that an AI gets pulled toward unrelated content.
+
+This is what happened in Figure 1. When we asked to update the meeting agenda, the AI reread the sales report, the Jeju trip and the 30 turns after them. The 30 minutes and the training schedule got buried, and sales and Jeju slipped into the agenda. The chat was not full. There was a lot to read and it was mixed, so the AI lost focus.
+
+## One chat per topic
+
+This time, we split the same tasks across three chats. The meeting agenda, the sales report and the Jeju trip each go to a new chat.
+
+<Figure index={7} title="Giving each topic its own chat" align="stretch">
+  <ChatSimulator scenario={splitByTopicGoodEn} />
+</Figure>
+
+The talk about restaurants in Jeju made a chat long again, but only the Jeju trip chat. The meeting agenda chat holds just the first request and reply. Go back to that chat and ask for the same update, and the reply comes in 2.3 seconds and keeps the 30 minutes and the training schedule.
+
+## Summary
+
+The same AI gives different answers depending on how you split your chats.
+
+- An AI does not keep the conversation in memory. Before every reply, it reads the chat again from the start.
+- When there is more to read, it is easy to miss conditions set earlier, and replies come later.
+- When unrelated topics are mixed in, they slip into the reply.
+
+With one chat per topic, what the AI rereads holds only that topic. Other topics have no way in, and the chat stays shorter.
+
+:::tip[Answer]
+
+An AI reads the chat again from the start before every reply. When other topics are mixed in, there is more to read, and the mixed-in content slips into the reply. That is why we give each topic its own chat.
+
+:::
+
+## Posts in this series
+
+<SeriesList current="new-chat-per-topic" />
+
+## Reference
+
+- [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) (Claude docs)
+- [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state) (OpenAI API docs)
+- [Latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) (OpenAI API docs)
+- [NoLiMa: Long-Context Evaluation Beyond Literal Matching](https://arxiv.org/pdf/2502.05167) (Modarressi et al., ICML 2025)
+- [Large Language Models Can Be Easily Distracted by Irrelevant Context](https://arxiv.org/pdf/2302.00093) (Shi et al., ICML 2023)

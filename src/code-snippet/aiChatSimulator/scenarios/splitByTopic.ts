@@ -168,7 +168,11 @@ export const splitByTopicBadSnapshot: Snapshot = {
   steps: [
     { kind: 'user', tokens: 200, text: MEETING_REQUEST },
     MEETING_REPLY,
-    { kind: 'skip', tokens: 0, text: '매출 요약과 제주도 여행 일정을 시킨 뒤 대화가 30번 더 오갔다' },
+    {
+      kind: 'skip',
+      tokens: 0,
+      text: '매출 요약과 제주도 여행 일정을 시킨 뒤 대화가 30번 더 오갔다',
+    },
     { kind: 'user', tokens: 100, text: ADD_HIRING_REQUEST },
     BAD_FINAL_REPLY,
   ],
