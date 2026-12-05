@@ -26,8 +26,8 @@ AI에게 일을 시킬 때 왜 채팅을 나눠야 할까?
 
 <!--truncate-->
 
-{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts에 글을 더하면 위아래에 같이 나온다. */}
-<SeriesList current="new-chat-per-topic" boxed />
+{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts 한 곳에서 관리한다. 이 글은 frontmatter의 slug로 표시된다. */}
+<SeriesList boxed />
 
 ## 한 채팅에 다 시켜 보기
 
@@ -128,7 +128,7 @@ AI는 답할 때마다 그 채팅의 대화를 처음부터 다시 읽습니다.
 
 ## 시리즈 글
 
-<SeriesList current="new-chat-per-topic" />
+<SeriesList />
 
 ## Reference
 

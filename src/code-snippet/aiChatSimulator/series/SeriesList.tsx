@@ -1,22 +1,24 @@
 import Link from '@docusaurus/Link';
 import Translate, { translate } from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { useBlogPost } from '@docusaurus/plugin-content-blog/client';
 import { aiSeriesPosts } from './series';
 import style from './SeriesList.module.scss';
 
 export interface SeriesListProps {
-  /** Slug of the post that shows the list. It is marked instead of linked. */
-  current: string;
   /** Wraps the list in a titled box, for a spot that has no heading of its own. */
   boxed?: boolean;
 }
 
 /**
- * The series' post list. Renders nothing until another post besides the current one is in
- * `aiSeriesPosts`, so a post can hold the spot before the rest of the series is published.
+ * The series' post list. The post showing it is read from the blog post context and marked
+ * instead of linked, so a post only places `<SeriesList />` and never repeats its own slug.
+ * Renders nothing until another post besides the current one is in `aiSeriesPosts`, so a post
+ * can hold the spot before the rest of the series is published.
  */
-export const SeriesList = ({ current, boxed }: SeriesListProps) => {
+export const SeriesList = ({ boxed }: SeriesListProps) => {
   const { currentLocale } = useDocusaurusContext().i18n;
+  const current = useBlogPost().metadata.frontMatter.slug;
   const lang = currentLocale === 'en' ? 'en' : 'ko';
 
   if (!aiSeriesPosts.some((post) => post.slug !== current)) {

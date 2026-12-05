@@ -52,6 +52,8 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 
 `src/code-snippet/aiChatSimulator/`의 `ChatSimulator`는 시리즈 전체가 같이 쓰는 채팅 화면이다. 글마다 `scenarios/`에 시나리오 파일만 더한다. 컴포넌트는 시나리오 데이터(`types.ts`)를 그대로 재생한다. 독자가 보내기, 새 채팅, 허락 같은 버튼을 눌러야 다음 장면으로 넘어간다.
 
+시리즈 목차는 `series/series.ts` 한 곳에서 관리한다. 글에는 `<SeriesList boxed />`(`<!--truncate-->` 바로 아래)와 `<SeriesList />`(끝의 시리즈 글 섹션)만 두고, 지금 글은 frontmatter의 `slug`로 알아서 표시된다. 새 글을 공개할 때 `series.ts`에 한 줄 더하면 모든 글의 위아래 목차가 같이 바뀐다.
+
 새 장면이 필요하면 먼저 기존 step 종류로 표현할 수 있는지 본다. 안 되면 `types.ts`에 step 종류를 더하고 재생 로직(`playback/`)과 화면을 같이 고친다.
 
 화면 문구는 `translate()`로 감싸고(id는 `aiChatSimulator.`로 시작) 영어를 `i18n/en/code.json`에 넣는다. 시나리오는 대사가 곧 내용이라 번역 키를 쓰지 않고 언어별 파일로 둔다. 예: `splitByTopic.ts`와 `splitByTopic.en.ts`. 영어 글은 `.en` 시나리오를 불러온다.

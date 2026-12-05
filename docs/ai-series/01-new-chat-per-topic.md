@@ -33,7 +33,7 @@ draft: true
 - "주제가 바뀌면 새 채팅을 열어라"로 시작한다.
 - 소개 글 데모에서도 일마다 채팅을 따로 열었고, 그 이유를 이 글에서 다룬다고 잇는다.
 - `:::note[Question]` AI에게 일을 시킬 때 왜 채팅을 나눠야 할까?
-- `<!--truncate-->` 바로 아래에 `<SeriesList current="new-chat-per-topic" boxed />`.
+- `<!--truncate-->` 바로 아래에 `<SeriesList boxed />`.
 
 ### 2. 한 채팅에 다 시켜 보기 (Figure 1, `splitByTopicBad`)
 
@@ -72,7 +72,7 @@ draft: true
 
 ### 7. 시리즈 글, Reference
 
-- `<SeriesList current="new-chat-per-topic" />`
+- `<SeriesList />`
 - `## Reference`: 본문에 쓴 근거 링크.
 
 ## 독자가 누르는 것
