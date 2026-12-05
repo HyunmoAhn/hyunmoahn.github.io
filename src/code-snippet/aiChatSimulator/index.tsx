@@ -1,5 +1,7 @@
 export { ChatSimulator } from './ChatSimulator';
-export { splitByTopicBad, splitByTopicGood } from './scenarios/splitByTopic';
+export { ChatSnapshot } from './snapshot/ChatSnapshot';
+export { RereadDiagram } from './reread/RereadDiagram';
+export { splitByTopicBad, splitByTopicBadSnapshot, splitByTopicGood, splitByTopicReread } from './scenarios/splitByTopic';
 export { splitByTopicBadEn, splitByTopicGoodEn } from './scenarios/splitByTopic.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';

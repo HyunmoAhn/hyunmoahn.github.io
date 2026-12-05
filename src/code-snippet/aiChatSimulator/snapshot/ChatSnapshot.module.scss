@@ -1,0 +1,11 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+/* The messages enter with an animation in the simulator; here they are on screen from the start. */
+.snapshot * {
+  animation: none !important;
+}

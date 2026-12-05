@@ -93,3 +93,29 @@ export interface Scenario {
   mode?: string;
   model?: string;
 }
+
+/** A fixed piece of one chat, shown without playback to point at a result the post talks about. */
+export interface Snapshot {
+  /** Chat title in the title bar. */
+  title: string;
+  steps: Step[];
+}
+
+/** A piece of a chat in RereadDiagram. */
+export interface RereadBlock {
+  text: string;
+  tokens: number;
+  /** Part of the topic the post follows. Other blocks are drawn as other topics. */
+  main?: boolean;
+  /** Width relative to the other blocks. Defaults to 1. */
+  size?: number;
+}
+
+/** What the AI rereads before each reply in one chat, as rows of growing length. */
+export interface RereadDiagramData {
+  /** The whole chat in order. */
+  blocks: RereadBlock[];
+  /** One row per reply: its label and how many blocks from the start it rereads. */
+  rows: { label: string; count: number }[];
+  legend: { main: string; other: string };
+}

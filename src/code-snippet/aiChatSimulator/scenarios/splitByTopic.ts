@@ -1,4 +1,4 @@
-import { Scenario, Step } from '../types';
+import { RereadDiagramData, Scenario, Snapshot, Step } from '../types';
 
 const MEETING_REQUEST =
   '다음 주 월요일 팀 주간회의 안건 정리해줘. 회의는 30분이고 5명이 참석해. 지난주에 미뤄진 "사내 교육 일정"은 꼭 넣어줘.';
@@ -45,6 +45,21 @@ const TRIP_REPLY: Step = {
 
 const ADD_HIRING_REQUEST = '회의 안건에 "신규 채용 계획"도 추가해서 다시 정리해줘.';
 
+/** The reply to ADD_HIRING_REQUEST after every topic went into one chat. */
+const BAD_FINAL_REPLY: Step = {
+  kind: 'assistant',
+  tokens: 1000,
+  latency: 9.6,
+  content: [
+    { text: '월요일 주간회의 안건 (60분)\n\n1. ' },
+    { text: '3분기 실적 공유: 매출 12억, 8% 증가', mark: 'mixed' },
+    { text: ' (15분)\n2. 신규 채용 계획 (15분)\n3. 프로젝트 진행 상황 (15분)\n4. ' },
+    { text: '연말 워크숍 제주도 일정 검토', mark: 'mixed' },
+    { text: ' (10분)\n5. 기타 안건 (5분)' },
+  ],
+  issues: ['30분 → 60분', '사내 교육 일정 빠짐', '다른 주제가 섞임'],
+};
+
 export const splitByTopicBad: Scenario = {
   tabs: [{ id: 'all', title: '새 채팅' }],
   contextLimit: 30000,
@@ -77,19 +92,7 @@ export const splitByTopicBad: Scenario = {
       tokens: 100,
       text: ADD_HIRING_REQUEST,
     },
-    {
-      kind: 'assistant',
-      tokens: 1000,
-      latency: 9.6,
-      content: [
-        { text: '월요일 주간회의 안건 (60분)\n\n1. ' },
-        { text: '3분기 실적 공유: 매출 12억, 8% 증가', mark: 'mixed' },
-        { text: ' (15분)\n2. 신규 채용 계획 (15분)\n3. 프로젝트 진행 상황 (15분)\n4. ' },
-        { text: '연말 워크숍 제주도 일정 검토', mark: 'mixed' },
-        { text: ' (10분)\n5. 기타 안건 (5분)' },
-      ],
-      issues: ['30분 → 60분', '사내 교육 일정 빠짐', '다른 주제가 섞임'],
-    },
+    BAD_FINAL_REPLY,
   ],
 };
 
@@ -157,4 +160,37 @@ export const splitByTopicGood: Scenario = {
       checks: ['30분', '사내 교육 일정', '신규 채용 계획'],
     },
   ],
+};
+
+/** The first and the last meeting reply of splitByTopicBad, side by side without playback. */
+export const splitByTopicBadSnapshot: Snapshot = {
+  title: '새 채팅',
+  steps: [
+    { kind: 'user', tokens: 200, text: MEETING_REQUEST },
+    MEETING_REPLY,
+    { kind: 'skip', tokens: 0, text: '매출 요약과 제주도 여행 일정을 시킨 뒤 대화가 30번 더 오갔다' },
+    { kind: 'user', tokens: 100, text: ADD_HIRING_REQUEST },
+    BAD_FINAL_REPLY,
+  ],
+};
+
+/** What the AI rereads before each meeting-related reply in splitByTopicBad. Tokens match its steps. */
+export const splitByTopicReread: RereadDiagramData = {
+  blocks: [
+    { text: '회의', tokens: 200, main: true },
+    { text: '답', tokens: 900, main: true },
+    { text: '매출', tokens: 150 },
+    { text: '답', tokens: 700 },
+    { text: '여행', tokens: 150 },
+    { text: '답', tokens: 1400 },
+    { text: '대화 30번', tokens: 22000, size: 2.4 },
+    { text: '채용 추가', tokens: 100, main: true, size: 1.4 },
+  ],
+  rows: [
+    { label: '1번째 답', count: 1 },
+    { label: '2번째 답', count: 3 },
+    { label: '3번째 답', count: 5 },
+    { label: '마지막 답', count: 8 },
+  ],
+  legend: { main: '회의 안건', other: '다른 주제' },
 };
