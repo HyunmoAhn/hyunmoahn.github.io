@@ -66,7 +66,7 @@ export const intro: Scenario = {
       kind: 'tool',
       tokens: 400,
       tool: 'Google Calendar',
-      action: '12월 9일~10일 일정 확인',
+      action: '12월 8일~9일 일정 확인',
       result: '겹치는 일정 없음',
     },
     {
@@ -75,7 +75,7 @@ export const intro: Scenario = {
       tokens: 200,
       tool: 'Google Calendar',
       action: "'부산 출장' 일정 만들기",
-      result: '12월 9일(화)~10일(수) 일정과 9일 10시 미팅 생성',
+      result: '12월 8일(화)~9일(수) 일정과 8일 10시 미팅 생성',
       approval: { question: '캘린더에 새 일정 2개를 만들어도 될까요?', answer: 'allow' },
     },
     {
@@ -85,7 +85,7 @@ export const intro: Scenario = {
       latency: 1.5,
       content: [
         {
-          text: "12월 9일(화)부터 10일(수)까지 '부산 출장'을 넣었습니다. 9일 오전 10시 거래처 미팅도 따로 만들었어요.",
+          text: "12월 8일(화)부터 9일(수)까지 '부산 출장'을 넣었습니다. 8일 오전 10시 거래처 미팅도 따로 만들었어요.",
         },
       ],
     },
@@ -122,7 +122,7 @@ export const intro: Scenario = {
       kind: 'tool',
       tokens: 1200,
       tool: '웹 검색',
-      action: "'12월 9일 서울역 부산 KTX 오전' 검색",
+      action: "'12월 8일 서울역 부산 KTX 오전' 검색",
       result: '오전 열차 6편',
     },
     {
