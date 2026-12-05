@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { Wrench } from 'lucide-react';
+import { translate } from '@docusaurus/Translate';
 import { ShownStep } from '../../playback/usePlayback';
 import { ToolStep } from '../../types';
 import motion from '../../shared/motion.module.scss';
@@ -11,10 +12,11 @@ interface ToolCardProps {
   approval?: ShownStep['approval'];
 }
 
-const CHOICES = [
-  { value: 'allow', label: '허락' },
-  { value: 'deny', label: '거절' },
-] as const;
+const choices = () =>
+  [
+    { value: 'allow', label: translate({ id: 'aiChatSimulator.tool.allow', message: '허락' }) },
+    { value: 'deny', label: translate({ id: 'aiChatSimulator.tool.deny', message: '거절' }) },
+  ] as const;
 
 /** The AI using a connected tool. A call that changes something outside asks the reader first. */
 export const ToolCard = ({ step, approval }: ToolCardProps) => {
@@ -32,7 +34,7 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
         <div className={style.approval}>
           <span>{step.approval.question}</span>
           <span className={style.choices}>
-            {CHOICES.map(({ value, label }) => {
+            {choices().map(({ value, label }) => {
               // Only the scripted answer moves the scenario on; the other button is shown but inert.
               const scripted = value === step.approval?.answer;
               const pressable = waiting && scripted;
@@ -55,7 +57,11 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
           </span>
         </div>
       )}
-      <div className={card.body}>{waiting ? '허락을 기다리는 중…' : `→ ${step.result}`}</div>
+      <div className={card.body}>
+        {waiting
+          ? translate({ id: 'aiChatSimulator.tool.waiting', message: '허락을 기다리는 중…' })
+          : `→ ${step.result}`}
+      </div>
     </div>
   );
 };

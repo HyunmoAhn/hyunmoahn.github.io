@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { translate } from '@docusaurus/Translate';
 import { formatTokens } from '../shared/format';
 import style from './ChatHeader.module.scss';
 
@@ -20,11 +21,16 @@ export const ChatHeader = ({ usedTokens, contextLimit }: ChatHeaderProps) => {
   return (
     <div className={style.header}>
       <div className={style.gauge}>
-        <span className={style.label}>대화 분량</span>
+        <span className={style.label}>
+          {translate({ id: 'aiChatSimulator.header.gauge.label', message: '대화 분량' })}
+        </span>
         <div
           className={style.track}
           role="meter"
-          aria-label="이 채팅에 쌓인 대화 분량"
+          aria-label={translate({
+            id: 'aiChatSimulator.header.gauge.ariaLabel',
+            message: '이 채팅에 쌓인 대화 분량',
+          })}
           aria-valuemin={0}
           aria-valuemax={contextLimit}
           aria-valuenow={usedTokens}
@@ -34,7 +40,12 @@ export const ChatHeader = ({ usedTokens, contextLimit }: ChatHeaderProps) => {
             style={{ width: `${ratio * 100}%` }}
           />
         </div>
-        <span className={style.value}>{formatTokens(usedTokens)} 토큰</span>
+        <span className={style.value}>
+          {translate(
+            { id: 'aiChatSimulator.header.gauge.value', message: '{tokens} 토큰' },
+            { tokens: formatTokens(usedTokens) },
+          )}
+        </span>
       </div>
     </div>
   );

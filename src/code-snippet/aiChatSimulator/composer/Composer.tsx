@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { ArrowUp } from 'lucide-react';
+import { translate } from '@docusaurus/Translate';
 import { ReaderAction } from '../playback/readerAction';
 import { commandText } from '../playback/steps';
 import { ChatTab } from '../types';
@@ -18,15 +19,33 @@ interface ComposerProps {
 const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
   switch (action?.type) {
     case 'newChat':
-      return '왼쪽의 "새 채팅"을 눌러 주세요';
+      return translate({
+        id: 'aiChatSimulator.composer.hint.newChat',
+        message: '왼쪽의 "새 채팅"을 눌러 주세요',
+      });
     case 'approve':
-      return '위의 허락 요청에 답해 주세요';
+      return translate({
+        id: 'aiChatSimulator.composer.hint.approve',
+        message: '위의 허락 요청에 답해 주세요',
+      });
     case 'switch':
-      return `왼쪽에서 "${tabs.find((tab) => tab.id === action.tabId)?.title}" 채팅을 눌러 주세요`;
+      return translate(
+        {
+          id: 'aiChatSimulator.composer.hint.switch',
+          message: '왼쪽에서 "{title}" 채팅을 눌러 주세요',
+        },
+        { title: tabs.find((tab) => tab.id === action.tabId)?.title ?? '' },
+      );
     case 'done':
-      return '끝까지 봤어요. 오른쪽 위 ↺ 버튼으로 처음부터 다시 볼 수 있어요';
+      return translate({
+        id: 'aiChatSimulator.composer.hint.done',
+        message: '끝까지 봤어요. 오른쪽 위 ↺ 버튼으로 처음부터 다시 볼 수 있어요',
+      });
     default:
-      return '메시지를 입력하세요';
+      return translate({
+        id: 'aiChatSimulator.composer.placeholder',
+        message: '메시지를 입력하세요',
+      });
   }
 };
 
@@ -53,7 +72,7 @@ export const Composer = ({ action, tabs, mode, model, onSend }: ComposerProps) =
           className={clsx(style.send, canSend && motion.attention)}
           onClick={onSend}
           disabled={!canSend}
-          aria-label="보내기"
+          aria-label={translate({ id: 'aiChatSimulator.composer.send', message: '보내기' })}
         >
           <ArrowUp size={16} />
         </button>

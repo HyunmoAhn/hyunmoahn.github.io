@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
+import { translate } from '@docusaurus/Translate';
 import { ShownStep } from '../playback/usePlayback';
 import motion from '../shared/motion.module.scss';
 import bubble from './Bubble.module.scss';
@@ -23,14 +24,21 @@ export const MessageList = ({ chatId, steps, typing }: MessageListProps) => {
 
   return (
     <div className={style.list} ref={listRef}>
-      {steps.length === 0 && !typing && <p className={style.empty}>무엇을 도와드릴까요?</p>}
+      {steps.length === 0 && !typing && (
+        <p className={style.empty}>
+          {translate({ id: 'aiChatSimulator.messageList.empty', message: '무엇을 도와드릴까요?' })}
+        </p>
+      )}
       {steps.map(({ step, index, approval }) => (
         <Message key={index} step={step} approval={approval} />
       ))}
       {typing && (
         <div
           className={clsx(bubble.bubble, bubble.assistant, bubble.typing, motion.enter)}
-          aria-label="답을 쓰는 중"
+          aria-label={translate({
+            id: 'aiChatSimulator.messageList.typing',
+            message: '답을 쓰는 중',
+          })}
         >
           <span />
           <span />

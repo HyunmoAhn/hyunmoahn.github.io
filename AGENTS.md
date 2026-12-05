@@ -53,6 +53,8 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 
 새 장면이 필요하면 먼저 기존 step 종류로 표현할 수 있는지 본다. 안 되면 `types.ts`에 step 종류를 더하고 재생 로직(`playback/`)과 화면을 같이 고친다.
 
+화면 문구는 `translate()`로 감싸고(id는 `aiChatSimulator.`로 시작) 영어를 `i18n/en/code.json`에 넣는다. 시나리오는 대사가 곧 내용이라 번역 키를 쓰지 않고 언어별 파일로 둔다. 예: `splitByTopic.ts`와 `splitByTopic.en.ts`. 영어 글은 `.en` 시나리오를 불러온다.
+
 ## 커밋
 
 [Conventional Commits](https://www.conventionalcommits.org/)를 따르고 메시지는 영어로 쓴다. 기존 예:

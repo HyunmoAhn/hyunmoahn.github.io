@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { Minimize2 } from 'lucide-react';
+import { translate } from '@docusaurus/Translate';
 import { CompactStep } from '../../types';
 import motion from '../../shared/motion.module.scss';
 import bubble from '../Bubble.module.scss';
@@ -13,7 +14,12 @@ export const CompactCard = ({ step }: { step: CompactStep }) => (
     <div className={clsx(card.card, card.wide, style.compact, motion.enter)}>
       <div className={card.title}>
         <Minimize2 size={14} />
-        <span>위 대화를 요약해서 이어갑니다 (compact)</span>
+        <span>
+          {translate({
+            id: 'aiChatSimulator.compact.title',
+            message: '위 대화를 요약해서 이어갑니다 (compact)',
+          })}
+        </span>
       </div>
       <ul className={card.list}>
         {step.kept.map((item) => (

@@ -1,0 +1,77 @@
+{
+  "aiChatSimulator.compact.title": {
+    "message": "Summarizing the conversation above to continue (compact)"
+  },
+  "aiChatSimulator.composer.hint.approve": {
+    "message": "Answer the approval request above"
+  },
+  "aiChatSimulator.composer.hint.done": {
+    "message": "That's the end. Press ↺ at the top right to watch it again"
+  },
+  "aiChatSimulator.composer.hint.newChat": {
+    "message": "Click \"New chat\" on the left"
+  },
+  "aiChatSimulator.composer.hint.switch": {
+    "message": "Click the \"{title}\" chat on the left"
+  },
+  "aiChatSimulator.composer.placeholder": {
+    "message": "Type a message"
+  },
+  "aiChatSimulator.composer.send": {
+    "message": "Send"
+  },
+  "aiChatSimulator.header.gauge.ariaLabel": {
+    "message": "How much this chat has piled up"
+  },
+  "aiChatSimulator.header.gauge.label": {
+    "message": "Conversation size"
+  },
+  "aiChatSimulator.header.gauge.value": {
+    "message": "{tokens} tokens"
+  },
+  "aiChatSimulator.instructions.title": {
+    "message": "Read {fileName}"
+  },
+  "aiChatSimulator.message.latency": {
+    "message": "Replied in {seconds}s"
+  },
+  "aiChatSimulator.message.mark.drift": {
+    "message": "Differs from what was agreed earlier"
+  },
+  "aiChatSimulator.message.mark.guess": {
+    "message": "Guessed because the AI could not see the source"
+  },
+  "aiChatSimulator.message.mark.mixed": {
+    "message": "Pulled in from another topic"
+  },
+  "aiChatSimulator.messageList.empty": {
+    "message": "How can I help you?"
+  },
+  "aiChatSimulator.messageList.typing": {
+    "message": "Writing a reply"
+  },
+  "aiChatSimulator.sidebar.ariaLabel": {
+    "message": "Chat list"
+  },
+  "aiChatSimulator.sidebar.chats": {
+    "message": "Chats"
+  },
+  "aiChatSimulator.sidebar.newChat": {
+    "message": "New chat"
+  },
+  "aiChatSimulator.titleBar.back": {
+    "message": "Previous step"
+  },
+  "aiChatSimulator.titleBar.restart": {
+    "message": "Watch from the start"
+  },
+  "aiChatSimulator.tool.allow": {
+    "message": "Allow"
+  },
+  "aiChatSimulator.tool.deny": {
+    "message": "Deny"
+  },
+  "aiChatSimulator.tool.waiting": {
+    "message": "Waiting for approval…"
+  }
+}

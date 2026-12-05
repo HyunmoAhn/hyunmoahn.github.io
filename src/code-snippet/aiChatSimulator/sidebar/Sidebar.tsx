@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { SquarePen } from 'lucide-react';
+import { translate } from '@docusaurus/Translate';
 import { ChatTab } from '../types';
 import { formatTokens } from '../shared/format';
 import motion from '../shared/motion.module.scss';
@@ -27,16 +28,22 @@ export const Sidebar = ({
   onNewChat,
   onSelect,
 }: SidebarProps) => (
-  <nav className={style.sidebar} aria-label="채팅 목록">
+  <nav
+    className={style.sidebar}
+    aria-label={translate({ id: 'aiChatSimulator.sidebar.ariaLabel', message: '채팅 목록' })}
+  >
     <button
       type="button"
       className={clsx(style.newChat, newChatCalled && [motion.attention, style.called])}
       onClick={onNewChat}
       aria-disabled={!newChatCalled}
     >
-      <SquarePen size={14} />새 채팅
+      <SquarePen size={14} />
+      {translate({ id: 'aiChatSimulator.sidebar.newChat', message: '새 채팅' })}
     </button>
-    <span className={style.label}>채팅</span>
+    <span className={style.label}>
+      {translate({ id: 'aiChatSimulator.sidebar.chats', message: '채팅' })}
+    </span>
     <div className={style.sessions} role="tablist" aria-orientation="vertical">
       {tabs.map((tab) => (
         <button
