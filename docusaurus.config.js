@@ -123,6 +123,10 @@ module.exports = () => ({
               label: 'GitHub',
               href: 'https://github.com/HyunmoAhn',
             },
+            {
+              label: 'Privacy Policy',
+              to: '/privacy',
+            },
           ],
         },
       ],
