@@ -73,3 +73,45 @@
   background: var(--blog-accent-soft, var(--ifm-color-emphasis-300));
   color: var(--ifm-color-primary);
 }
+
+/* A web chat: the title is a browser tab, left of the window buttons' row. */
+.browser {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding-bottom: 0;
+  align-items: end;
+}
+
+.tab {
+  justify-self: start;
+  max-width: 100%;
+  margin-bottom: -1px;
+  padding: 6px 14px;
+  border: 1px solid var(--chat-border);
+  border-bottom-color: var(--chat-surface);
+  border-radius: 8px 8px 0 0;
+  background: var(--chat-surface);
+  color: var(--ifm-font-color-base);
+  font-weight: 500;
+}
+
+.browser .lights,
+.browser .controls {
+  align-self: center;
+}
+
+.address {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.url {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--chat-muted);
+  font-size: 12px;
+}

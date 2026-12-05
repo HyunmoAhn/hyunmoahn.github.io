@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, ClipboardPaste, Folder, Paperclip } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ReaderAction } from '../playback/readerAction';
 import { commandText } from '../playback/steps';
@@ -13,6 +13,10 @@ interface ComposerProps {
   /** Permission mode, e.g. auto mode. */
   mode?: string;
   model?: string;
+  /** A web chat shows an attach button; a desktop app shows the folder it works in. */
+  surface?: 'desktop' | 'web';
+  folder?: string;
+  /** Sends, and also pastes into the message when that is the next step. */
   onSend: () => void;
 }
 
@@ -36,6 +40,32 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
         },
         { title: tabs.find((tab) => tab.id === action.tabId)?.title ?? '' },
       );
+    case 'copy':
+      return 'file' in action.step.from
+        ? translate({
+            id: 'aiChatSimulator.composer.hint.copyFile',
+            message: '파일 창에서 "전체 복사"를 눌러 주세요',
+          })
+        : translate(
+            {
+              id: 'aiChatSimulator.composer.hint.copyBlock',
+              message: '답의 {file} 코드에서 "복사"를 눌러 주세요',
+            },
+            { file: action.step.from.block },
+          );
+    case 'paste':
+      return translate({
+        id: 'aiChatSimulator.composer.hint.pasteFile',
+        message: '파일 창에서 "붙여넣기"를 눌러 주세요',
+      });
+    case 'check':
+      return translate(
+        {
+          id: 'aiChatSimulator.composer.hint.check',
+          message: '파일 창에서 "{button}" 버튼을 눌러 주세요',
+        },
+        { button: action.step.button },
+      );
     case 'done':
       return translate({
         id: 'aiChatSimulator.composer.hint.done',
@@ -54,16 +84,55 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
  * When the next move is elsewhere, it says where. Its height never changes: the text area keeps
  * three lines, and the toolbar keeps the mode and model slots even when they are empty.
  */
-export const Composer = ({ action, tabs, mode, model, onSend }: ComposerProps) => {
+export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }: ComposerProps) => {
   const canSend = action?.type === 'send';
+  const canPaste = action?.type === 'paste' && action.step.into === 'chat';
+  const pasted = canSend && action.step.kind === 'user' ? action.step.pasted : undefined;
+
+  const text = () => {
+    if (canPaste) {
+      return (
+        <button type="button" className={clsx(style.paste, motion.attention)} onClick={onSend}>
+          <ClipboardPaste size={14} />
+          {translate({ id: 'aiChatSimulator.composer.paste', message: '복사한 내용 붙여넣기' })}
+        </button>
+      );
+    }
+    if (!canSend) return hintFor(action, tabs);
+    return (
+      <>
+        {pasted && (
+          <span className={style.pasted}>
+            <ClipboardPaste size={12} />
+            {pasted}
+          </span>
+        )}
+        {commandText(action.step)}
+      </>
+    );
+  };
 
   return (
-    <div className={clsx(style.composer, canSend && style.ready)}>
-      <div className={clsx(style.text, !canSend && style.hint)}>
-        {canSend ? commandText(action.step) : hintFor(action, tabs)}
-      </div>
+    <div className={clsx(style.composer, (canSend || canPaste) && style.ready)}>
+      <div className={clsx(style.text, !canSend && !canPaste && style.hint)}>{text()}</div>
       <div className={style.toolbar}>
-        <div className={style.slot}>{mode && <span className={style.chip}>{mode}</span>}</div>
+        <div className={style.slot}>
+          {surface === 'web' && (
+            <span
+              className={style.attach}
+              title={translate({ id: 'aiChatSimulator.composer.attach', message: '파일 첨부' })}
+            >
+              <Paperclip size={15} aria-hidden="true" />
+            </span>
+          )}
+          {surface !== 'web' && folder && (
+            <span className={clsx(style.chip, style.folder)}>
+              <Folder size={12} aria-hidden="true" />
+              {folder}
+            </span>
+          )}
+          {mode && <span className={style.chip}>{mode}</span>}
+        </div>
         <div className={clsx(style.slot, style.end)}>
           {model && <span className={style.chip}>{model}</span>}
         </div>

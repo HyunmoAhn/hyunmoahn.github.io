@@ -1,4 +1,4 @@
-import { ReaderStep, Step, ToolStep } from '../types';
+import { ReaderStep, SendStep, Step, ToolStep } from '../types';
 
 const MAX_TYPING_MS = 2400;
 const REDUCED_MOTION_MS = 200;
@@ -7,8 +7,16 @@ const AUTO_DELAY_MS = { tool: 900, skip: 700, instructions: 600 } as const;
 export type ApprovalToolStep = ToolStep & { approval: NonNullable<ToolStep['approval']> };
 
 /** Steps the reader triggers by pressing send. */
-export const isReaderStep = (step: Step): step is ReaderStep =>
+export const isSendStep = (step: Step): step is SendStep =>
   step.kind === 'user' || step.kind === 'compact';
+
+/** Steps the reader triggers: send, copy, paste and check. */
+export const isReaderStep = (step: Step): step is ReaderStep =>
+  isSendStep(step) || step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check';
+
+/** Steps that happen outside the message list: in the file pane or on the clipboard. */
+export const isFileStep = (step: Step) =>
+  step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check';
 
 /** A tool call that waits for the reader's 허락 or 거절 before the AI can go on. */
 export const needsApproval = (step: Step): step is ApprovalToolStep =>
@@ -21,7 +29,7 @@ export const isAwaitingApproval = (steps: Step[], revealed: number, answered: nu
 };
 
 /** What the message box holds before the reader sends a reader step. */
-export const commandText = (step: ReaderStep) => (step.kind === 'user' ? step.text : '/compact');
+export const commandText = (step: SendStep) => (step.kind === 'user' ? step.text : '/compact');
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

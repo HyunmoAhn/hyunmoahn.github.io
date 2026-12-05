@@ -44,6 +44,26 @@
   min-width: 0;
 }
 
+/* With files: the chat on the left, the reader's files on the right. */
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chatWindow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Too narrow for two windows: the files go under the chat. */
+@container (max-width: 480px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The sidebar folds into a strip on top; see the sidebar's own styles. */
 @container (max-width: 520px) {
   .body {

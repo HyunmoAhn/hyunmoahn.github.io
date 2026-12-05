@@ -58,3 +58,16 @@
     opacity: 1;
   }
 }
+
+/* Text the reader pasted into the message. */
+.pasted {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--chat-user-fg) 18%, transparent);
+  font-size: 12px;
+}

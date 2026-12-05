@@ -5,6 +5,9 @@ import { useBlogPost } from '@docusaurus/plugin-content-blog/client';
 import { aiSeriesPosts } from './series';
 import style from './SeriesList.module.scss';
 
+/** Drafts are listed only on the dev server; the production build has no page to link to. */
+const posts = aiSeriesPosts.filter((post) => !post.draft || process.env.NODE_ENV !== 'production');
+
 export interface SeriesListProps {
   /** Wraps the list in a titled box, for a spot that has no heading of its own. */
   boxed?: boolean;
@@ -21,13 +24,13 @@ export const SeriesList = ({ boxed }: SeriesListProps) => {
   const current = useBlogPost().metadata.frontMatter.slug;
   const lang = currentLocale === 'en' ? 'en' : 'ko';
 
-  if (!aiSeriesPosts.some((post) => post.slug !== current)) {
+  if (!posts.some((post) => post.slug !== current)) {
     return null;
   }
 
   const list = (
     <ol className={style.list}>
-      {aiSeriesPosts.map((post) => (
+      {posts.map((post) => (
         <li key={post.slug}>
           {post.slug === current ? (
             <span className={style.current}>

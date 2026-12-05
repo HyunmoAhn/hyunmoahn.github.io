@@ -64,3 +64,60 @@
   background: color-mix(in srgb, var(--chat-red) 15%, transparent);
   color: var(--chat-red);
 }
+
+/* Code the reader copies into a file. */
+.code {
+  margin-top: 8px;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: var(--chat-surface);
+  overflow: hidden;
+}
+
+.codeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px 3px 10px;
+  border-bottom: 1px solid var(--chat-border);
+  color: var(--chat-muted);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--chat-muted);
+  font-size: 12px;
+  cursor: default;
+}
+
+.called {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.codeBody {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.skipped {
+  color: var(--chat-muted);
+  font-style: italic;
+}

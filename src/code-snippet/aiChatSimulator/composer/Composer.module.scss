@@ -75,3 +75,48 @@
     cursor: default;
   }
 }
+
+/* The message box waits for the reader to paste before there is anything to send. */
+.paste {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ifm-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pasted {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--chat-border);
+  border-radius: 6px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.attach {
+  display: inline-flex;
+  padding: 4px;
+  color: var(--chat-muted);
+}
+
+.folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* No model label: the folder chip can take the room. */
+.end:empty {
+  flex: 0;
+}

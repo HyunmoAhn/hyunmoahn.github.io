@@ -29,11 +29,28 @@ interface BaseStep {
 export interface UserStep extends BaseStep {
   kind: 'user';
   text: string;
+  /** What the reader pasted into the message before sending it, e.g. "행사안내.md · 7줄". */
+  pasted?: string;
+}
+
+/** Code the reader copies out of a reply, one block per file. */
+export interface CodeBlock {
+  /** File the code belongs in. Copy steps point at a block by this name. */
+  file: string;
+  /** A plain line, a line in pieces when part of it is marked, or lines left out of view. */
+  lines: (string | Segment[] | SkippedLines)[];
+}
+
+/** Unchanged lines a long reply leaves out, so its copy button stays on screen. */
+export interface SkippedLines {
+  skip: number;
 }
 
 export interface AssistantStep extends BaseStep {
   kind: 'assistant';
   content: Segment[];
+  /** Code blocks under the text, each with a copy button. */
+  code?: CodeBlock[];
   /** Seconds the reply took, shown under the message. */
   latency: number;
   /** Problems with the reply, shown as red badges under it. */
@@ -59,6 +76,8 @@ export interface ToolStep extends BaseStep {
   result: string;
   /** Set when the action changes something outside and needs the user's OK. */
   approval?: { question: string; answer: 'allow' | 'deny' };
+  /** Files the action rewrites, shown in the file pane once it is allowed. */
+  edits?: FileContent[];
 }
 
 /**
@@ -79,10 +98,70 @@ export interface InstructionsStep extends BaseStep {
   lines: string[];
 }
 
-/** Steps the reader triggers. Every other step plays on its own. */
-export type ReaderStep = UserStep | CompactStep;
+/**
+ * A file in the file pane, as its whole text. A path with a folder in it, like
+ * "회의록/11-10 주간회의.docx", is listed under that folder.
+ */
+export interface FileContent {
+  path: string;
+  lines: FileLine[];
+  /** Not in the folder yet: the file appears once a paste or the AI's edit makes it. */
+  absent?: boolean;
+}
 
-export type Step = UserStep | AssistantStep | SkipStep | ToolStep | CompactStep | InstructionsStep;
+/** A plain line, or a line in pieces when part of it is highlighted. */
+export type FileLine = string | FileSegment[];
+
+/**
+ * A piece of a line in a document.
+ * - todo: highlighted as one of the reader's to-dos
+ * - unset: highlighted as a to-do the meeting left without a deadline
+ */
+export interface FileSegment {
+  text: string;
+  mark?: 'todo' | 'unset';
+}
+
+/** The reader copies a whole file from the file pane, or a code block from the last reply. */
+export interface CopyStep extends BaseStep {
+  kind: 'copy';
+  from: { file: string } | { block: string };
+}
+
+/**
+ * The reader pastes what was copied: into the message box, or over a file in the file pane.
+ * A paste into a file carries the file as it reads afterwards.
+ */
+export interface PasteStep extends BaseStep {
+  kind: 'paste';
+  into: 'chat' | FileContent;
+}
+
+/** The reader checks the result in the file pane. */
+export interface CheckStep extends BaseStep {
+  kind: 'check';
+  /** The button's label in the file pane. */
+  button: string;
+  checks?: string[];
+  issues?: string[];
+}
+
+/** Steps the reader starts from the message box. */
+export type SendStep = UserStep | CompactStep;
+
+/** Steps the reader triggers. Every other step plays on its own. */
+export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep;
+
+export type Step =
+  | UserStep
+  | AssistantStep
+  | SkipStep
+  | ToolStep
+  | CompactStep
+  | InstructionsStep
+  | CopyStep
+  | PasteStep
+  | CheckStep;
 
 export interface Scenario {
   tabs: ChatTab[];
@@ -92,6 +171,18 @@ export interface Scenario {
   /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
   mode?: string;
   model?: string;
+  /**
+   * The app around the chat. A desktop app has a window title and a chat list; a web chat sits in
+   * a browser tab. Defaults to desktop.
+   */
+  surface?: 'desktop' | 'web';
+  /**
+   * Files on the reader's computer, shown in a file pane next to the chat. With files the chat
+   * drops its chat list and context gauge to make room.
+   */
+  files?: FileContent[];
+  /** The folder the files are in. A desktop app shows it as the folder it works in. */
+  folder?: string;
 }
 
 /** A fixed piece of one chat, shown without playback to point at a result the post talks about. */
@@ -118,4 +209,48 @@ export interface RereadDiagramData {
   /** One row per reply: its label and how many blocks from the start it rereads. */
   rows: { label: string; count: number }[];
   legend: { main: string; other: string };
+}
+
+/** One step of a by-hand workflow in TransferFlow. */
+export interface FlowStep {
+  /** Where the reader does it: in the file or in the chat. */
+  lane: 'file' | 'chat';
+  text: string;
+  /** The AI does this step, not the reader. */
+  ai?: boolean;
+  /** A paste by hand. These are what the file pane counts. */
+  paste?: boolean;
+  /** The AI changes the file itself. */
+  edit?: boolean;
+}
+
+/** The steps of one chat scenario laid out on two lanes, to read after playing it. */
+export interface TransferFlowData {
+  lanes: { file: string; chat: string };
+  steps: FlowStep[];
+}
+
+/** Who takes part in AgentLoop: the reader, the desktop app, and the model the app asks. */
+export type LoopLane = 'me' | 'app' | 'model';
+
+/** One message in AgentLoop, drawn as an arrow from one lane to another. */
+export interface LoopStep {
+  from: LoopLane;
+  /** Leave out for something a lane does by itself, such as the app reading a file. */
+  to?: LoopLane;
+  /**
+   * ask: the reader's chat or approval. send: the app passes something to the model. request: the
+   * model asks the app to do something. file: the app reads or changes a file. answer: the model's
+   * reply. show: the app shows the reader a reply or asks before it changes a file.
+   */
+  kind: 'ask' | 'send' | 'request' | 'file' | 'answer' | 'show';
+  text: string;
+}
+
+/** What goes on inside a desktop app for one request, as a sequence diagram with a loop frame. */
+export interface AgentLoopData {
+  lanes: Record<LoopLane, { name: string; note?: string }>;
+  steps: LoopStep[];
+  /** The steps (by index, inclusive) that repeat until the model has nothing more to ask. */
+  loop: { first: number; last: number; label: string };
 }

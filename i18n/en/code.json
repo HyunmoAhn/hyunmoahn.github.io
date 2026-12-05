@@ -2,8 +2,20 @@
   "aiChatSimulator.compact.title": {
     "message": "Summarizing the conversation above to continue (compact)"
   },
+  "aiChatSimulator.composer.attach": {
+    "message": "Attach a file"
+  },
   "aiChatSimulator.composer.hint.approve": {
     "message": "Answer the approval request above"
+  },
+  "aiChatSimulator.composer.hint.check": {
+    "message": "Press \"{button}\" in the file pane"
+  },
+  "aiChatSimulator.composer.hint.copyBlock": {
+    "message": "Press \"Copy\" on the {file} code in the reply"
+  },
+  "aiChatSimulator.composer.hint.copyFile": {
+    "message": "Press \"Copy all\" in the file pane"
   },
   "aiChatSimulator.composer.hint.done": {
     "message": "That's the end. Press ↺ at the top right to watch it again"
@@ -11,14 +23,52 @@
   "aiChatSimulator.composer.hint.newChat": {
     "message": "Click \"New chat\" on the left"
   },
+  "aiChatSimulator.composer.hint.pasteFile": {
+    "message": "Press \"Paste\" in the file pane"
+  },
   "aiChatSimulator.composer.hint.switch": {
     "message": "Click the \"{title}\" chat on the left"
+  },
+  "aiChatSimulator.composer.paste": {
+    "message": "Paste what you copied"
   },
   "aiChatSimulator.composer.placeholder": {
     "message": "Type a message"
   },
   "aiChatSimulator.composer.send": {
     "message": "Send"
+  },
+  "aiChatSimulator.files.ariaLabel": {
+    "message": "My files"
+  },
+  "aiChatSimulator.files.back": {
+    "message": "Back to {folder}",
+    "description": "Button in the file pane that returns from a file to the folder's list"
+  },
+  "aiChatSimulator.files.copy": {
+    "message": "Copy all"
+  },
+  "aiChatSimulator.files.edited": {
+    "message": "Edited by AI",
+    "description": "Count of files the AI changed, in the file pane footer"
+  },
+  "aiChatSimulator.files.folderTab": {
+    "message": "{folder} folder, {count} files",
+    "description": "Screen reader label of a folder tab in the file pane"
+  },
+  "aiChatSimulator.files.paste": {
+    "message": "Paste"
+  },
+  "aiChatSimulator.files.transfers": {
+    "message": "Pasted by hand"
+  },
+  "aiChatSimulator.flow.edit": {
+    "message": "File changed",
+    "description": "Tag on a step where the AI edits the file itself, in the work-order figure"
+  },
+  "aiChatSimulator.flow.paste": {
+    "message": "Paste {count}",
+    "description": "Tag on a by-hand paste step in the work-order figure"
   },
   "aiChatSimulator.header.gauge.ariaLabel": {
     "message": "How much this chat has piled up"
@@ -32,6 +82,9 @@
   "aiChatSimulator.instructions.title": {
     "message": "Read {fileName}"
   },
+  "aiChatSimulator.message.copy": {
+    "message": "Copy"
+  },
   "aiChatSimulator.message.latency": {
     "message": "Replied in {seconds}s"
   },
@@ -43,6 +96,10 @@
   },
   "aiChatSimulator.message.mark.mixed": {
     "message": "Pulled in from another topic"
+  },
+  "aiChatSimulator.message.skipped": {
+    "message": "⋯ {count} lines not shown",
+    "description": "Unchanged lines folded in a code block of a reply"
   },
   "aiChatSimulator.messageList.empty": {
     "message": "How can I help you?"

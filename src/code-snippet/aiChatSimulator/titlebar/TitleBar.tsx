@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { RotateCcw, Undo2 } from 'lucide-react';
+import { Lock, RotateCcw, Undo2 } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import motion from '../shared/motion.module.scss';
 import style from './TitleBar.module.scss';
@@ -12,27 +12,29 @@ interface TitleBarProps {
   ended: boolean;
   onBack: () => void;
   onRestart: () => void;
+  /** Set for a web chat: the title becomes a browser tab and an address bar shows this. */
+  url?: string;
 }
 
 /**
- * A desktop app's title bar. The window buttons are decoration; going back a step and restarting
- * sit at the right end.
+ * A desktop app's title bar, or a browser's tab strip and address bar for a web chat. The window
+ * buttons are decoration; going back a step and restarting sit at the right end.
  */
-export const TitleBar = ({ title, canGoBack, ended, onBack, onRestart }: TitleBarProps) => {
+export const TitleBar = ({ title, canGoBack, ended, onBack, onRestart, url }: TitleBarProps) => {
   const backLabel = translate({ id: 'aiChatSimulator.titleBar.back', message: '이전 단계' });
   const restartLabel = translate({
     id: 'aiChatSimulator.titleBar.restart',
     message: '처음부터 다시 보기',
   });
 
-  return (
-    <div className={style.titleBar}>
+  const bar = (
+    <div className={clsx(style.titleBar, url && style.browser)}>
       <span className={style.lights} aria-hidden="true">
         <span className={style.close} />
         <span className={style.minimize} />
         <span className={style.zoom} />
       </span>
-      <span className={style.title}>{title}</span>
+      <span className={clsx(style.title, url && style.tab)}>{title}</span>
       <span className={style.controls}>
         <button
           type="button"
@@ -56,5 +58,18 @@ export const TitleBar = ({ title, canGoBack, ended, onBack, onRestart }: TitleBa
         </button>
       </span>
     </div>
+  );
+
+  if (!url) return bar;
+  return (
+    <>
+      {bar}
+      <div className={style.address}>
+        <span className={style.url}>
+          <Lock size={11} aria-hidden="true" />
+          {url}
+        </span>
+      </div>
+    </>
   );
 };

@@ -1,6 +1,10 @@
+import clsx from 'clsx';
 import { Composer } from './composer/Composer';
+import { getFilePaneState } from './files/fileState';
+import { FilePane } from './files/FilePane';
 import { ChatHeader } from './header/ChatHeader';
 import { MessageList } from './messages/MessageList';
+import { isFileStep } from './playback/steps';
 import { usePlayback } from './playback/usePlayback';
 import { Sidebar } from './sidebar/Sidebar';
 import { TitleBar } from './titlebar/TitleBar';
@@ -11,24 +15,90 @@ interface ChatSimulatorProps {
   scenario: Scenario;
 }
 
+/** A made-up address, so the web chat is not mistaken for a real service. */
+const WEB_CHAT_URL = 'chat.example.com';
+
 /**
- * A scripted chat in the layout of a desktop AI app. The reader presses send, opens chats and
- * answers approvals; the AI's side plays on its own.
+ * A scripted chat in the layout of a desktop AI app, or of a web chat. The reader presses send,
+ * opens chats and answers approvals; the AI's side plays on its own. With files, a file pane sits
+ * next to the chat, and the reader copies and pastes between the two or checks what the AI changed.
  */
 export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
   const playback = usePlayback(scenario);
   const { action, activeTab } = playback;
+  const { files, surface } = scenario;
+
+  // The reply whose code block the reader copies next: the latest one that has it.
+  const copyBlock =
+    action?.type === 'copy' && 'block' in action.step.from && action.step.from.block;
+  const copyFrom = copyBlock
+    ? [...playback.shownSteps]
+        .reverse()
+        .find(
+          ({ step }) => step.kind === 'assistant' && step.code?.some((c) => c.file === copyBlock),
+        )
+    : undefined;
+  const copy =
+    copyBlock && copyFrom
+      ? { index: copyFrom.index, block: copyBlock, onCopy: playback.send }
+      : undefined;
+
+  const titleBar = (
+    <TitleBar
+      title={activeTab.title}
+      canGoBack={playback.canGoBack}
+      ended={action?.type === 'done'}
+      onBack={playback.goBack}
+      onRestart={playback.restart}
+      url={surface === 'web' ? WEB_CHAT_URL : undefined}
+    />
+  );
+  const chat = (
+    <>
+      <MessageList
+        chatId={activeTab.id}
+        steps={playback.activeSteps.filter(({ step }) => !isFileStep(step))}
+        typing={playback.typing}
+        copy={copy}
+      />
+      <Composer
+        action={action}
+        tabs={scenario.tabs}
+        mode={scenario.mode}
+        model={scenario.model}
+        surface={surface}
+        folder={scenario.folder}
+        onSend={playback.send}
+      />
+    </>
+  );
+
+  if (files) {
+    const checkStep = scenario.steps.find((step) => step.kind === 'check');
+    return (
+      <div className={clsx(style.simulator, style.withFiles)}>
+        <div className={style.workspace}>
+          <div className={clsx(style.window, style.chatWindow)}>
+            {titleBar}
+            {chat}
+          </div>
+          <FilePane
+            folder={scenario.folder}
+            state={getFilePaneState(files, playback.shownSteps)}
+            action={action}
+            canTransfer={scenario.steps.some((step) => step.kind === 'copy')}
+            checkButton={checkStep?.kind === 'check' ? checkStep.button : undefined}
+            onAct={playback.send}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={style.simulator}>
       <div className={style.window}>
-        <TitleBar
-          title={activeTab.title}
-          canGoBack={playback.canGoBack}
-          ended={action?.type === 'done'}
-          onBack={playback.goBack}
-          onRestart={playback.restart}
-        />
+        {titleBar}
         <div className={style.body}>
           <Sidebar
             tabs={playback.openTabs}
@@ -44,18 +114,7 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
               usedTokens={playback.tokensOf(activeTab.id)}
               contextLimit={scenario.contextLimit}
             />
-            <MessageList
-              chatId={activeTab.id}
-              steps={playback.activeSteps}
-              typing={playback.typing}
-            />
-            <Composer
-              action={action}
-              tabs={scenario.tabs}
-              mode={scenario.mode}
-              model={scenario.model}
-              onSend={playback.send}
-            />
+            {chat}
           </div>
         </div>
       </div>

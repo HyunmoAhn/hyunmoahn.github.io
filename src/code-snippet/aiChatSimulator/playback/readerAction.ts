@@ -1,9 +1,12 @@
-import { ReaderStep, Step } from '../types';
+import { CheckStep, CopyStep, PasteStep, SendStep, Step } from '../types';
 import { isAwaitingApproval, isReaderStep } from './steps';
 
 /** What the reader has to do before the scenario can go on. */
 export type ReaderAction =
-  | { type: 'send'; step: ReaderStep }
+  | { type: 'send'; step: SendStep }
+  | { type: 'copy'; step: CopyStep }
+  | { type: 'paste'; step: PasteStep }
+  | { type: 'check'; step: CheckStep }
   | { type: 'approve'; index: number }
   | { type: 'newChat' }
   | { type: 'switch'; tabId: string }
@@ -45,5 +48,14 @@ export const getReaderAction = ({
   if (!isOpen(target)) return { type: 'newChat' };
   if (!isReaderStep(next)) return undefined;
   if (target !== activeTabId) return { type: 'switch', tabId: target };
-  return { type: 'send', step: next };
+  switch (next.kind) {
+    case 'copy':
+      return { type: 'copy', step: next };
+    case 'paste':
+      return { type: 'paste', step: next };
+    case 'check':
+      return { type: 'check', step: next };
+    default:
+      return { type: 'send', step: next };
+  }
 };

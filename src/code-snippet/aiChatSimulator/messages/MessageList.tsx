@@ -11,10 +11,12 @@ interface MessageListProps {
   chatId: string;
   steps: ShownStep[];
   typing: boolean;
+  /** The reply whose code block the reader should copy next. */
+  copy?: { index: number; block: string; onCopy: () => void };
 }
 
 /** The conversation of one chat. It keeps the newest message in view. */
-export const MessageList = ({ chatId, steps, typing }: MessageListProps) => {
+export const MessageList = ({ chatId, steps, typing, copy }: MessageListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,7 +32,12 @@ export const MessageList = ({ chatId, steps, typing }: MessageListProps) => {
         </p>
       )}
       {steps.map(({ step, index, approval }) => (
-        <Message key={index} step={step} approval={approval} />
+        <Message
+          key={index}
+          step={step}
+          approval={approval}
+          copy={copy?.index === index ? copy : undefined}
+        />
       ))}
       {typing && (
         <div

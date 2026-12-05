@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { ClipboardPaste } from 'lucide-react';
 import { ShownStep } from '../playback/usePlayback';
 import { Step } from '../types';
 import motion from '../shared/motion.module.scss';
@@ -12,15 +13,26 @@ import style from './Message.module.scss';
 interface MessageProps {
   step: Step;
   approval?: ShownStep['approval'];
+  copy?: { block: string; onCopy: () => void };
 }
 
 /** Renders one scenario step the way the chat shows it. */
-export const Message = ({ step, approval }: MessageProps) => {
+export const Message = ({ step, approval, copy }: MessageProps) => {
   switch (step.kind) {
     case 'user':
-      return <div className={clsx(bubble.bubble, bubble.user, motion.enter)}>{step.text}</div>;
+      return (
+        <div className={clsx(bubble.bubble, bubble.user, motion.enter)}>
+          {step.pasted && (
+            <span className={bubble.pasted}>
+              <ClipboardPaste size={12} />
+              {step.pasted}
+            </span>
+          )}
+          {step.text}
+        </div>
+      );
     case 'assistant':
-      return <AssistantMessage step={step} />;
+      return <AssistantMessage step={step} copy={copy} />;
     case 'skip':
       return <div className={clsx(style.skip, motion.enter)}>… {step.text} …</div>;
     case 'tool':
@@ -29,5 +41,10 @@ export const Message = ({ step, approval }: MessageProps) => {
       return <CompactCard step={step} />;
     case 'instructions':
       return <InstructionsCard step={step} />;
+    // These happen in the file pane, not in the chat.
+    case 'copy':
+    case 'paste':
+    case 'check':
+      return null;
   }
 };

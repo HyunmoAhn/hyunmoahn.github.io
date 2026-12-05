@@ -24,12 +24,15 @@ export interface Playback {
   selectTab: (tabId: string) => void;
   /** Steps of the chat on screen. */
   activeSteps: ShownStep[];
+  /** Every step on screen, in all chats. The file pane reads them. */
+  shownSteps: ShownStep[];
   tokensOf: (tabId: string) => number;
   /** True while the AI writes a reply in the chat on screen. */
   typing: boolean;
   action: ReaderAction | undefined;
   /** True once the reader has done something, so there is a stop to go back to. */
   canGoBack: boolean;
+  /** Does the reader step the scenario is waiting for: send, copy, paste or check. */
   send: () => void;
   openNewChat: () => void;
   /** Undoes the reader's last action and returns to the stop before it. */
@@ -116,7 +119,7 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
   const play = () => setPlaying(true);
 
   const send = () => {
-    if (action?.type !== 'send') return;
+    if (!action || !['send', 'copy', 'paste', 'check'].includes(action.type)) return;
     record();
     setRevealed(revealed + 1);
     play();
@@ -150,21 +153,21 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
     restore(firstStop);
   };
 
-  const activeSteps = shown
-    .map((step, index): ShownStep => ({
-      step,
-      index,
-      approval: needsApproval(step)
-        ? { waiting: !answered.includes(index), onAnswer: () => approve(index) }
-        : undefined,
-    }))
-    .filter(({ step }) => tabOf(step) === activeTabId);
+  const shownSteps = shown.map((step, index): ShownStep => ({
+    step,
+    index,
+    approval: needsApproval(step)
+      ? { waiting: !answered.includes(index), onAnswer: () => approve(index) }
+      : undefined,
+  }));
+  const activeSteps = shownSteps.filter(({ step }) => tabOf(step) === activeTabId);
 
   return {
     openTabs: tabs.filter((tab) => isOpen(tab.id)),
     activeTab: tabs.find((tab) => tab.id === activeTabId) ?? tabs[0],
     selectTab: setActiveTabId,
     activeSteps,
+    shownSteps,
     tokensOf: (tabId) => contextTokens(stepsIn(tabId)),
     typing: playing && next?.kind === 'assistant' && tabOf(next) === activeTabId,
     action,

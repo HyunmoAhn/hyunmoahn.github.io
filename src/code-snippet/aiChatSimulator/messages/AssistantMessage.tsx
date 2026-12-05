@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Check, X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { AssistantStep, Segment } from '../types';
 import motion from '../shared/motion.module.scss';
@@ -26,19 +26,65 @@ const markTitle = (mark: NonNullable<Segment['mark']>) => {
   }
 };
 
+const SegmentText = ({ segment }: { segment: Segment }) =>
+  segment.mark ? (
+    <mark className={style[segment.mark]} title={markTitle(segment.mark)}>
+      {segment.text}
+    </mark>
+  ) : (
+    <span>{segment.text}</span>
+  );
+
+interface AssistantMessageProps {
+  step: AssistantStep;
+  /** The code block the reader should copy next, by file name, and what copying does. */
+  copy?: { block: string; onCopy: () => void };
+}
+
 /** An AI reply, with what went wrong marked in the text and summed up in badges under it. */
-export const AssistantMessage = ({ step }: { step: AssistantStep }) => (
+export const AssistantMessage = ({ step, copy }: AssistantMessageProps) => (
   <div className={clsx(style.group, motion.enter)}>
     <div className={clsx(bubble.bubble, bubble.assistant)}>
-      {step.content.map((segment, i) =>
-        segment.mark ? (
-          <mark key={i} className={style[segment.mark]} title={markTitle(segment.mark)}>
-            {segment.text}
-          </mark>
-        ) : (
-          <span key={i}>{segment.text}</span>
-        ),
-      )}
+      {step.content.map((segment, i) => (
+        <SegmentText key={i} segment={segment} />
+      ))}
+      {step.code?.map((block) => {
+        const called = copy?.block === block.file;
+        return (
+          <div key={block.file} className={style.code}>
+            <div className={style.codeHeader}>
+              <span>{block.file}</span>
+              <button
+                type="button"
+                className={clsx(style.copy, called && [motion.attention, style.called])}
+                onClick={called ? copy?.onCopy : undefined}
+                aria-disabled={!called}
+              >
+                <Copy size={12} />
+                {translate({ id: 'aiChatSimulator.message.copy', message: '복사' })}
+              </button>
+            </div>
+            <pre className={style.codeBody}>
+              {block.lines.map((line, i) =>
+                typeof line === 'object' && 'skip' in line ? (
+                  <div key={i} className={style.skipped}>
+                    {translate(
+                      { id: 'aiChatSimulator.message.skipped', message: '⋯ {count}줄 생략' },
+                      { count: line.skip },
+                    )}
+                  </div>
+                ) : (
+                  <div key={i}>
+                    {typeof line === 'string'
+                      ? line || ' '
+                      : line.map((segment, j) => <SegmentText key={j} segment={segment} />)}
+                  </div>
+                ),
+              )}
+            </pre>
+          </div>
+        );
+      })}
     </div>
     <div className={style.meta}>
       <span className={clsx(style.latency, step.latency >= 5 && style.slow)}>

@@ -1,0 +1,201 @@
+.loop {
+  padding: 16px;
+  border: 1px solid var(--chat-border);
+  border-radius: var(--blog-radius-lg, 16px);
+  background: var(--chat-surface);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// A lifeline under each lane, from its header to the last arrow.
+.band {
+  grid-row: 1 / -1;
+  justify-self: center;
+  width: 0;
+  border-left: 2px dashed var(--ifm-color-emphasis-300);
+}
+
+.lane {
+  display: flex;
+  z-index: 1;
+  flex-direction: column;
+  align-items: center;
+  grid-row: 1;
+  margin: 0 6px 8px;
+  padding: 8px 4px;
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+  background: var(--chat-surface);
+  text-align: center;
+}
+
+.laneName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.laneNote {
+  color: var(--chat-muted);
+  font-size: 11px;
+}
+
+// The repeating part: a frame over the model and program lanes, with its label in the first row.
+.frame {
+  grid-column: 2 / 4;
+  margin: 0 2px;
+  border: 1px solid var(--chat-purple);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--chat-purple) 6%, transparent);
+}
+
+.frameLabel {
+  display: flex;
+  z-index: 1;
+  align-items: center;
+  grid-column: 2 / 4;
+  gap: 4px;
+  padding: 6px 10px 2px;
+  color: var(--chat-purple);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.step {
+  --tone: var(--ifm-color-emphasis-700);
+
+  display: flex;
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 0 8px;
+}
+
+.ask,
+.show {
+  --tone: var(--ifm-color-primary-darker);
+}
+
+.request {
+  --tone: var(--chat-purple);
+}
+
+.file {
+  --tone: var(--chat-green);
+
+  // A card on one lane may spill into the empty lanes beside it rather than wrap mid-word.
+  .label {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 5px 10px;
+  border: 1px solid var(--tone);
+  border-radius: 8px;
+  background: var(--chat-surface);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--ifm-color-white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+// These keep the default tone, the text color, so the number takes the background color.
+.send .number,
+.answer .number {
+  color: var(--chat-surface);
+}
+
+.kindIcon {
+  flex: none;
+  color: var(--tone);
+}
+
+.text {
+  min-width: 0;
+  word-break: keep-all;
+}
+
+// The arrow runs from the middle of the first lane to the middle of the last.
+.line {
+  position: relative;
+  align-self: stretch;
+  height: 2px;
+  margin: 0 calc(100% / var(--span) / 2);
+  background: var(--tone);
+
+  &::after {
+    position: absolute;
+    top: -4px;
+    right: -1px;
+    border-width: 5px 0 5px 8px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--tone);
+    content: '';
+  }
+}
+
+.leftward .line::after {
+  right: auto;
+  left: -1px;
+  border-width: 5px 8px 5px 0;
+  border-color: transparent var(--tone) transparent transparent;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 480px) {
+  .loop {
+    padding: 12px 8px;
+  }
+
+  .lane {
+    margin: 0 2px 8px;
+  }
+
+  .label {
+    gap: 4px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .kindIcon {
+    display: none;
+  }
+}
