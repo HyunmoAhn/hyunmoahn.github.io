@@ -1,0 +1,10 @@
+/* A stretch of conversation the scenario skips over. */
+.skip {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-200);
+  color: var(--chat-muted);
+  font-size: 12px;
+  text-align: center;
+}

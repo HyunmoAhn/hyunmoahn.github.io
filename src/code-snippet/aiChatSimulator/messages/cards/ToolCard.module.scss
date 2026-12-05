@@ -1,0 +1,44 @@
+.waiting {
+  border-style: solid;
+  border-color: var(--ifm-color-primary);
+}
+
+.approval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.choices {
+  display: flex;
+  gap: 4px;
+
+  button {
+    padding: 2px 12px;
+    border: 1px solid var(--chat-border);
+    border-radius: 6px;
+    background: var(--chat-surface);
+    color: var(--chat-muted);
+    font-size: 13px;
+    cursor: default;
+  }
+}
+
+.choices .pressable {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choices .chosen {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: var(--chat-user-fg);
+}

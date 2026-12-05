@@ -1,0 +1,39 @@
+/* Something new arriving in the chat. */
+.enter {
+  animation: enter 0.2s ease-out;
+}
+
+/*
+ * Marks the one control the reader should press next. The ring lives on a pseudo-element so it
+ * does not fight the element's own animation, such as a sidebar row sliding in.
+ */
+.attention {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: attention 1.6s ease-out infinite;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes attention {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ifm-color-primary) 60%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}

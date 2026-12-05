@@ -1,0 +1,35 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.caption {
+  flex: 1;
+  min-height: 3.2em;
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ifm-color-primary);
+  border-radius: 0 8px 8px 0;
+  background: var(--blog-accent-soft, var(--ifm-color-emphasis-100));
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  background: var(--chat-surface);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}

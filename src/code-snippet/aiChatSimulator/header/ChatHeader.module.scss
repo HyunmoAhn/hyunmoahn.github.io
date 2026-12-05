@@ -1,0 +1,58 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--chat-muted);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.track {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ifm-color-emphasis-200);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 4px;
+  transition:
+    width 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.safe {
+  background: var(--chat-green);
+}
+
+.warning {
+  background: var(--chat-amber);
+}
+
+.danger {
+  background: var(--chat-red);
+}
+
+.value {
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

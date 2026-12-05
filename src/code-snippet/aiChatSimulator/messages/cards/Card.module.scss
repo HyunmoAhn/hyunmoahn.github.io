@@ -1,0 +1,33 @@
+/* Shared frame for things in the chat that are not plain messages. */
+.card {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 8px 12px;
+  border: 1px dashed var(--chat-border);
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Cards about the whole chat span its width. */
+.wide {
+  align-self: stretch;
+  max-width: none;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.body {
+  margin-top: 4px;
+  color: var(--chat-muted);
+}
+
+.list {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  color: var(--chat-muted);
+}

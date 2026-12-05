@@ -1,0 +1,20 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 400px;
+  padding: 16px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.empty {
+  margin: auto;
+  color: var(--chat-muted);
+}
+
+@container (max-width: 520px) {
+  .list {
+    height: 360px;
+  }
+}

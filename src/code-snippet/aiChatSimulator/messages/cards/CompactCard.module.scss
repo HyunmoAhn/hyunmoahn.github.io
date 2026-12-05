@@ -1,0 +1,9 @@
+.compact {
+  border-color: var(--chat-amber);
+}
+
+/* A detail the summary dropped. */
+.lost {
+  color: var(--chat-red);
+  text-decoration: line-through;
+}
