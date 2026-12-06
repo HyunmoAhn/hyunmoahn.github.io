@@ -1,8 +1,8 @@
 ---
 slug: auto-mode
-title: "허락을 왜 자동 모드에 맡길까"
-title_meta: "허락을 왜 자동 모드에 맡길까 - AI에게 일 잘 시키기"
-description: AI가 일할 때마다 허락을 누르다 보면, 빨리 하려고 쓴 AI 때문에 오히려 기다리게 됩니다. 자동 모드가 허락을 어떻게 대신 판단하는지, 맡겨도 되는 근거가 무엇인지 채팅 화면으로 보여 줍니다.
+title: "승인을 왜 자동 모드에 맡길까"
+title_meta: "승인을 왜 자동 모드에 맡길까 - AI에게 일 잘 시키기"
+description: AI가 일할 때마다 승인을 누르다 보면, 빨리 하려고 쓴 AI 때문에 오히려 기다리게 됩니다. 자동 모드가 그 승인을 어떻게 대신 판단하는지 채팅 화면으로 보여 줍니다.
 keywords:
   - ai
   - ai agent
@@ -13,15 +13,49 @@ tags: [ai, blog]
 draft: true
 ---
 import { ActionLog, ChatSimulator, GateDiagram, SeriesList, TaskBrief, WaitTimeline, autoModeBad, autoModeBrief, autoModeBypass, autoModeBypassLog, autoModeGate, autoModeGood, autoModeGoodTimeline, autoModeTimeline } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  autoDefault: {
+    title: 'Auto mode is now the default in Claude Code',
+    url: 'https://claude.com/blog/auto-mode-default-in-claude-code',
+    note: 'Claude 블로그',
+  },
+  codexApprovals: {
+    title: 'Agent approvals & security',
+    url: 'https://learn.chatgpt.com/docs/agent-approvals-security',
+    note: 'ChatGPT 문서',
+  },
+  permissionModes: {
+    title: 'Permission modes',
+    url: 'https://code.claude.com/docs/en/permission-modes',
+    note: 'Claude Code 문서',
+  },
+  howBuilt: {
+    title: 'How we built Claude Code auto mode: a safer way to skip permissions',
+    url: 'https://www.anthropic.com/engineering/claude-code-auto-mode',
+    note: 'Anthropic 엔지니어링 블로그',
+  },
+  autoReview: {
+    title: 'Auto-review of agent actions without synchronous human oversight',
+    url: 'https://openai.com/safety-alignment/auto-review/',
+    note: 'OpenAI',
+  },
+  autoModeDocs: {
+    title: 'Auto mode',
+    url: 'https://code.claude.com/docs/en/auto-mode',
+    note: 'Claude Code 문서',
+  },
+}
 
 ## Introduction
 
-요즘 AI 앱은 자동 모드가 기본이라는 말을 듣습니다. 실제로 Claude Code는 2026년 8월부터 Pro, Max, Team 요금제의 새 세션을 자동 모드로 시작합니다([Auto mode is now the default in Claude Code](https://claude.com/blog/auto-mode-default-in-claude-code)).
+요즘 AI 앱은 자동 모드가 기본이라는 말을 듣습니다. Claude Code는 2026년 8월부터 새 세션을 자동 모드로 시작하고<Cite to={refs.autoDefault} />, Codex도 기본 모드의 이름이 Auto입니다<Cite to={refs.codexApprovals} />.
 
-자동 모드는 무엇을 자동으로 해 준다는 걸까요? 자동 모드는 어떤 불편함에서 나온 기능일까요?
+자동 모드는 무엇을 자동으로 해 준다는 걸까요?
 
-답을 듣기 전에 먼저 겪어 봅니다. AI가 일할 때마다 하나하나 허락을 구하면 어떻게 되는지, 직접 눌러 보세요.
+답을 듣기 전에 먼저 겪어 봅니다. AI가 일할 때마다 하나하나 승인을 구하면 어떻게 되는지, 직접 눌러 보세요.
 
 :::note[Question]
 
@@ -36,26 +70,26 @@ import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
 ## AI에게 주는 권한
 
-AI가 내 컴퓨터에서 일하려면 권한이 필요합니다. 어디까지 묻지 않고 해도 되는지를 정하는 것이 권한 모드입니다. 자동 모드가 나오기 전에는 크게 두 가지 중에서 골랐습니다([Claude Code 문서의 권한 모드 설명](https://code.claude.com/docs/en/permission-modes)).
+AI가 내 컴퓨터에서 일하려면 권한이 필요합니다. 어디까지 묻지 않고 해도 되는지를 정하는 것이 권한 모드입니다. 자동 모드가 나오기 전에는 크게 두 가지 중에서 골랐습니다(<Cite to={refs.permissionModes}>Claude Code 문서의 권한 모드 설명</Cite>).
 
-- **매번 허락받기**: 파일을 고치거나 명령을 실행할 때마다 나에게 묻습니다. 기본값이었습니다. 안전하지만 자주 멈춥니다.
-- **허락 건너뛰기**: 아무것도 묻지 않고 모두 실행합니다. 멈추지 않지만, AI가 무엇을 하든 막을 것이 없습니다.
+- **매번 승인받기**: 파일을 고치거나 명령을 실행할 때마다 나에게 묻습니다. 기본값이었습니다. 안전하지만 자주 멈춥니다.
+- **승인 건너뛰기**: 아무것도 묻지 않고 모두 실행합니다. 멈추지 않지만 위험합니다. AI가 내 말을 잘못 알아듣고 파일을 지우거나 덮어써도 그대로 실행되고, 막을 것이 없습니다.
 
-그런데도 Anthropic은 Claude Code 세션의 25%가 허락 건너뛰기로 시작한다고 밝혔습니다. 위험한 줄 알면서도 허락을 누르는 쪽을 피한 것입니다. 왜 그랬는지는 매번 허락받기로 일을 시켜 보면 알 수 있습니다.
+그런데도 Anthropic은 Claude Code의 대화형 세션 가운데 25%가 승인 건너뛰기로 시작한다고 밝혔습니다<Cite to={refs.autoDefault} />. 위험한 줄 알면서도 승인을 누르는 쪽을 피한 것입니다. 왜 그랬는지는 매번 승인받기로 일을 시켜 보면 알 수 있습니다.
 
-## 허락을 하나씩 누르면
+## 승인을 하나씩 누르면
 
-매번 허락받기 모드에서 채팅 두 개에 일을 하나씩 맡깁니다.
+매번 승인받기 모드에서 채팅 두 개에 일을 하나씩 맡깁니다.
 
 <TaskBrief data={autoModeBrief} />
 
 첫 채팅에 일을 시켜 놓고, AI가 일하는 동안 두 번째 채팅으로 넘어갑니다. 빛나는 버튼을 따라 눌러 보세요.
 
-<Figure index={1} title="허락을 하나씩 누르며 채팅 두 개 오가기" align="stretch">
+<Figure index={1} title="승인을 하나씩 누르며 채팅 두 개 오가기" align="stretch">
   <ChatSimulator scenario={autoModeBad} />
 </Figure>
 
-회의록 정리를 시켜 놓고 주간 보고서 채팅으로 넘어갔습니다. 넘어갈 때만 해도 회의록 정리는 일하는 중이었습니다. 보고서에 정신이 팔린 사이에 왼쪽 목록의 표시가 "허락 대기"로 바뀌었습니다. 보고서를 다 고치고 돌아가 보니, 파일을 읽기만 하고 이름을 바꿔도 되는지 묻는 데서 멈춰 있었습니다. 허락을 두 번 더 누른 뒤에야 끝났습니다.
+회의록 정리를 시켜 놓고 주간 보고서 채팅으로 넘어갔습니다. 넘어갈 때만 해도 회의록 정리는 일하는 중이었습니다. 보고서에 정신이 팔린 사이에 왼쪽 목록의 표시가 "승인 대기"로 바뀌었습니다. 보고서를 다 고치고 돌아가 보니, 파일을 읽기만 하고 이름을 바꿔도 되는지 묻는 데서 멈춰 있었습니다. 승인을 두 번 더 누른 뒤에야 끝났습니다.
 
 두 채팅이 그동안 무엇을 했는지 시간순으로 펼치면 이렇습니다.
 
@@ -63,13 +97,13 @@ AI가 내 컴퓨터에서 일하려면 권한이 필요합니다. 어디까지 �
   <WaitTimeline data={autoModeTimeline} />
 </Figure>
 
-허락 요청이 다섯 번 왔고, 다섯 번 모두 허락했습니다. 그런데 AI는 내가 보는 채팅에서만 일했습니다. 보지 않는 채팅은 내가 돌아올 때까지 기다렸습니다.
+승인 요청이 다섯 번 왔고, 다섯 번 모두 승인했습니다. 그런데 AI는 내가 보는 채팅에서만 일했습니다. 보지 않는 채팅은 내가 돌아올 때까지 기다렸습니다.
 
-빨리 일하려고 AI를 쓰는데, 허락을 누르느라 일이 늦어졌습니다. 허락이 많아지면 내용을 읽지 않고 누르게 되기도 합니다. Anthropic은 Claude Code 사용자가 허락 요청의 97%를 그대로 승인한다고 밝혔습니다. 자동 모드를 만든 과정을 쓴 글에서는, 허락을 계속 받다 보면 무엇을 승인하는지 덜 보게 된다고 적었습니다([How we built Claude Code auto mode](https://www.anthropic.com/engineering/claude-code-auto-mode)).
+빨리 일하려고 AI를 쓰는데, 승인을 누르느라 일이 늦어졌습니다. 승인이 많아지면 내용을 읽지 않고 누르게 되기도 합니다. Anthropic은 Claude Code 사용자가 승인 요청의 97%를 그대로 승인한다고 밝혔습니다<Cite to={refs.autoDefault} />. 자동 모드를 만든 과정을 쓴 글에서는, 승인을 계속 받다 보면 무엇을 승인하는지 덜 보게 된다고 적었습니다<Cite to={refs.howBuilt} />.
 
 ## 자동 모드를 켜고 같은 일 시키기
 
-매번 허락받으면 느리고, 허락을 건너뛰면 위험합니다. 자동 모드는 그 사이에 나온 모드입니다. 묻지 않고 일하되, 위험한 일은 앱이 뒤에서 확인합니다.
+매번 승인받으면 느리고, 승인을 건너뛰면 위험합니다. 자동 모드는 그 사이에 나온 모드입니다. 묻지 않고 일하되, 위험한 일은 앱이 뒤에서 확인합니다.
 
 이번에는 일을 시키기 전에 자동 모드를 켭니다. 채팅 두 개와 요청은 앞과 같습니다.
 
@@ -77,7 +111,7 @@ AI가 내 컴퓨터에서 일하려면 권한이 필요합니다. 어디까지 �
   <ChatSimulator scenario={autoModeGood} />
 </Figure>
 
-보낸 채팅 네 번도, AI가 파일을 바꾼 다섯 번도 Figure 1과 같습니다. 그런데 허락은 한 번도 누르지 않았습니다. 주간 보고서를 고치는 동안 회의록 정리 채팅은 혼자 일을 끝냈습니다.
+보낸 채팅 네 번도, AI가 파일을 바꾼 다섯 번도 Figure 1과 같습니다. 그런데 승인은 한 번도 누르지 않았습니다. 주간 보고서를 고치는 동안 회의록 정리 채팅은 혼자 일을 끝냈습니다.
 
 Figure 2와 같은 양식으로 펼치면 이렇습니다.
 
@@ -85,11 +119,11 @@ Figure 2와 같은 양식으로 펼치면 이렇습니다.
   <WaitTimeline data={autoModeGoodTimeline} />
 </Figure>
 
-허락을 기다리는 구간이 사라졌습니다. 두 채팅은 내가 보고 있든 아니든 같이 일했고, 둘 다 Figure 2보다 일찍 끝났습니다.
+승인을 기다리는 구간이 사라졌습니다. 두 채팅은 내가 보고 있든 아니든 같이 일했고, 둘 다 Figure 2보다 일찍 끝났습니다.
 
-## 자동 모드는 허락을 누가 판단할까
+## 자동 모드는 승인을 누가 판단할까
 
-자동 모드가 허락을 없애는 것은 아닙니다. 판단하는 쪽이 바뀝니다. 내가 하나씩 읽고 누르던 일을, 앱 안의 판단 단계가 대신 합니다. Anthropic의 글에 따르면 AI가 하려는 일은 세 가지로 나뉩니다.
+자동 모드라고 해서 승인을 하나도 받지 않고 무엇이든 하는 것은 아닙니다. 내가 하나씩 읽고 누르던 판단을 앱 안의 판단 단계가 대신 합니다. Anthropic의 글에 따르면 AI가 하려는 일은 세 가지로 나뉩니다<Cite to={refs.howBuilt} />.
 
 <Figure index={5} title="자동 모드에서 일의 종류마다 일어나는 일" align="stretch">
   <GateDiagram data={autoModeGate} />
@@ -99,56 +133,48 @@ Figure 2와 같은 양식으로 펼치면 이렇습니다.
 
 판단 단계는 내가 한 요청과 AI가 하려는 일만 봅니다. AI가 덧붙인 설명은 보지 않습니다. AI가 그럴듯한 이유를 대도 넘어가지 않게 하려는 것입니다.
 
-OpenAI의 Codex도 같은 방식입니다. 정해진 작업 폴더 안의 일은 그대로 진행하고, 그 경계를 넘는 일만 별도의 AI가 검토합니다. OpenAI는 이렇게 하자 사람에게 허락을 구하려고 멈추는 횟수가 약 200분의 1로 줄었다고 밝혔습니다([Auto-review of agent actions without synchronous human oversight](https://openai.com/safety-alignment/auto-review/)).
+OpenAI의 Codex도 같은 방식입니다. 정해진 작업 폴더 안의 일은 그대로 진행하고, 그 경계를 넘는 일만 별도의 AI가 검토합니다. 다만 Codex에서는 이 검토를 직접 켜야 하고, 켜지 않으면 경계를 넘는 일은 나에게 묻습니다. OpenAI는 이렇게 하자 사람에게 승인을 구하려고 멈추는 횟수가 약 200분의 1로 줄었다고 밝혔습니다<Cite to={refs.autoReview} />.
 
-## AI가 알아서 지워 버리면 어떡할까
-
-AI가 묻지 않고 직접 실행한다면 걱정이 하나 생깁니다. 내 말을 잘못 알아듣고 내 작업을 지워 버릴 수도 있지 않을까요?
-
-허락 건너뛰기 모드에서는 실제로 그렇게 됩니다. 먼저 모드를 허락 건너뛰기로 바꿉니다. 그다음 회의록을 두 번 고치고, 두 번째가 마음에 들지 않아 되돌려 달라고 해 보겠습니다.
-
-<Figure index={6} title="허락 건너뛰기 모드에서 되돌려 달라고 할 때" align="stretch">
-  <ChatSimulator scenario={autoModeBypass} />
-</Figure>
-
-되돌리고 싶었던 것은 방금 바꾼 날짜뿐입니다. 그런데 AI는 "되돌려"를 폴더를 처음 상태로 돌려놓으라는 말로 알아들었습니다. 날짜와 함께, 앞에서 넣은 참석자 줄까지 사라졌습니다. 이 채팅에서 AI가 한 일을 펼치면 이렇습니다.
-
-<Figure index={7} title="허락 건너뛰기 모드에서 AI가 한 일" align="stretch">
-  <ActionLog data={autoModeBypassLog} />
-</Figure>
-
-세 번 모두 AI는 묻지 않았고, 아무도 확인하지 않았습니다. 매번 허락받기였다면 "폴더를 처음 상태로 되돌려도 될까요?"라는 질문을 보고 멈출 수 있었습니다. 허락 건너뛰기에는 그 기회가 없습니다.
-
-이 장면은 설명하려고 만든 예시지만, 비슷한 일은 실제로 있었습니다. Anthropic은 내부에서 있었던 일을 공개했습니다. 오래된 것을 정리해 달라는 요청을 AI가 넓게 해석해서 한꺼번에 지운 일, 내 작업을 취소해 달라는 요청에 이름이 비슷한 다른 것을 지운 일입니다.
-
-자동 모드는 이 지점이 다릅니다. Figure 5에서 본 것처럼, 폴더를 통째로 덮어쓰는 명령은 실행하기 전에 판단 단계가 봅니다. 내가 한 요청보다 넓게, 되돌릴 수 없게 바꾸는 일이면 막습니다. 자동 모드에 맡겨도 된다고 볼 근거는 두 회사가 공개한 내용에 있습니다.
-
-- **무엇을 막는지 정해져 있습니다.** 되돌릴 수 없게 없애는 일, 정보를 바깥으로 보내는 일, 보안 설정을 낮추는 일, 다른 사람에게 영향을 주는 일입니다. Claude Code에는 이런 규칙이 기본으로 스무 개 넘게 들어 있습니다.
-- **막히면 멈춥니다.** AI는 막힌 이유를 전달받고, 돌아가는 길을 찾지 말고 더 안전한 방법을 찾으라는 안내를 받습니다. Claude Code는 세 번 연달아 막히면 일을 멈추고 사람에게 넘깁니다. OpenAI는 막힌 경우의 절반 넘게 AI가 다른 방법으로 일을 마친다고 밝혔습니다.
-- **얼마나 잘 막는지 숫자로 공개했습니다.** Anthropic은 실제 사용 기록 10,000건에서 안전한 일을 잘못 막은 비율이 0.4%라고 밝혔습니다. OpenAI는 과하게 나선 행동을 모은 시험에서 90.3%를 막았다고 밝혔습니다.
-- **사람이 직접 볼 때보다 많이 잡았습니다.** Anthropic이 1,053명에게 시험했을 때, 사람이 허락을 직접 누르는 쪽은 위험한 명령의 13.6%만 걸러 냈고 자동 모드는 89%를 걸러 냈습니다.
-
-다만 완벽하지는 않습니다. Anthropic은 실제로 있었던 과한 행동 52건을 다시 시험했을 때 17%를 놓쳤다고 적었습니다. OpenAI도 이 검토를 보안 보장으로 여기면 안 된다고 적었습니다. 이 숫자들은 두 회사가 각자 내부에서 잰 것이고, 재는 대상도 서로 다릅니다.
-
-Anthropic은 자동 모드의 자리를 이렇게 정리합니다. 허락을 아예 건너뛰는 것보다는 훨씬 안전하고, 허락을 하나하나 꼼꼼히 읽는 것보다는 덜 안전합니다. 그래서 잘못되면 되돌리기 어려운 일은 허락을 받게 두고, 읽지 않고 누르던 허락을 자동 모드에 맡기면 됩니다.
-
-이 글의 근거는 개발자용 도구인 Claude Code와 Codex의 자료입니다. 이름과 켜는 방법, 기본값인지는 앱과 요금제마다 다릅니다.
+승인을 아예 건너뛰는 모드와 무엇이 다른지는 글 끝의 덧붙임에 따로 적었습니다.
 
 ## 정리
 
-자동 모드가 자동으로 해 주는 것은 허락입니다.
+일반 모드는 작업 과정에서 일일이 승인을 받아서 오히려 귀찮아질 수 있습니다. 그때 사용할 방법이 자동 모드입니다.
 
-- 매번 허락받으면 AI는 내가 보는 동안에만 일하고, 허락이 많아지면 읽지 않고 누르게 됩니다. 허락을 건너뛰면 막을 것이 없습니다.
-- 자동 모드는 허락을 대신 판단합니다. 읽는 일과 작업 폴더 안의 파일을 고치는 일은 바로 하고, 그 밖의 일은 실행하기 전에 확인합니다.
-- 되돌릴 수 없는 삭제 같은 일은 막습니다. 다만 놓치는 경우가 있어서, 되돌리기 어려운 일은 허락을 받게 둡니다.
+- 매번 승인받으면 AI는 내가 보는 동안에만 일하고, 승인이 많아지면 읽지 않고 누르게 됩니다. 승인을 건너뛰면 막을 것이 없습니다.
+- 자동 모드는 승인을 대신 판단합니다. 읽는 일과 작업 폴더 안의 파일을 고치는 일은 바로 하고, 그 밖의 일은 실행하기 전에 확인합니다.
 
-읽지 않고 누르는 허락은 일을 늦추기만 합니다.
+읽지 않고 누르는 승인은 일을 늦추기만 합니다.
 
 :::tip[Answer]
 
-자동 모드는 내가 누르던 허락을 앱이 대신 판단해 줍니다. 매번 허락받으면 AI는 내가 볼 때만 일하고, 허락을 건너뛰면 위험하기 때문에 그 사이에 나왔습니다. 안전한 일은 바로 하고, 되돌리기 어려운 일은 막거나 다른 방법을 찾습니다. 완벽하지는 않으니 중요한 일은 허락을 받게 두고, 나머지를 자동 모드에 맡기면 됩니다.
+승인을 일일이 받으면 번거롭고, AI는 내가 볼 때만 일합니다. 자동 모드는 그 승인을 앱이 대신 판단해서, 내가 누르지 않아도 일이 진행되게 해 줍니다. 읽는 일과 작업 폴더 안의 파일을 고치는 일은 바로 하고, 그 밖의 일은 실행하기 전에 확인합니다.
 
 :::
+
+## 덧붙임: 승인을 아예 건너뛰면 안 될까
+
+승인이 번거롭다면 아예 건너뛰는 방법도 있습니다. 앞에서 본 승인 건너뛰기 모드입니다. 이 모드에서 AI가 내 말을 넓게 알아들으면 어떻게 되는지 보겠습니다. 먼저 모드를 승인 건너뛰기로 바꿉니다. 그다음 회의록을 두 번 고치고, 두 번째가 마음에 들지 않아 되돌려 달라고 해 보겠습니다.
+
+<Figure index={6} title="승인 건너뛰기 모드에서 되돌려 달라고 할 때" align="stretch">
+  <ChatSimulator scenario={autoModeBypass} />
+</Figure>
+
+되돌리고 싶었던 것은 방금 바꾼 날짜뿐입니다. 그런데 AI는 "되돌려"를 폴더를 처음 상태로 돌려놓으라는 말로 알아들었습니다. 날짜와 함께, 앞에서 넣은 참석자 줄까지 사라졌습니다. 이 채팅에서 AI가 한 일을 순서대로 적으면 이렇습니다.
+
+<Figure index={7} title="승인 건너뛰기 모드에서 AI가 한 일" align="stretch">
+  <ActionLog data={autoModeBypassLog} />
+</Figure>
+
+세 번 모두 AI는 묻지 않았고, 아무도 확인하지 않았습니다. 매번 승인받기였다면 "폴더를 처음 상태로 되돌려도 될까요?"라는 질문을 보고 멈출 수 있었습니다.
+
+이 장면은 설명하려고 만든 예시지만, 비슷한 일은 실제로 있었습니다. Anthropic은 내부 사고 기록에 있던 일을 공개했습니다. 오래된 것을 정리해 달라고 했더니 AI가 그 말을 넓게 받아들여, 내 컴퓨터에 있는 것뿐 아니라 팀이 함께 쓰는 공유 공간의 것까지 한꺼번에 지운 일이 있었습니다<Cite to={refs.howBuilt} />.
+
+자동 모드에서는 이런 일이 그대로 실행되지 않습니다. Figure 5에서 본 것처럼, 폴더를 통째로 덮어쓰는 명령은 실행하기 전에 판단 단계가 봅니다. 내가 한 요청보다 넓게, 되돌릴 수 없게 바꾸는 일이면 막습니다. Anthropic이 1,053명에게 시험했을 때, 사람이 승인을 직접 누르는 쪽은 위험한 명령의 13.6%만 걸러 냈고 자동 모드는 89%를 걸러 냈습니다<Cite to={refs.autoDefault} />.
+
+다만 완벽하지는 않습니다. Anthropic은 실제로 있었던 과한 행동 52건을 다시 시험했을 때 17%를 놓쳤다고 적었습니다<Cite to={refs.howBuilt} />. OpenAI도 이 검토를 보안 보장으로 여기면 안 된다고 적었습니다<Cite to={refs.autoReview} />.
+
+Anthropic은 자동 모드의 자리를 이렇게 정리합니다. 승인을 아예 건너뛰는 것보다는 훨씬 안전하고, 승인 요청을 하나하나 꼼꼼히 읽는 것보다는 덜 안전합니다. 그래서 잘못되면 되돌리기 어려운 일을 시킬 때는 매번 승인받기로 바꿔 두고, 읽지 않고 누르던 승인을 자동 모드에 맡기면 됩니다.
 
 ## 시리즈 글
 
@@ -156,8 +182,4 @@ Anthropic은 자동 모드의 자리를 이렇게 정리합니다. 허락을 아
 
 ## Reference
 
-- [How we built Claude Code auto mode: a safer way to skip permissions](https://www.anthropic.com/engineering/claude-code-auto-mode) (Anthropic 엔지니어링 블로그)
-- [Auto mode is now the default in Claude Code](https://claude.com/blog/auto-mode-default-in-claude-code) (Claude 블로그)
-- [Permission modes](https://code.claude.com/docs/en/permission-modes) (Claude Code 문서)
-- [Auto mode](https://code.claude.com/docs/en/auto-mode) (Claude Code 문서)
-- [Auto-review of agent actions without synchronous human oversight](https://openai.com/safety-alignment/auto-review/) (OpenAI)
+<References refs={refs} />
