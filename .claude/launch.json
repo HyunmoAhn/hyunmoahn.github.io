@@ -16,6 +16,22 @@
       "port": 3000
     },
     {
+      "name": "blog-preview",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "DOCUSAURUS_GENERATED_FILES_DIR_NAME=.docusaurus/ko-preview",
+        "/opt/homebrew/bin/node",
+        "node_modules/@docusaurus/core/bin/docusaurus.mjs",
+        "start",
+        "--locale",
+        "ko",
+        "--no-open",
+        "--port",
+        "3006"
+      ],
+      "port": 3006
+    },
+    {
       "name": "blog-en",
       "runtimeExecutable": "/usr/bin/env",
       "runtimeArgs": [
