@@ -1,0 +1,22 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sm {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.md {
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--chat-muted);
+}
+
+.strong {
+  font-weight: 700;
+}

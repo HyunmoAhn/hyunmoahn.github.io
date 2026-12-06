@@ -48,21 +48,3 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  color: var(--chat-muted);
-  font-size: 12px;
-
-  strong {
-    color: var(--ifm-font-color-base);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .counted {
-    color: var(--chat-red);
-  }
-}

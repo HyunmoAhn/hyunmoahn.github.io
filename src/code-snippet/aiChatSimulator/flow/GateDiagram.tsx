@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { GateDiagramData } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { Chip, FigurePanel, Surface } from '../ui';
 import style from './GateDiagram.module.scss';
 
 interface GateDiagramProps {
@@ -14,27 +14,35 @@ interface GateDiagramProps {
  * that can be blocked.
  */
 export const GateDiagram = ({ data }: GateDiagramProps) => (
-  <div className={clsx(simulator.simulator, style.diagram)}>
+  <FigurePanel className={style.diagram}>
     {data.rows.map((row) => (
-      <div key={row.action} className={style.row}>
+      <Surface key={row.action} className={style.row}>
         <div className={style.action}>
           <strong>{row.action}</strong>
           <span>{row.example}</span>
         </div>
         <ArrowRight size={16} className={style.arrow} aria-hidden />
-        <div className={clsx(style.gate, row.judged && style.judged)}>
+        <Surface
+          tone={row.judged ? 'tool' : 'plain'}
+          border={row.judged ? 'solid' : 'dashed'}
+          className={clsx(style.gate, row.judged && style.judged)}
+        >
           {row.judged && <ShieldCheck size={14} aria-hidden />}
           {row.judged ? data.judge : data.pass}
-        </div>
+        </Surface>
         <ArrowRight size={16} className={style.arrow} aria-hidden />
         <div className={style.outcomes}>
           {row.outcomes.map((outcome) => (
-            <span key={outcome.text} className={clsx(style.outcome, style[outcome.tone])}>
+            <Chip
+              key={outcome.text}
+              tone={outcome.tone === 'run' ? 'good' : 'bad'}
+              className={style.outcome}
+            >
               {outcome.text}
-            </span>
+            </Chip>
           ))}
         </div>
-      </div>
+      </Surface>
     ))}
-  </div>
+  </FigurePanel>
 );

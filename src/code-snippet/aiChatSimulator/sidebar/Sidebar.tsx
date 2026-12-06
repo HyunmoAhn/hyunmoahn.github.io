@@ -4,6 +4,7 @@ import { translate } from '@docusaurus/Translate';
 import { ChatTab } from '../types';
 import { formatTokens } from '../shared/format';
 import motion from '../shared/motion.module.scss';
+import { Chip } from '../ui';
 import style from './Sidebar.module.scss';
 
 interface SidebarProps {
@@ -80,9 +81,9 @@ export const Sidebar = ({
             />
           )}
           {waitingTabIds?.includes(tab.id) && (
-            <span className={style.waiting}>
+            <Chip tone="warn" size="sm">
               {translate({ id: 'aiChatSimulator.sidebar.waiting', message: '승인 대기' })}
-            </span>
+            </Chip>
           )}
         </button>
       ))}

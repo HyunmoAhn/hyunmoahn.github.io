@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { TimelineGroup, TimelineSpan, WaitTimelineData } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { FigurePanel, Legend } from '../ui';
 import style from './WaitTimeline.module.scss';
 
 interface WaitTimelineProps {
@@ -46,7 +46,7 @@ const Group = ({ group }: { group: TimelineGroup }) => {
  * shows how long a chat the reader is not looking at sits on one approval request.
  */
 export const WaitTimeline = ({ data }: WaitTimelineProps) => (
-  <div className={clsx(simulator.simulator, style.timeline)}>
+  <FigurePanel className={style.timeline} note={data.note}>
     {data.rows.map((row) => (
       <div key={row.label} className={style.row}>
         <span className={style.label}>{row.label}</span>
@@ -57,14 +57,11 @@ export const WaitTimeline = ({ data }: WaitTimelineProps) => (
         </div>
       </div>
     ))}
-    <div className={style.legend}>
-      {(['ask', 'work', 'wait'] as const).map((kind) => (
-        <span key={kind} className={style.legendItem}>
-          <span className={clsx(style.key, style[kind])} />
-          {data.legend[kind]}
-        </span>
-      ))}
-    </div>
-    {data.note && <p className={style.note}>{data.note}</p>}
-  </div>
+    <Legend
+      items={(['ask', 'work', 'wait'] as const).map((kind) => ({
+        label: data.legend[kind],
+        swatch: style[kind],
+      }))}
+    />
+  </FigurePanel>
 );

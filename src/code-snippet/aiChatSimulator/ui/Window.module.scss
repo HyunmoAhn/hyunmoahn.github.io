@@ -1,0 +1,9 @@
+.window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--chat-border);
+  border-radius: var(--blog-radius-lg, 16px);
+  background: var(--chat-surface);
+  overflow: hidden;
+}

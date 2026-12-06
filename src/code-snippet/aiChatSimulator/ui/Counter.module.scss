@@ -1,0 +1,24 @@
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.counter {
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.value {
+  color: var(--ifm-font-color-base);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bad {
+  color: var(--chat-red);
+}
+
+.good {
+  color: var(--chat-green);
+}

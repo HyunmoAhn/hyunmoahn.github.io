@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Check, ChevronLeft, ClipboardPaste, Copy, FileText, Folder, X } from 'lucide-react';
+import { Check, ChevronLeft, ClipboardPaste, Copy, FileText, Folder } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ReaderAction } from '../playback/readerAction';
 import { FileLine } from '../types';
-import badge from '../messages/AssistantMessage.module.scss';
 import motion from '../shared/motion.module.scss';
-import titleBar from '../titlebar/TitleBar.module.scss';
+import { Chip, Counter, Counters, CueButton } from '../ui';
+import { SideWindow } from '../titlebar/SideWindow';
 import {
   DiffRow,
   Entry,
@@ -148,20 +148,10 @@ export const FilePane = ({
   const pasteLabel = translate({ id: 'aiChatSimulator.files.paste', message: '붙여넣기' });
 
   return (
-    <section
-      className={style.pane}
-      aria-label={translate({ id: 'aiChatSimulator.files.ariaLabel', message: '내 파일' })}
+    <SideWindow
+      title={folder ?? translate({ id: 'aiChatSimulator.files.ariaLabel', message: '내 파일' })}
+      ariaLabel={translate({ id: 'aiChatSimulator.files.ariaLabel', message: '내 파일' })}
     >
-      <div className={clsx(titleBar.titleBar, style.titleBar)}>
-        <span className={titleBar.lights} aria-hidden="true">
-          <span className={titleBar.close} />
-          <span className={titleBar.minimize} />
-          <span className={titleBar.zoom} />
-        </span>
-        <span className={titleBar.title}>
-          {folder ?? translate({ id: 'aiChatSimulator.files.ariaLabel', message: '내 파일' })}
-        </span>
-      </div>
       <div className={style.tabs} role="tablist">
         {entries.map((entry) => {
           const key = entryTab(entry);
@@ -222,46 +212,21 @@ export const FilePane = ({
         <div className={style.toolbar}>
           {canTransfer && (
             <>
-              <button
-                type="button"
-                className={clsx(
-                  style.tool,
-                  action?.type === 'copy' && called && [motion.attention, style.called],
-                )}
-                onClick={action?.type === 'copy' && called ? onAct : undefined}
-                aria-disabled={!(action?.type === 'copy' && called)}
-              >
+              <CueButton cued={action?.type === 'copy' && Boolean(called)} onPress={onAct}>
                 <Copy size={13} />
                 {copyLabel}
-              </button>
-              <button
-                type="button"
-                className={clsx(
-                  style.tool,
-                  action?.type === 'paste' && called && [motion.attention, style.called],
-                )}
-                onClick={action?.type === 'paste' && called ? onAct : undefined}
-                aria-disabled={!(action?.type === 'paste' && called)}
-              >
+              </CueButton>
+              <CueButton cued={action?.type === 'paste' && Boolean(called)} onPress={onAct}>
                 <ClipboardPaste size={13} />
                 {pasteLabel}
-              </button>
+              </CueButton>
             </>
           )}
           {checkButton && (
-            <button
-              type="button"
-              className={clsx(
-                style.tool,
-                style.end,
-                action?.type === 'check' && [motion.attention, style.called],
-              )}
-              onClick={action?.type === 'check' ? onAct : undefined}
-              aria-disabled={action?.type !== 'check'}
-            >
+            <CueButton cued={action?.type === 'check'} onPress={onAct} className={style.end}>
               <Check size={13} />
               {checkButton}
-            </button>
+            </CueButton>
           )}
         </div>
       )}
@@ -276,35 +241,32 @@ export const FilePane = ({
         {file && <Lines file={file} />}
       </div>
       <div className={style.footer}>
-        <span className={style.counts}>
-          <span>
-            {translate({ id: 'aiChatSimulator.files.transfers', message: '직접 옮긴 횟수' })}{' '}
-            <strong className={clsx(style.count, state.transfers > 0 && style.counted)}>
-              {state.transfers}
-            </strong>
-          </span>
+        <Counters>
+          <Counter
+            label={translate({ id: 'aiChatSimulator.files.transfers', message: '직접 옮긴 횟수' })}
+            value={state.transfers}
+          />
           {edited > 0 && (
-            <span>
-              {translate({ id: 'aiChatSimulator.files.edited', message: 'AI가 고친 파일' })}{' '}
-              <strong className={clsx(style.count, style.edited)}>{edited}</strong>
-            </span>
+            <Counter
+              label={translate({ id: 'aiChatSimulator.files.edited', message: 'AI가 고친 파일' })}
+              value={edited}
+              tone="good"
+            />
           )}
-        </span>
+        </Counters>
         <span className={style.results}>
           {state.checked?.checks?.map((text) => (
-            <span key={text} className={clsx(badge.badge, badge.check, motion.enter)}>
-              <Check size={12} />
+            <Chip key={text} tone="good" icon className={motion.enter}>
               {text}
-            </span>
+            </Chip>
           ))}
           {state.checked?.issues?.map((text) => (
-            <span key={text} className={clsx(badge.badge, badge.issue, motion.enter)}>
-              <X size={12} />
+            <Chip key={text} tone="bad" icon className={motion.enter}>
               {text}
-            </span>
+            </Chip>
           ))}
         </span>
       </div>
-    </section>
+    </SideWindow>
   );
 };

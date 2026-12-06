@@ -1,10 +1,5 @@
 .diagram {
   gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--chat-border);
-  border-radius: var(--blog-radius-lg, 16px);
-  background: var(--chat-surface);
-  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -14,8 +9,6 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: 10px;
-  background: var(--ifm-color-emphasis-100);
 }
 
 .action {
@@ -40,17 +33,12 @@
   justify-content: center;
   gap: 4px;
   padding: 6px 8px;
-  border: 1px dashed var(--chat-border);
   border-radius: 8px;
-  color: var(--chat-muted);
   text-align: center;
   word-break: keep-all;
 }
 
 .judged {
-  border-style: solid;
-  border-color: var(--chat-purple);
-  background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
   color: var(--chat-purple);
   font-weight: 600;
 }
@@ -62,21 +50,9 @@
 }
 
 .outcome {
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-weight: 600;
+  justify-content: center;
+  padding-block: 4px;
   text-align: center;
-  word-break: keep-all;
-}
-
-.run {
-  background: color-mix(in srgb, var(--chat-green) 14%, transparent);
-  color: var(--chat-green);
-}
-
-.block {
-  background: color-mix(in srgb, var(--chat-red) 14%, transparent);
-  color: var(--chat-red);
 }
 
 @container (max-width: 480px) {

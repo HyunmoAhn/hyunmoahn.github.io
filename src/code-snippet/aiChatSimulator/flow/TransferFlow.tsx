@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { ArrowLeft, ArrowRight, FileText, MessageSquare, Sparkles } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { TransferFlowData } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { Chip, Counter, FigurePanel, IconLabel, StepNumber, Surface } from '../ui';
 import style from './TransferFlow.module.scss';
 
 interface TransferFlowProps {
@@ -18,21 +18,19 @@ export const TransferFlow = ({ data }: TransferFlowProps) => {
   let pastes = 0;
 
   return (
-    <div className={clsx(simulator.simulator, style.flow)}>
+    <FigurePanel>
       <div
         className={style.grid}
         style={{ gridTemplateRows: `repeat(${data.steps.length + 1}, auto)` }}
       >
-        <span className={clsx(style.band, style.fileBand)} />
-        <span className={clsx(style.band, style.chatBand)} />
-        <span className={clsx(style.lane, style.chatLane)}>
-          <MessageSquare size={14} aria-hidden />
+        <Surface as="span" className={clsx(style.band, style.fileBand)} />
+        <Surface as="span" className={clsx(style.band, style.chatBand)} />
+        <IconLabel icon={MessageSquare} muted className={clsx(style.lane, style.chatLane)}>
           {data.lanes.chat}
-        </span>
-        <span className={clsx(style.lane, style.fileLane)}>
-          <FileText size={14} aria-hidden />
+        </IconLabel>
+        <IconLabel icon={FileText} muted className={clsx(style.lane, style.fileLane)}>
           {data.lanes.file}
-        </span>
+        </IconLabel>
         {data.steps.map((step, index) => {
           if (step.paste) pastes++;
           const row = index + 2;
@@ -47,48 +45,51 @@ export const TransferFlow = ({ data }: TransferFlowProps) => {
                 <Arrow size={16} aria-hidden />
               </span>
             ),
-            <div
+            <Surface
               key={index}
-              className={clsx(
-                style.card,
-                step.lane === 'file' ? style.fileLane : style.chatLane,
-                step.ai && style.ai,
-                step.paste && style.paste,
-                step.edit && style.edit,
-              )}
+              tone={step.paste ? 'bad' : step.edit ? 'good' : 'plain'}
+              border={step.ai && !step.edit ? 'dashed' : 'solid'}
+              className={clsx(style.card, step.lane === 'file' ? style.fileLane : style.chatLane)}
               style={{ gridRow: row }}
             >
-              <span className={style.number}>{index + 1}</span>
+              <StepNumber number={index + 1} tone={step.paste ? 'red' : 'neutral'} />
               <span className={style.text}>
                 {step.ai && (
-                  <span className={style.aiTag}>
-                    <Sparkles size={12} aria-hidden />
+                  <Chip
+                    tone="tool"
+                    variant="text"
+                    size="sm"
+                    icon={<Sparkles size={12} aria-hidden />}
+                    className={style.aiTag}
+                  >
                     AI
-                  </span>
+                  </Chip>
                 )}
                 {step.text}
               </span>
               {step.paste && (
-                <span className={style.pasteTag}>
+                <Chip tone="bad" variant="text" size="sm" className={style.tag}>
                   {translate(
                     { id: 'aiChatSimulator.flow.paste', message: '직접 옮김 {count}' },
                     { count: pastes },
                   )}
-                </span>
+                </Chip>
               )}
               {step.edit && (
-                <span className={style.editTag}>
+                <Chip tone="good" variant="text" size="sm" className={style.tag}>
                   {translate({ id: 'aiChatSimulator.flow.edit', message: '파일 바뀜' })}
-                </span>
+                </Chip>
               )}
-            </div>,
+            </Surface>,
           ];
         })}
       </div>
       <div className={style.total}>
-        {translate({ id: 'aiChatSimulator.files.transfers', message: '직접 옮긴 횟수' })}{' '}
-        <strong className={clsx(pastes > 0 && style.counted)}>{pastes}</strong>
+        <Counter
+          label={translate({ id: 'aiChatSimulator.files.transfers', message: '직접 옮긴 횟수' })}
+          value={pastes}
+        />
       </div>
-    </div>
+    </FigurePanel>
   );
 };

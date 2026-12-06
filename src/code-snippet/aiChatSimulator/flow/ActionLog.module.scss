@@ -1,10 +1,5 @@
 .log {
   gap: 6px;
-  padding: 16px;
-  border: 1px solid var(--chat-border);
-  border-radius: var(--blog-radius-lg, 16px);
-  background: var(--chat-surface);
-  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -14,8 +9,6 @@
   align-items: center;
   gap: 10px;
   padding: 10px;
-  border-radius: 10px;
-  background: var(--ifm-color-emphasis-100);
   word-break: keep-all;
 }
 
@@ -34,19 +27,6 @@
   font-weight: 600;
 }
 
-.number {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--ifm-color-emphasis-200);
-  color: var(--ifm-color-emphasis-700);
-  font-size: 11px;
-}
-
 .did {
   color: var(--chat-muted);
 }
@@ -55,30 +35,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.result {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-.ok {
-  background: color-mix(in srgb, var(--chat-green) 14%, transparent);
-  color: var(--chat-green);
-}
-
-.bad {
-  background: color-mix(in srgb, var(--chat-red) 14%, transparent);
-  color: var(--chat-red);
-}
-
-.note {
-  margin: 4px 0 0;
-  color: var(--chat-muted);
 }
 
 @container (max-width: 480px) {

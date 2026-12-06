@@ -1,7 +1,8 @@
 import clsx from 'clsx';
-import { Check, Copy, X } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { AssistantStep, Segment } from '../types';
+import { Chip, CueButton } from '../ui';
 import motion from '../shared/motion.module.scss';
 import bubble from './Bubble.module.scss';
 import style from './AssistantMessage.module.scss';
@@ -54,15 +55,10 @@ export const AssistantMessage = ({ step, copy }: AssistantMessageProps) => (
           <div key={block.file} className={style.code}>
             <div className={style.codeHeader}>
               <span>{block.file}</span>
-              <button
-                type="button"
-                className={clsx(style.copy, called && [motion.attention, style.called])}
-                onClick={called ? copy?.onCopy : undefined}
-                aria-disabled={!called}
-              >
+              <CueButton cued={called} onPress={copy?.onCopy}>
                 <Copy size={12} />
                 {translate({ id: 'aiChatSimulator.message.copy', message: '복사' })}
-              </button>
+              </CueButton>
             </div>
             <pre className={style.codeBody}>
               {block.lines.map((line, i) =>
@@ -86,25 +82,27 @@ export const AssistantMessage = ({ step, copy }: AssistantMessageProps) => (
         );
       })}
     </div>
-    <div className={style.meta}>
-      <span className={clsx(style.latency, step.latency >= 5 && style.slow)}>
-        {translate(
-          { id: 'aiChatSimulator.message.latency', message: '응답 {seconds}초' },
-          { seconds: step.latency.toFixed(1) },
+    {(step.latency !== undefined || step.checks || step.issues) && (
+      <div className={style.meta}>
+        {step.latency !== undefined && (
+          <span className={clsx(style.latency, step.latency >= 5 && style.slow)}>
+            {translate(
+              { id: 'aiChatSimulator.message.latency', message: '응답 {seconds}초' },
+              { seconds: step.latency.toFixed(1) },
+            )}
+          </span>
         )}
-      </span>
-      {step.checks?.map((check) => (
-        <span key={check} className={clsx(style.badge, style.check)}>
-          <Check size={12} />
-          {check}
-        </span>
-      ))}
-      {step.issues?.map((issue) => (
-        <span key={issue} className={clsx(style.badge, style.issue)}>
-          <X size={12} />
-          {issue}
-        </span>
-      ))}
-    </div>
+        {step.checks?.map((check) => (
+          <Chip key={check} tone="good" icon>
+            {check}
+          </Chip>
+        ))}
+        {step.issues?.map((issue) => (
+          <Chip key={issue} tone="bad" icon>
+            {issue}
+          </Chip>
+        ))}
+      </div>
+    )}
   </div>
 );

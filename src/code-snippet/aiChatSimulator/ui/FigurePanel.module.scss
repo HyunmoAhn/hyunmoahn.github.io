@@ -1,0 +1,14 @@
+/* A diagram can set --figure-padding, e.g. a narrower one on a phone. */
+.panel {
+  padding: var(--figure-padding, 16px);
+  border: 1px solid var(--chat-border);
+  border-radius: var(--blog-radius-lg, 16px);
+  background: var(--chat-surface);
+  font-size: 13px;
+}
+
+.note {
+  margin: 0;
+  color: var(--chat-muted);
+  line-height: 1.5;
+}

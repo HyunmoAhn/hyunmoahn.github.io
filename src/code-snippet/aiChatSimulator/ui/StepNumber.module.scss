@@ -1,0 +1,50 @@
+.number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.small {
+  width: 18px;
+  height: 18px;
+}
+
+.neutral {
+  background: var(--ifm-color-emphasis-200);
+  color: var(--ifm-color-emphasis-700);
+}
+
+// The text color as the background, so the number takes the surface color.
+.strong {
+  background: var(--ifm-color-emphasis-700);
+  color: var(--chat-surface);
+}
+
+// The primary color is a dark green in the light theme and a light mint in the dark theme.
+// --chat-user-fg follows it: white on the green, a dark tone on the mint.
+.primary {
+  background: var(--ifm-color-primary-darker);
+  color: var(--chat-user-fg);
+}
+
+.purple {
+  background: var(--chat-purple);
+  color: var(--ifm-color-white);
+}
+
+// The green is the same in both themes and too light for white text.
+.green {
+  background: var(--chat-green);
+  color: #04241d;
+}
+
+.red {
+  background: var(--chat-red);
+  color: var(--ifm-color-white);
+}

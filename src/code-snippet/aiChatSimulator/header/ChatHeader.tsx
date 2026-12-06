@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { translate } from '@docusaurus/Translate';
+import { Counter, Counters } from '../ui';
 import { formatTokens } from '../shared/format';
 import style from './ChatHeader.module.scss';
 
@@ -18,31 +19,33 @@ interface ApprovalHeaderProps {
 /** How many approvals the reader has pressed, and how many actions ran without one. */
 export const ApprovalHeader = ({ pressed, unasked }: ApprovalHeaderProps) => (
   <div className={style.header}>
-    <div className={style.counts}>
-      <span>
-        {translate({ id: 'aiChatSimulator.header.approvals.pressed', message: '내가 누른 승인' })}{' '}
-        <strong className={clsx(pressed > 0 && style.counted)}>{pressed}</strong>
-      </span>
-      <span>
-        {translate({
+    <Counters>
+      <Counter
+        label={translate({
+          id: 'aiChatSimulator.header.approvals.pressed',
+          message: '내가 누른 승인',
+        })}
+        value={pressed}
+      />
+      <Counter
+        label={translate({
           id: 'aiChatSimulator.header.approvals.unasked',
           message: '묻지 않고 한 일',
-        })}{' '}
-        <strong>{unasked}</strong>
-      </span>
-    </div>
+        })}
+        value={unasked}
+        counted={false}
+      />
+    </Counters>
   </div>
 );
 
 /** How many things the reader copied into the chat by hand. */
 export const PasteHeader = ({ pasted }: { pasted: number }) => (
   <div className={style.header}>
-    <div className={style.counts}>
-      <span>
-        {translate({ id: 'aiChatSimulator.header.pastes', message: '직접 붙여 넣은 횟수' })}{' '}
-        <strong className={clsx(pasted > 0 && style.counted)}>{pasted}</strong>
-      </span>
-    </div>
+    <Counter
+      label={translate({ id: 'aiChatSimulator.header.pastes', message: '직접 붙여 넣은 횟수' })}
+      value={pasted}
+    />
   </div>
 );
 

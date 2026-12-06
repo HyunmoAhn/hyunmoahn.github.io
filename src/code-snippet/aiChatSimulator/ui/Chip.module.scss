@@ -1,0 +1,70 @@
+/* Each tone sets --tone; the variant decides how much of it to use. */
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.good {
+  --tone: var(--chat-green);
+}
+
+.bad {
+  --tone: var(--chat-red);
+}
+
+.warn {
+  --tone: var(--chat-amber);
+}
+
+.tool {
+  --tone: var(--chat-purple);
+}
+
+.neutral {
+  --tone: var(--chat-muted);
+}
+
+.soft {
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+}
+
+/* Amber text is hard to read on a light background, so a waiting tag keeps the body color. */
+.soft.warn {
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  color: var(--ifm-font-color-base);
+}
+
+.soft.neutral {
+  background: var(--ifm-color-emphasis-200);
+}
+
+/* The fills are light in both themes, so the text on them is dark. */
+.solid {
+  background: var(--tone);
+  color: #04241d;
+}
+
+.text {
+  padding: 0;
+  background: transparent;
+  color: var(--tone);
+  font-weight: 700;
+}
+
+.sm {
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sm.text {
+  padding: 0;
+}

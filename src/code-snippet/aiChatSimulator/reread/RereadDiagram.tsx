@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { translate } from '@docusaurus/Translate';
 import { formatTokens } from '../shared/format';
 import { RereadDiagramData } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { FigurePanel, Legend } from '../ui';
 import style from './RereadDiagram.module.scss';
 
 interface RereadDiagramProps {
@@ -17,7 +17,7 @@ export const RereadDiagram = ({ data }: RereadDiagramProps) => {
   const columns = data.blocks.map((block) => `minmax(0, ${block.size ?? 1}fr)`).join(' ');
 
   return (
-    <div className={clsx(simulator.simulator, style.diagram)}>
+    <FigurePanel>
       <div className={style.rows}>
         {data.rows.map((row) => {
           const blocks = data.blocks.slice(0, row.count);
@@ -47,16 +47,13 @@ export const RereadDiagram = ({ data }: RereadDiagramProps) => {
           );
         })}
       </div>
-      <div className={style.legend}>
-        <span>
-          <span className={clsx(style.swatch, style.main)} />
-          {data.legend.main}
-        </span>
-        <span>
-          <span className={clsx(style.swatch, style.other)} />
-          {data.legend.other}
-        </span>
-      </div>
-    </div>
+      <Legend
+        className={style.legend}
+        items={[
+          { label: data.legend.main, swatch: clsx(style.swatch, style.main) },
+          { label: data.legend.other, swatch: clsx(style.swatch, style.other) },
+        ]}
+      />
+    </FigurePanel>
   );
 };

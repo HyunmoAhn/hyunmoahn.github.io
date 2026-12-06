@@ -68,6 +68,12 @@
   }
 }
 
+/* A side pane has no controls, so the title sits right after the window buttons. */
+.start {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
 /* The scenario has ended; restart is the only thing left to press. */
 .called {
   background: var(--blog-accent-soft, var(--ifm-color-emphasis-300));

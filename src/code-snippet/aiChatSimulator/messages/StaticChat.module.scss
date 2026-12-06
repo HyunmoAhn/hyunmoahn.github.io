@@ -1,4 +1,4 @@
-.list {
+.chat {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -6,6 +6,6 @@
 }
 
 /* The messages enter with an animation in the simulator; here they are on screen from the start. */
-.snapshot * {
+.chat * {
   animation: none !important;
 }

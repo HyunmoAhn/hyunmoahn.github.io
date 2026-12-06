@@ -1,0 +1,42 @@
+.surface {
+  --tone: var(--chat-border);
+
+  border-radius: 10px;
+}
+
+.muted {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.plain {
+  background: var(--chat-surface);
+}
+
+.good {
+  --tone: var(--chat-green);
+
+  background: color-mix(in srgb, var(--chat-green) 10%, var(--chat-surface));
+}
+
+.bad {
+  --tone: var(--chat-red);
+
+  background: color-mix(in srgb, var(--chat-red) 10%, var(--chat-surface));
+}
+
+.tool {
+  --tone: var(--chat-purple);
+
+  background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
+}
+
+.solid {
+  border: 1px solid var(--tone);
+}
+
+/* Done for the reader rather than by them: drawn lighter, on no background of its own. */
+.dashed {
+  border: 1px dashed var(--chat-border);
+  background: transparent;
+  color: var(--chat-muted);
+}

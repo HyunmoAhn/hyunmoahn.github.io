@@ -1,9 +1,8 @@
-import clsx from 'clsx';
-import { Message } from '../messages/Message';
+import { StaticChat } from '../messages/StaticChat';
+import { TitleBar } from '../titlebar/TitleBar';
 import { Snapshot } from '../types';
+import { Window } from '../ui';
 import simulator from '../ChatSimulator.module.scss';
-import titleBar from '../titlebar/TitleBar.module.scss';
-import style from './ChatSnapshot.module.scss';
 
 interface ChatSnapshotProps {
   snapshot: Snapshot;
@@ -14,21 +13,10 @@ interface ChatSnapshotProps {
  * clickable: it holds still so the post can point at one result.
  */
 export const ChatSnapshot = ({ snapshot }: ChatSnapshotProps) => (
-  <div className={clsx(simulator.simulator, style.snapshot)}>
-    <div className={simulator.window}>
-      <div className={titleBar.titleBar}>
-        <span className={titleBar.lights} aria-hidden="true">
-          <span className={titleBar.close} />
-          <span className={titleBar.minimize} />
-          <span className={titleBar.zoom} />
-        </span>
-        <span className={titleBar.title}>{snapshot.title}</span>
-      </div>
-      <div className={style.list}>
-        {snapshot.steps.map((step, index) => (
-          <Message key={index} step={step} />
-        ))}
-      </div>
-    </div>
+  <div className={simulator.simulator}>
+    <Window>
+      <TitleBar title={snapshot.title} />
+      <StaticChat steps={snapshot.steps} />
+    </Window>
   </div>
 );

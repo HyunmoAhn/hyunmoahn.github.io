@@ -1,7 +1,6 @@
 import clsx from 'clsx';
-import { Check, X } from 'lucide-react';
 import { ActionLogData } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { Chip, FigurePanel, StepNumber, Surface } from '../ui';
 import style from './ActionLog.module.scss';
 
 interface ActionLogProps {
@@ -14,29 +13,27 @@ interface ActionLogProps {
  * request and the result shows at a glance.
  */
 export const ActionLog = ({ data }: ActionLogProps) => (
-  <div className={clsx(simulator.simulator, style.log)}>
+  <FigurePanel className={style.log} note={data.note}>
     <div className={clsx(style.row, style.head)}>
       <span>{data.headers.said}</span>
       <span>{data.headers.did}</span>
       <span>{data.headers.results}</span>
     </div>
     {data.rows.map((row, index) => (
-      <div key={row.said} className={style.row}>
+      <Surface key={row.said} className={style.row}>
         <span className={style.said}>
-          <span className={style.number}>{index + 1}</span>
+          <StepNumber number={index + 1} />
           {row.said}
         </span>
         <span className={style.did}>{row.did}</span>
         <span className={style.results}>
           {row.results.map((result) => (
-            <span key={result.text} className={clsx(style.result, style[result.tone])}>
-              {result.tone === 'ok' ? <Check size={13} aria-hidden /> : <X size={13} aria-hidden />}
+            <Chip key={result.text} tone={result.tone === 'ok' ? 'good' : 'bad'} icon>
               {result.text}
-            </span>
+            </Chip>
           ))}
         </span>
-      </div>
+      </Surface>
     ))}
-    {data.note && <p className={style.note}>{data.note}</p>}
-  </div>
+  </FigurePanel>
 );
