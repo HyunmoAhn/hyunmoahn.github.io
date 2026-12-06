@@ -34,6 +34,18 @@ export const ApprovalHeader = ({ pressed, unasked }: ApprovalHeaderProps) => (
   </div>
 );
 
+/** How many things the reader copied into the chat by hand. */
+export const PasteHeader = ({ pasted }: { pasted: number }) => (
+  <div className={style.header}>
+    <div className={style.counts}>
+      <span>
+        {translate({ id: 'aiChatSimulator.header.pastes', message: '직접 붙여 넣은 횟수' })}{' '}
+        <strong className={clsx(pasted > 0 && style.counted)}>{pasted}</strong>
+      </span>
+    </div>
+  </div>
+);
+
 const gaugeLevel = (ratio: number) => {
   if (ratio >= 0.75) return style.danger;
   if (ratio >= 0.4) return style.warning;

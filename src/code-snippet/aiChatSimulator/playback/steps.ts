@@ -1,4 +1,4 @@
-import { ReaderStep, SendStep, Step, ToolStep } from '../types';
+import { ConnectStep, ReaderStep, SendStep, Step, ToolStep } from '../types';
 
 const MAX_TYPING_MS = 2400;
 const REDUCED_MOTION_MS = 200;
@@ -17,7 +17,8 @@ export const isReaderStep = (step: Step): step is ReaderStep =>
   step.kind === 'paste' ||
   step.kind === 'check' ||
   step.kind === 'mode' ||
-  step.kind === 'look';
+  step.kind === 'look' ||
+  step.kind === 'connect';
 
 /**
  * Steps that happen outside the message list: in the file pane, on the clipboard, on the mode chip, in the chat list.
@@ -29,9 +30,16 @@ export const isFileStep = (step: Step) =>
   step.kind === 'mode' ||
   step.kind === 'look';
 
-/** A tool call that waits for the reader's 승인 or 거절 before the AI can go on. */
-export const needsApproval = (step: Step): step is ApprovalToolStep =>
-  step.kind === 'tool' && step.approval !== undefined;
+/**
+ * A step that waits for the reader's answer in the chat before the scenario can go on: a tool call
+ * that asks for 승인 or 거절, or a connection that asks to be allowed.
+ */
+export const needsApproval = (step: Step): step is ApprovalToolStep | ConnectStep =>
+  (step.kind === 'tool' && step.approval !== undefined) || step.kind === 'connect';
+
+/** Asked in a chat the reader is not looking at, so the other chats play on. */
+const isBackgroundApproval = (step: ApprovalToolStep | ConnectStep) =>
+  step.kind === 'tool' && step.approval.background === true;
 
 /** True when the last step on screen is an approval request the reader has not answered. */
 export const isAwaitingApproval = (steps: Step[], revealed: number, answered: number[]) => {
@@ -39,7 +47,7 @@ export const isAwaitingApproval = (steps: Step[], revealed: number, answered: nu
   return (
     last !== undefined &&
     needsApproval(last) &&
-    !last.approval.background &&
+    !isBackgroundApproval(last) &&
     !answered.includes(revealed - 1)
   );
 };
@@ -67,6 +75,18 @@ export const currentMode = (shown: Step[]) =>
     undefined,
   );
 
+/** Services the reader has connected and allowed so far. */
+export const connectedServices = (shown: { step: Step; approval?: { waiting: boolean } }[]) =>
+  shown.flatMap(({ step, approval }) =>
+    step.kind === 'connect' && approval?.waiting === false ? [step.service] : [],
+  );
+
+/** What the reader pasted into a message, one entry per thing copied over. */
+export const pastedItems = (step: Step) => {
+  if (step.kind !== 'user' || step.pasted === undefined) return [];
+  return typeof step.pasted === 'string' ? [step.pasted] : step.pasted;
+};
+
 /** What the message box holds before the reader sends a reader step. */
 export const commandText = (step: SendStep) => (step.kind === 'user' ? step.text : '/compact');
 
@@ -87,7 +107,9 @@ export const autoDelay = (step: Exclude<Step, ReaderStep>) => {
 export const initialRevealedCount = (steps: Step[]) => {
   const firstStop = steps.findIndex((step) => isReaderStep(step) || needsApproval(step));
   if (firstStop === -1) return steps.length;
-  return needsApproval(steps[firstStop]) ? firstStop + 1 : firstStop;
+  // A connection is a reader step first: its request shows up only after the reader starts it.
+  const first = steps[firstStop];
+  return needsApproval(first) && !isReaderStep(first) ? firstStop + 1 : firstStop;
 };
 
 /** Tokens the AI rereads in one chat. A compact replaces everything before it. */

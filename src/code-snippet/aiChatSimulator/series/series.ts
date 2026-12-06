@@ -40,6 +40,11 @@ export const aiSeriesPosts: SeriesPost[] = [
     slug: 'auto-mode',
     title: { ko: '승인을 왜 자동 모드에 맡길까', en: 'Why Leave Approvals to Auto Mode' },
   },
+  {
+    slug: 'connect-tools',
+    title: { ko: '메일은 왜 연결해야 읽을까', en: 'Why Mail Has to Be Connected First' },
+    draft: true,
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */

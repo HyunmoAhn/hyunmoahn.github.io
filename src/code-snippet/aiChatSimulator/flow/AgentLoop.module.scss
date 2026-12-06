@@ -92,6 +92,11 @@
   --tone: var(--chat-purple);
 }
 
+.call,
+.result {
+  --tone: var(--chat-green);
+}
+
 .file {
   --tone: var(--chat-green);
 

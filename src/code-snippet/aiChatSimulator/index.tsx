@@ -61,6 +61,12 @@ export {
   autoModeGoodTimelineEn,
   autoModeTimelineEn,
 } from './scenarios/autoMode.en';
+export { connectToolsAfter, connectToolsBefore, connectToolsLoop } from './scenarios/connectTools';
+export {
+  connectToolsAfterEn,
+  connectToolsBeforeEn,
+  connectToolsLoopEn,
+} from './scenarios/connectTools.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

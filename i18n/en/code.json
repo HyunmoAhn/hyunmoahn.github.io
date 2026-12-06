@@ -185,5 +185,32 @@
   },
   "aiGuide.title": {
     "message": "Putting AI to Work"
+  },
+  "aiChatSimulator.connect.title": {
+    "message": "Connect {service}"
+  },
+  "aiChatSimulator.connect.account": {
+    "message": "Sign in as {account}"
+  },
+  "aiChatSimulator.connect.question": {
+    "message": "Allow the AI to do this?"
+  },
+  "aiChatSimulator.connect.done": {
+    "message": "Connected"
+  },
+  "aiChatSimulator.connect.allow": {
+    "message": "Allow"
+  },
+  "aiChatSimulator.composer.hint.consent": {
+    "message": "Press \"Allow\" on the connection request above"
+  },
+  "aiChatSimulator.composer.hint.connect": {
+    "message": "Press \"Connect tools\" below to connect {service}"
+  },
+  "aiChatSimulator.composer.connect": {
+    "message": "Connect tools"
+  },
+  "aiChatSimulator.header.pastes": {
+    "message": "Pasted by hand"
   }
 }

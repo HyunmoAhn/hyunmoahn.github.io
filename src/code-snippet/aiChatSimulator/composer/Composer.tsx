@@ -1,8 +1,8 @@
 import clsx from 'clsx';
-import { ArrowUp, ClipboardPaste, Folder, Paperclip } from 'lucide-react';
+import { ArrowUp, ClipboardPaste, Folder, Paperclip, Plug } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ReaderAction } from '../playback/readerAction';
-import { commandText } from '../playback/steps';
+import { commandText, pastedItems } from '../playback/steps';
 import { ChatTab } from '../types';
 import motion from '../shared/motion.module.scss';
 import style from './Composer.module.scss';
@@ -16,6 +16,11 @@ interface ComposerProps {
   /** A web chat shows an attach button; a desktop app shows the folder it works in. */
   surface?: 'desktop' | 'web';
   folder?: string;
+  /**
+   * Outside services the reader has connected. Set, even when empty, for scenarios where the reader
+   * connects one: the toolbar then shows the connect button.
+   */
+  connected?: string[];
   /** Sends, and also pastes into the message or switches the mode when that is the next step. */
   onSend: () => void;
 }
@@ -28,10 +33,23 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
         message: '왼쪽의 "새 채팅"을 눌러 주세요',
       });
     case 'approve':
-      return translate({
-        id: 'aiChatSimulator.composer.hint.approve',
-        message: '위의 승인 요청에 답해 주세요',
-      });
+      return action.consent
+        ? translate({
+            id: 'aiChatSimulator.composer.hint.consent',
+            message: '위의 연결 요청에서 "허용"을 눌러 주세요',
+          })
+        : translate({
+            id: 'aiChatSimulator.composer.hint.approve',
+            message: '위의 승인 요청에 답해 주세요',
+          });
+    case 'connect':
+      return translate(
+        {
+          id: 'aiChatSimulator.composer.hint.connect',
+          message: '아래의 "도구 연결" 버튼을 눌러 {service}을 연결해 주세요',
+        },
+        { service: action.step.service },
+      );
     case 'switch': {
       const title = tabs.find((tab) => tab.id === action.tabId)?.title ?? '';
       return action.look
@@ -97,16 +115,29 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
   }
 };
 
+const connectLabel = () =>
+  translate({ id: 'aiChatSimulator.composer.connect', message: '도구 연결' });
+
 /**
  * The message box. It already holds the scripted message, so the reader only presses send.
  * When the next move is elsewhere, it says where. Its height never changes: the text area keeps
  * three lines, and the toolbar keeps the mode and model slots even when they are empty.
  */
-export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }: ComposerProps) => {
+export const Composer = ({
+  action,
+  tabs,
+  mode,
+  model,
+  surface,
+  folder,
+  connected,
+  onSend,
+}: ComposerProps) => {
   const canSend = action?.type === 'send';
   const canPaste = action?.type === 'paste' && action.step.into === 'chat';
   const canSwitchMode = action?.type === 'mode';
-  const pasted = canSend && action.step.kind === 'user' ? action.step.pasted : undefined;
+  const canConnect = action?.type === 'connect';
+  const pasted = canSend ? pastedItems(action.step) : [];
   const thought = canSend && action.step.kind === 'user' ? action.step.thought : undefined;
 
   const text = () => {
@@ -122,12 +153,12 @@ export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }:
     return (
       <>
         {thought && <span className={style.thought}>{thought}</span>}
-        {pasted && (
-          <span className={style.pasted}>
+        {pasted.map((item) => (
+          <span key={item} className={style.pasted}>
             <ClipboardPaste size={12} />
-            {pasted}
+            {item}
           </span>
-        )}
+        ))}
         {commandText(action.step)}
       </>
     );
@@ -152,6 +183,22 @@ export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }:
               {folder}
             </span>
           )}
+          {connected &&
+            (canConnect ? (
+              <button
+                type="button"
+                className={clsx(style.chip, style.folder, style.modeSwitch, motion.attention)}
+                onClick={onSend}
+              >
+                <Plug size={12} aria-hidden="true" />
+                {connectLabel()}
+              </button>
+            ) : (
+              <span className={clsx(style.chip, style.folder)}>
+                <Plug size={12} aria-hidden="true" />
+                {connected.length > 0 ? connected.join(', ') : connectLabel()}
+              </span>
+            ))}
           {mode &&
             (canSwitchMode ? (
               <button

@@ -1,4 +1,4 @@
-import { CheckStep, CopyStep, ModeStep, PasteStep, SendStep, Step } from '../types';
+import { CheckStep, ConnectStep, CopyStep, ModeStep, PasteStep, SendStep, Step } from '../types';
 import { isAwaitingApproval, isReaderStep, pendingApprovalIn } from './steps';
 
 /** What the reader has to do before the scenario can go on. */
@@ -8,7 +8,9 @@ export type ReaderAction =
   | { type: 'paste'; step: PasteStep }
   | { type: 'check'; step: CheckStep }
   | { type: 'mode'; step: ModeStep }
-  | { type: 'approve'; index: number }
+  | { type: 'connect'; step: ConnectStep }
+  /** consent: the request is a connection asking to be allowed, not a tool call. */
+  | { type: 'approve'; index: number; consent?: boolean }
   | { type: 'newChat' }
   /** look: the reader goes there to see the result, not to answer anything. */
   | { type: 'switch'; tabId: string; look?: boolean }
@@ -40,7 +42,7 @@ export const getReaderAction = ({
     const lastIndex = revealed - 1;
     const target = tabOf(steps[lastIndex]);
     return target === activeTabId
-      ? { type: 'approve', index: lastIndex }
+      ? { type: 'approve', index: lastIndex, consent: steps[lastIndex].kind === 'connect' }
       : { type: 'switch', tabId: target };
   }
 
@@ -70,6 +72,8 @@ export const getReaderAction = ({
       return { type: 'check', step: next };
     case 'mode':
       return { type: 'mode', step: next };
+    case 'connect':
+      return { type: 'connect', step: next };
     default:
       return { type: 'send', step: next };
   }

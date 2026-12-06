@@ -31,8 +31,11 @@ export interface UserStep extends BaseStep {
   text: string;
   /** What the reader thinks before sending it, shown over the message as a thought. */
   thought?: string;
-  /** What the reader pasted into the message before sending it, e.g. "행사안내.md · 7줄". */
-  pasted?: string;
+  /**
+   * What the reader pasted into the message before sending it, e.g. "행사안내.md · 7줄". A list is
+   * several things copied over one by one, each shown as its own chip.
+   */
+  pasted?: string | string[];
 }
 
 /** Code the reader copies out of a reply, one block per file. */
@@ -179,11 +182,26 @@ export interface LookStep extends BaseStep {
   kind: 'look';
 }
 
+/**
+ * The reader connects an outside service under the message box. The chat then shows what the
+ * service asks to be allowed, and waits until the reader allows it.
+ */
+export interface ConnectStep extends BaseStep {
+  kind: 'connect';
+  /** The service, e.g. "Gmail". */
+  service: string;
+  /** The account the reader signs in with, shown on the card. */
+  account: string;
+  /** What the reader lets the AI do there, one line each. */
+  grants: string[];
+}
+
 /** Steps the reader starts from the message box. */
 export type SendStep = UserStep | CompactStep;
 
 /** Steps the reader triggers. Every other step plays on its own. */
-export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep | ModeStep | LookStep;
+export type ReaderStep =
+  SendStep | CopyStep | PasteStep | CheckStep | ModeStep | LookStep | ConnectStep;
 
 export type Step =
   | UserStep
@@ -196,7 +214,8 @@ export type Step =
   | PasteStep
   | CheckStep
   | ModeStep
-  | LookStep;
+  | LookStep
+  | ConnectStep;
 
 export interface Scenario {
   tabs: ChatTab[];
@@ -206,9 +225,9 @@ export interface Scenario {
   /**
    * What the bar over the chat counts. Defaults to the context gauge. With approvals it counts the
    * approvals the reader pressed and the actions that ran without one, and the chat list shows which
-   * chats wait for an approval.
+   * chats wait for an approval. With pastes it counts what the reader copied into the chat by hand.
    */
-  header?: 'context' | 'approvals';
+  header?: 'context' | 'approvals' | 'pastes';
   /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
   mode?: string;
   model?: string;
@@ -271,8 +290,11 @@ export interface TransferFlowData {
   steps: FlowStep[];
 }
 
-/** Who takes part in AgentLoop: the reader, the desktop app, and the model the app asks. */
-export type LoopLane = 'me' | 'app' | 'model';
+/**
+ * Who takes part in AgentLoop: the reader, the desktop app, and the model the app asks. A connected
+ * outside service, such as mail, is a fourth lane when the data names one.
+ */
+export type LoopLane = 'me' | 'app' | 'model' | 'service';
 
 /** One message in AgentLoop, drawn as an arrow from one lane to another. */
 export interface LoopStep {
@@ -282,15 +304,21 @@ export interface LoopStep {
   /**
    * ask: the reader's chat or approval. send: the app passes something to the model. request: the
    * model asks the app to do something. file: the app reads or changes a file. answer: the model's
-   * reply. show: the app shows the reader a reply or asks before it changes a file.
+   * reply. show: the app shows the reader a reply or asks before it changes a file. call: the app
+   * asks the outside service. result: the service sends back what it found.
    */
-  kind: 'ask' | 'send' | 'request' | 'file' | 'answer' | 'show';
+  kind: 'ask' | 'send' | 'request' | 'file' | 'answer' | 'show' | 'call' | 'result';
   text: string;
+}
+
+export interface LoopLaneLabel {
+  name: string;
+  note?: string;
 }
 
 /** What goes on inside a desktop app for one request, as a sequence diagram with a loop frame. */
 export interface AgentLoopData {
-  lanes: Record<LoopLane, { name: string; note?: string }>;
+  lanes: Record<Exclude<LoopLane, 'service'>, LoopLaneLabel> & { service?: LoopLaneLabel };
   steps: LoopStep[];
   /** The steps (by index, inclusive) that repeat until the model has nothing more to ask. */
   loop: { first: number; last: number; label: string };

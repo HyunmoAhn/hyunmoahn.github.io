@@ -1,11 +1,13 @@
 import clsx from 'clsx';
 import { ClipboardPaste } from 'lucide-react';
 import { ShownStep } from '../playback/usePlayback';
+import { pastedItems } from '../playback/steps';
 import { Step } from '../types';
 import motion from '../shared/motion.module.scss';
 import { AssistantMessage } from './AssistantMessage';
 import bubble from './Bubble.module.scss';
 import { CompactCard } from './cards/CompactCard';
+import { ConnectCard } from './cards/ConnectCard';
 import { InstructionsCard } from './cards/InstructionsCard';
 import { ToolCard } from './cards/ToolCard';
 import style from './Message.module.scss';
@@ -22,12 +24,12 @@ export const Message = ({ step, approval, copy }: MessageProps) => {
     case 'user':
       return (
         <div className={clsx(bubble.bubble, bubble.user, motion.enter)}>
-          {step.pasted && (
-            <span className={bubble.pasted}>
+          {pastedItems(step).map((item) => (
+            <span key={item} className={bubble.pasted}>
               <ClipboardPaste size={12} />
-              {step.pasted}
+              {item}
             </span>
-          )}
+          ))}
           {step.text}
         </div>
       );
@@ -41,6 +43,8 @@ export const Message = ({ step, approval, copy }: MessageProps) => {
       return <CompactCard step={step} />;
     case 'instructions':
       return <InstructionsCard step={step} />;
+    case 'connect':
+      return <ConnectCard step={step} approval={approval} />;
     // These happen in the file pane, not in the chat.
     case 'copy':
     case 'paste':

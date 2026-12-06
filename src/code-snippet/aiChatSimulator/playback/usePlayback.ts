@@ -40,7 +40,7 @@ export interface Playback {
   approvalCount: number;
   /** True once the reader has done something, so there is a stop to go back to. */
   canGoBack: boolean;
-  /** Does the reader step the scenario is waiting for: send, copy, paste or check. */
+  /** Does the reader step the scenario is waiting for: send, copy, paste, check, mode or connect. */
   send: () => void;
   openNewChat: () => void;
   /** Undoes the reader's last action and returns to the stop before it. */
@@ -144,7 +144,8 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
   const play = () => setPlaying(true);
 
   const send = () => {
-    if (!action || !['send', 'copy', 'paste', 'check', 'mode'].includes(action.type)) return;
+    if (!action || !['send', 'copy', 'paste', 'check', 'mode', 'connect'].includes(action.type))
+      return;
     record();
     setRevealed(revealed + 1);
     play();
@@ -216,7 +217,7 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
     action,
     waitingTabIds,
     workingTabIds,
-    approvalCount: answered.length,
+    approvalCount: answered.filter((index) => steps[index].kind === 'tool').length,
     canGoBack: history.length > 0,
     send,
     openNewChat,
