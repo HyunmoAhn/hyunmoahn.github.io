@@ -171,11 +171,19 @@ export interface ModeStep extends BaseStep {
   label: string;
 }
 
+/**
+ * The reader opens a chat to see how it went, e.g. one that finished while they were in another chat. It shows nothing
+ * itself; the step is done once the chat is on screen.
+ */
+export interface LookStep extends BaseStep {
+  kind: 'look';
+}
+
 /** Steps the reader starts from the message box. */
 export type SendStep = UserStep | CompactStep;
 
 /** Steps the reader triggers. Every other step plays on its own. */
-export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep | ModeStep;
+export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep | ModeStep | LookStep;
 
 export type Step =
   | UserStep
@@ -187,7 +195,8 @@ export type Step =
   | CopyStep
   | PasteStep
   | CheckStep
-  | ModeStep;
+  | ModeStep
+  | LookStep;
 
 export interface Scenario {
   tabs: ChatTab[];
@@ -299,9 +308,18 @@ export interface TimelineSpan {
   text?: string;
 }
 
+/**
+ * Spans that make up one piece of work, e.g. writing a draft: the request, the AI working, the wait for an approval, and
+ * the work after it. The label goes under them, so the spans themselves need no text.
+ */
+export interface TimelineGroup {
+  label: string;
+  spans: TimelineSpan[];
+}
+
 /** What each chat did over the same stretch of time, one row per chat. */
 export interface WaitTimelineData {
-  rows: { label: string; spans: TimelineSpan[] }[];
+  rows: { label: string; spans: (TimelineSpan | TimelineGroup)[] }[];
   legend: { ask: string; work: string; wait: string };
   /** One line under the rows, e.g. how long a chat waited. */
   note?: string;

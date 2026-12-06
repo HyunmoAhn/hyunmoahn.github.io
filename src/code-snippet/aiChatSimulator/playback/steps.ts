@@ -16,11 +16,18 @@ export const isReaderStep = (step: Step): step is ReaderStep =>
   step.kind === 'copy' ||
   step.kind === 'paste' ||
   step.kind === 'check' ||
-  step.kind === 'mode';
+  step.kind === 'mode' ||
+  step.kind === 'look';
 
-/** Steps that happen outside the message list: in the file pane, on the clipboard, on the mode chip. */
+/**
+ * Steps that happen outside the message list: in the file pane, on the clipboard, on the mode chip, in the chat list.
+ */
 export const isFileStep = (step: Step) =>
-  step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check' || step.kind === 'mode';
+  step.kind === 'copy' ||
+  step.kind === 'paste' ||
+  step.kind === 'check' ||
+  step.kind === 'mode' ||
+  step.kind === 'look';
 
 /** A tool call that waits for the reader's 허락 or 거절 before the AI can go on. */
 export const needsApproval = (step: Step): step is ApprovalToolStep =>

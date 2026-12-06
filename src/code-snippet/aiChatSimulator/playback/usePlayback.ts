@@ -6,6 +6,7 @@ import {
   contextTokens,
   initialRevealedCount,
   isAwaitingApproval,
+  isFileStep,
   isReaderStep,
   needsApproval,
   pendingApprovalIn,
@@ -98,6 +99,11 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
 
   useEffect(() => {
     if (!playing) return;
+    // The reader is already in the chat they were meant to look at.
+    if (next?.kind === 'look' && tabOf(next) === activeTabId) {
+      setRevealed((count) => count + 1);
+      return;
+    }
     if (
       isAwaitingApproval(steps, revealed, answered) ||
       !next ||
@@ -116,6 +122,16 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
 
   /** Remembers the current stop before the reader acts on it. */
   const record = () => setHistory([...history, { revealed, openedTabIds, answered, activeTabId }]);
+
+  /** Switching chats. Opening the chat a look step waits for completes that step. */
+  const selectTab = (tabId: string) => {
+    if (action?.type === 'switch' && action.look && action.tabId === tabId) {
+      record();
+      setRevealed(revealed + 1);
+      play();
+    }
+    setActiveTabId(tabId);
+  };
 
   const restore = (stop: Stop) => {
     setPlaying(false);
@@ -181,9 +197,9 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
     .map(({ id }) => id);
   const workingTabIds = tabs
     .filter(({ id }) => {
-      // Switching the mode is not a request, so it does not set the AI to work.
+      // Switching the mode or looking at a chat is not a request, so it does not set the AI to work.
       const last = stepsIn(id)
-        .filter((step) => step.kind !== 'mode')
+        .filter((step) => !isFileStep(step))
         .slice(-1)[0];
       return last !== undefined && last.kind !== 'assistant' && !waitingTabIds.includes(id);
     })
@@ -192,7 +208,7 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
   return {
     openTabs: tabs.filter((tab) => isOpen(tab.id)),
     activeTab: tabs.find((tab) => tab.id === activeTabId) ?? tabs[0],
-    selectTab: setActiveTabId,
+    selectTab,
     activeSteps,
     shownSteps,
     tokensOf: (tabId) => contextTokens(stepsIn(tabId)),

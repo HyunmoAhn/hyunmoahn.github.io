@@ -10,22 +10,62 @@
 .row {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 10px;
 }
 
 .label {
   color: var(--chat-muted);
   font-weight: 600;
+  line-height: 28px;
 }
 
-/* The track shows the whole stretch of time, so time a chat does not use reads as empty track. */
+/*
+ * The track shows the whole stretch of time, so time a chat does not use reads as empty track. It sits behind the bars
+ * only, not behind the labels under them.
+ */
 .bar {
   display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: flex-start;
   gap: 2px;
   min-width: 0;
-  border-radius: 6px;
-  background: var(--ifm-color-emphasis-100);
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--ifm-color-emphasis-100);
+    content: '';
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.groupSpans {
+  display: flex;
+  gap: 2px;
+}
+
+/* A bracket under the group's spans with its name. */
+.groupLabel {
+  margin-top: 4px;
+  padding-top: 2px;
+  overflow: hidden;
+  border-top: 2px solid var(--ifm-color-emphasis-300);
+  color: var(--chat-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .span {
@@ -79,20 +119,23 @@
 
 .legend {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   color: var(--chat-muted);
   font-size: 12px;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .key {
   width: 12px;
   height: 12px;
   border-radius: 3px;
-
-  &:not(:first-child) {
-    margin-left: 10px;
-  }
 }
 
 .note {

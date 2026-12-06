@@ -10,7 +10,8 @@ export type ReaderAction =
   | { type: 'mode'; step: ModeStep }
   | { type: 'approve'; index: number }
   | { type: 'newChat' }
-  | { type: 'switch'; tabId: string }
+  /** look: the reader goes there to see the result, not to answer anything. */
+  | { type: 'switch'; tabId: string; look?: boolean }
   | { type: 'done' };
 
 interface PlaybackSnapshot {
@@ -55,6 +56,10 @@ export const getReaderAction = ({
       : { type: 'switch', tabId: target };
   }
   if (!isReaderStep(next)) return undefined;
+  if (next.kind === 'look') {
+    // Once the chat is on screen, the look is done and playback moves on by itself.
+    return target === activeTabId ? undefined : { type: 'switch', tabId: target, look: true };
+  }
   if (target !== activeTabId) return { type: 'switch', tabId: target };
   switch (next.kind) {
     case 'copy':

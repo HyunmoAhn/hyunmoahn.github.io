@@ -32,6 +32,9 @@
   "aiChatSimulator.composer.hint.switch": {
     "message": "Click the \"{title}\" chat on the left"
   },
+  "aiChatSimulator.composer.hint.look": {
+    "message": "Click the \"{title}\" chat on the left to see the result"
+  },
   "aiChatSimulator.composer.paste": {
     "message": "Paste what you copied"
   },

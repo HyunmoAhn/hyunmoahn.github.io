@@ -32,14 +32,24 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
         id: 'aiChatSimulator.composer.hint.approve',
         message: '위의 허락 요청에 답해 주세요',
       });
-    case 'switch':
-      return translate(
-        {
-          id: 'aiChatSimulator.composer.hint.switch',
-          message: '왼쪽에서 "{title}" 채팅을 눌러 주세요',
-        },
-        { title: tabs.find((tab) => tab.id === action.tabId)?.title ?? '' },
-      );
+    case 'switch': {
+      const title = tabs.find((tab) => tab.id === action.tabId)?.title ?? '';
+      return action.look
+        ? translate(
+            {
+              id: 'aiChatSimulator.composer.hint.look',
+              message: '왼쪽에서 "{title}" 채팅을 눌러 결과를 확인해 주세요',
+            },
+            { title },
+          )
+        : translate(
+            {
+              id: 'aiChatSimulator.composer.hint.switch',
+              message: '왼쪽에서 "{title}" 채팅을 눌러 주세요',
+            },
+            { title },
+          );
+    }
     case 'copy':
       return 'file' in action.step.from
         ? translate({

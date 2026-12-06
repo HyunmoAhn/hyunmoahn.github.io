@@ -185,6 +185,8 @@ export const autoModeGood: Scenario = {
     summaryRequest,
     { ...fileTool(REPORT, EDIT_REPORT, REPORT_EDITED), auto: 'free' },
     { ...summaryAdded, checks: ['누른 허락 0번'] },
+    // The notes chat finished while the reader was in the report chat; they go and see it.
+    { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
 };
 
@@ -294,31 +296,56 @@ export const autoModeTimeline: WaitTimelineData = {
     {
       label: '회의록 정리',
       spans: [
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 6, text: '읽기' },
-        { kind: 'wait', size: 9.5, text: '허락 기다림' },
-        { kind: 'work', size: 1 },
-        { kind: 'wait', size: 1 },
-        { kind: 'work', size: 2, text: '끝' },
+        {
+          label: '읽기',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 6 },
+          ],
+        },
+        {
+          label: '고치기',
+          spans: [
+            { kind: 'wait', size: 9.5, text: '허락 기다림' },
+            { kind: 'work', size: 1 },
+            { kind: 'wait', size: 1 },
+            { kind: 'work', size: 2 },
+          ],
+        },
       ],
     },
     {
       label: '주간 보고서',
       spans: [
         { kind: 'idle', size: 2 },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 2, text: '초안' },
-        { kind: 'wait', size: 1 },
-        { kind: 'work', size: 1 },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 2, text: '매출' },
-        { kind: 'wait', size: 1 },
-        { kind: 'work', size: 1 },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 2, text: '요약' },
-        { kind: 'wait', size: 1 },
-        { kind: 'work', size: 1 },
-        { kind: 'idle', size: 4.5 },
+        {
+          label: '초안',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 2 },
+            { kind: 'wait', size: 1 },
+            { kind: 'work', size: 1 },
+          ],
+        },
+        {
+          label: '매출',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 2 },
+            { kind: 'wait', size: 1 },
+            { kind: 'work', size: 1 },
+          ],
+        },
+        {
+          label: '요약',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 2 },
+            { kind: 'wait', size: 1 },
+            { kind: 'work', size: 1 },
+          ],
+        },
+        { kind: 'done', size: 4.5, text: '끝남' },
       ],
     },
   ],
@@ -332,9 +359,14 @@ export const autoModeGoodTimeline: WaitTimelineData = {
     {
       label: '회의록 정리',
       spans: [
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 6, text: '읽기' },
-        { kind: 'work', size: 3, text: '고치기' },
+        {
+          label: '읽기',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 6 },
+          ],
+        },
+        { label: '고치기', spans: [{ kind: 'work', size: 3 }] },
         { kind: 'done', size: 10.5, text: '끝남' },
       ],
     },
@@ -342,12 +374,27 @@ export const autoModeGoodTimeline: WaitTimelineData = {
       label: '주간 보고서',
       spans: [
         { kind: 'idle', size: 2 },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 2, text: '초안' },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 3, text: '매출' },
-        { kind: 'ask', size: 0 },
-        { kind: 'work', size: 2, text: '요약' },
+        {
+          label: '초안',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 2 },
+          ],
+        },
+        {
+          label: '매출',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 3 },
+          ],
+        },
+        {
+          label: '요약',
+          spans: [
+            { kind: 'ask', size: 0 },
+            { kind: 'work', size: 2 },
+          ],
+        },
         { kind: 'done', size: 10.5, text: '끝남' },
       ],
     },
