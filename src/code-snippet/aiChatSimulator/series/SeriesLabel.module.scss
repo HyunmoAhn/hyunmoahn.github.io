@@ -1,0 +1,17 @@
+// Sits right above the post title (h1 on a post, h2 in lists), outside the heading so search
+// results and the document outline keep the title alone.
+.label {
+  margin-bottom: 4px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  a {
+    color: inherit;
+  }
+
+  a:hover {
+    color: var(--ifm-color-primary);
+  }
+}

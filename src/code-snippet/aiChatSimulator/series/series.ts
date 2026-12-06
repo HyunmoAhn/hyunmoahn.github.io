@@ -1,6 +1,11 @@
 export interface SeriesPost {
   /** The post's `slug` in frontmatter. The ko and en posts share it. */
   slug: string;
+  /**
+   * The post's `title` in frontmatter, so a post has one name in its heading, the blog sidebar
+   * and this list. The series name is left out: `SeriesLabel` shows it above the heading. The
+   * intro is the exception: its title is the series name, so the list calls it "series intro".
+   */
   title: { ko: string; en: string };
   /** Same as `draft: true` in the post. Listed only on the dev server, like the post itself. */
   draft?: boolean;
@@ -15,14 +20,26 @@ export interface SeriesPost {
 export const aiSeriesPosts: SeriesPost[] = [
   {
     slug: 'working-with-ai-agent',
-    title: { ko: '소개: 왜 그렇게 써야 할까', en: 'Intro: Why we use it this way' },
+    title: { ko: '시리즈 소개', en: 'Series intro' },
   },
   {
     slug: 'new-chat-per-topic',
-    title: { ko: '주제마다 채팅 나누기', en: 'One chat per topic' },
+    title: {
+      ko: '주제가 바뀌면 왜 새 채팅을 열까',
+      en: 'Why Start a New Chat When the Topic Changes',
+    },
   },
   {
     slug: 'web-chat-vs-desktop-app',
-    title: { ko: '웹 채팅 대신 데스크톱 앱 쓰기', en: 'A desktop app instead of web chat' },
+    title: {
+      ko: '웹 채팅 대신 왜 데스크톱 앱을 쓸까',
+      en: 'Why Use a Desktop App Instead of Web Chat',
+    },
   },
 ];
+
+/** The first post introduces the series. The series label on every other post links to it. */
+export const aiSeriesIntro = aiSeriesPosts[0];
+
+export const isAiSeriesPost = (slug: string | undefined): boolean =>
+  aiSeriesPosts.some((post) => post.slug === slug);

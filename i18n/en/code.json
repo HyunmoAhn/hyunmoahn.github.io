@@ -111,6 +111,14 @@
     "message": "(this post)",
     "description": "Marks the post being read"
   },
+  "aiChatSimulator.series.label": {
+    "message": "Putting AI to Work",
+    "description": "Series name above a series post's title"
+  },
+  "aiChatSimulator.series.label.intro": {
+    "message": "Series intro",
+    "description": "Label above the series intro's title"
+  },
   "aiChatSimulator.series.title": {
     "message": "Putting AI to Work series"
   },
