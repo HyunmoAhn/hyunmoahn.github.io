@@ -14,7 +14,7 @@ interface ToolCardProps {
 
 const choices = () =>
   [
-    { value: 'allow', label: translate({ id: 'aiChatSimulator.tool.allow', message: '허락' }) },
+    { value: 'allow', label: translate({ id: 'aiChatSimulator.tool.allow', message: '승인' }) },
     { value: 'deny', label: translate({ id: 'aiChatSimulator.tool.deny', message: '거절' }) },
   ] as const;
 
@@ -23,7 +23,7 @@ const autoLabel = (auto: NonNullable<ToolStep['auto']>) => {
     case 'unchecked':
       return translate({
         id: 'aiChatSimulator.tool.auto.unchecked',
-        message: '허락 건너뛰기 · 확인 없이 실행',
+        message: '승인 건너뛰기 · 확인 없이 실행',
       });
     case 'free':
       return translate({
@@ -100,7 +100,7 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
       )}
       <div className={card.body}>
         {waiting
-          ? translate({ id: 'aiChatSimulator.tool.waiting', message: '허락을 기다리는 중…' })
+          ? translate({ id: 'aiChatSimulator.tool.waiting', message: '승인을 기다리는 중…' })
           : `→ ${step.result}`}
       </div>
     </div>

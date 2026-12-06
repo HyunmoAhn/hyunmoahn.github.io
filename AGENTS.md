@@ -52,7 +52,7 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 
 ## AI에게 일 시키기 시리즈
 
-`src/code-snippet/aiChatSimulator/`의 `ChatSimulator`는 시리즈 전체가 같이 쓰는 채팅 화면이다. 글마다 `scenarios/`에 시나리오 파일만 더한다. 컴포넌트는 시나리오 데이터(`types.ts`)를 그대로 재생한다. 독자가 보내기, 새 채팅, 허락 같은 버튼을 눌러야 다음 장면으로 넘어간다.
+`src/code-snippet/aiChatSimulator/`의 `ChatSimulator`는 시리즈 전체가 같이 쓰는 채팅 화면이다. 글마다 `scenarios/`에 시나리오 파일만 더한다. 컴포넌트는 시나리오 데이터(`types.ts`)를 그대로 재생한다. 독자가 보내기, 새 채팅, 승인 같은 버튼을 눌러야 다음 장면으로 넘어간다.
 
 시리즈 목차는 `series/series.ts` 한 곳에서 관리한다. 글에는 `<SeriesList boxed />`(`<!--truncate-->` 바로 아래)와 `<SeriesList />`(끝의 시리즈 글 섹션)만 두고, 지금 글은 frontmatter의 `slug`로 알아서 표시된다. 새 글을 공개할 때 `series.ts`에 한 줄 더하면 모든 글의 위아래 목차가 같이 바뀐다.
 

@@ -20,7 +20,7 @@ export const ApprovalHeader = ({ pressed, unasked }: ApprovalHeaderProps) => (
   <div className={style.header}>
     <div className={style.counts}>
       <span>
-        {translate({ id: 'aiChatSimulator.header.approvals.pressed', message: '내가 누른 허락' })}{' '}
+        {translate({ id: 'aiChatSimulator.header.approvals.pressed', message: '내가 누른 승인' })}{' '}
         <strong className={clsx(pressed > 0 && style.counted)}>{pressed}</strong>
       </span>
       <span>

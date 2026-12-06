@@ -11,7 +11,7 @@ export const intro: Scenario = {
     { id: 'trip', title: '부산 출장' },
   ],
   contextLimit: 30000,
-  mode: '매번 허락받기',
+  mode: '매번 승인받기',
   model: '기본 모델',
   steps: [
     {

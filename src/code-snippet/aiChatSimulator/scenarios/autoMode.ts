@@ -10,7 +10,7 @@ import {
 const CONTEXT_LIMIT = 30000;
 const NOTES = 'notes';
 const REPORT = 'report';
-const ASK_EACH_TIME = '매번 허락받기';
+const ASK_EACH_TIME = '매번 승인받기';
 const AUTO_MODE = '자동 모드';
 
 const tabs = [
@@ -184,13 +184,13 @@ export const autoModeGood: Scenario = {
     salesFilled,
     summaryRequest,
     { ...fileTool(REPORT, EDIT_REPORT, REPORT_EDITED), auto: 'free' },
-    { ...summaryAdded, checks: ['누른 허락 0번'] },
+    { ...summaryAdded, checks: ['누른 승인 0번'] },
     // The notes chat finished while the reader was in the report chat; they go and see it.
     { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
 };
 
-const BYPASS = '허락 건너뛰기';
+const BYPASS = '승인 건너뛰기';
 
 /**
  * What skipping permissions risks. The reader switches to that mode, asks for one change, then a second that goes wrong,
@@ -306,7 +306,7 @@ export const autoModeTimeline: WaitTimelineData = {
         {
           label: '고치기',
           spans: [
-            { kind: 'wait', size: 9.5, text: '허락 기다림' },
+            { kind: 'wait', size: 9.5, text: '승인 기다림' },
             { kind: 'work', size: 1 },
             { kind: 'wait', size: 1 },
             { kind: 'work', size: 2 },
@@ -349,8 +349,8 @@ export const autoModeTimeline: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 허락을 기다림' },
-  note: '회의록 정리는 내가 주간 보고서를 보는 동안 허락을 물었고, 돌아갈 때까지 멈춰 있었습니다.',
+  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 승인을 기다림' },
+  note: '회의록 정리는 내가 주간 보고서를 보는 동안 승인을 요청했고, 돌아갈 때까지 멈춰 있었습니다.',
 };
 
 /** The good scenario over time, on the same scale: no chat waits, and both end sooner. */
@@ -399,8 +399,8 @@ export const autoModeGoodTimeline: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 허락을 기다림' },
-  note: '허락을 기다린 구간이 없습니다. 회의록 정리는 내가 주간 보고서를 보는 동안 끝났습니다.',
+  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 승인을 기다림' },
+  note: '승인을 기다린 구간이 없습니다. 회의록 정리는 내가 주간 보고서를 보는 동안 끝났습니다.',
 };
 
 /** Who decides in auto mode, by kind of action. From Anthropic's post on Claude Code auto mode. */

@@ -30,7 +30,7 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
     case 'approve':
       return translate({
         id: 'aiChatSimulator.composer.hint.approve',
-        message: '위의 허락 요청에 답해 주세요',
+        message: '위의 승인 요청에 답해 주세요',
       });
     case 'switch': {
       const title = tabs.find((tab) => tab.id === action.tabId)?.title ?? '';

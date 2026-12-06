@@ -15,7 +15,7 @@ export const agentLoop: AgentLoopData = {
     { from: 'app', to: 'model', kind: 'send', text: '안내문 내용' },
     { from: 'model', to: 'app', kind: 'request', text: '이 3줄을 이렇게 바꿔 줘' },
     { from: 'app', to: 'me', kind: 'show', text: '고쳐도 될까요?' },
-    { from: 'me', to: 'app', kind: 'ask', text: '허락' },
+    { from: 'me', to: 'app', kind: 'ask', text: '승인' },
     { from: 'app', kind: 'file', text: '행사안내.txt 고치기' },
     { from: 'app', to: 'model', kind: 'send', text: '3줄 바꿈' },
     { from: 'model', to: 'app', kind: 'answer', text: '날짜, 장소, 마감일 세 곳을 고쳤습니다.' },

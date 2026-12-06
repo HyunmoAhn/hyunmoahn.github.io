@@ -81,7 +81,7 @@ export const Sidebar = ({
           )}
           {waitingTabIds?.includes(tab.id) && (
             <span className={style.waiting}>
-              {translate({ id: 'aiChatSimulator.sidebar.waiting', message: '허락 대기' })}
+              {translate({ id: 'aiChatSimulator.sidebar.waiting', message: '승인 대기' })}
             </span>
           )}
         </button>

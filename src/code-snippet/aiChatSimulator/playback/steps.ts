@@ -29,7 +29,7 @@ export const isFileStep = (step: Step) =>
   step.kind === 'mode' ||
   step.kind === 'look';
 
-/** A tool call that waits for the reader's 허락 or 거절 before the AI can go on. */
+/** A tool call that waits for the reader's 승인 or 거절 before the AI can go on. */
 export const needsApproval = (step: Step): step is ApprovalToolStep =>
   step.kind === 'tool' && step.approval !== undefined;
 
