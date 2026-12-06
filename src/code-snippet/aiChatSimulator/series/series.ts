@@ -46,7 +46,6 @@ export const aiSeriesPosts: SeriesPost[] = [
       ko: 'AI는 왜 도구를 연결해야 할 수 있는 게 많아질까',
       en: 'Why AI Can Do More Once Tools Are Connected',
     },
-    draft: true,
   },
 ];
 
