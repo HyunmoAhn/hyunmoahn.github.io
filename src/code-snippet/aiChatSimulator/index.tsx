@@ -51,6 +51,16 @@ export {
   autoModeGoodTimeline,
   autoModeTimeline,
 } from './scenarios/autoMode';
+export {
+  autoModeBadEn,
+  autoModeBypassEn,
+  autoModeBypassLogEn,
+  autoModeBriefEn,
+  autoModeGateEn,
+  autoModeGoodEn,
+  autoModeGoodTimelineEn,
+  autoModeTimelineEn,
+} from './scenarios/autoMode.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

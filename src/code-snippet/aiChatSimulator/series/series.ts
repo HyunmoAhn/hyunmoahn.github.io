@@ -39,7 +39,6 @@ export const aiSeriesPosts: SeriesPost[] = [
   {
     slug: 'auto-mode',
     title: { ko: '승인을 왜 자동 모드에 맡길까', en: 'Why Leave Approvals to Auto Mode' },
-    draft: true,
   },
 ];
 
