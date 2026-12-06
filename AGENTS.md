@@ -60,6 +60,33 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 
 화면 문구는 `translate()`로 감싸고(id는 `aiChatSimulator.`로 시작) 영어를 `i18n/en/code.json`에 넣는다. 시나리오는 대사가 곧 내용이라 번역 키를 쓰지 않고 언어별 파일로 둔다. 예: `splitByTopic.ts`와 `splitByTopic.en.ts`. 영어 글은 `.en` 시나리오를 불러온다.
 
+### Figure 컴포넌트 만들기
+
+글에 넣는 그림(Figure)이나 채팅 부품을 새로 만들거나 고칠 때는 먼저 `ui/`의 UI 컴포넌트를 찾는다. 같은 생김새나 동작을 글마다 따로 만들면 한쪽만 고쳐지고, 시리즈 안에서 그림끼리 모양이 갈라진다. `ui/index.ts`에서 한 번에 불러온다: `import { Chip, Surface } from '../ui';`
+
+| 필요한 것 | UI 컴포넌트 |
+|---|---|
+| 그림 틀과 그 아래 설명 한 줄 | `FigurePanel` |
+| 그림 안의 상자: 표의 행, 흐름의 한 단계, 강조한 설명 | `Surface` (`tone`: muted·plain·good·bad·tool, `border`: none·solid·dashed) |
+| 상태·결과 표시: 확인됨, 문제, 답장 요청, 승인 대기 | `Chip` (`tone`: good·bad·warn·tool·neutral, `variant`: soft·solid·text, `size`: md·sm) |
+| 채팅 안의 카드: 도구 호출, 연결, 요약, 지침 파일 | `Card`, `CardBody`, `CardList`, `CardStatus` |
+| 앱 창 테두리 | `Window` (제목줄은 `titlebar/TitleBar`, 채팅 옆 다른 앱은 `titlebar/SideWindow`) |
+| 아이콘 + 짧은 이름: 칸 이름, 창 제목 | `IconLabel` |
+| 순서 번호 원 | `StepNumber` (`tone`만 고른다) |
+| 색 견본 범례 | `Legend` |
+| "라벨 + 숫자" 카운터 | `Counter`, `Counters` |
+| 장면 속 버튼(다음에 누를 것만 빛나고 눌림) | `CueButton` |
+| 스크린리더만 읽는 글 | `a11y.visuallyHidden` |
+
+채팅 단위의 부품은 `ui/` 밖에 있다. 승인·허용 요청은 `messages/cards/ApprovalRow`, 재생하지 않는 채팅 장면은 `messages/StaticChat`, 장면 재생과 타이밍은 `playback/`을 쓴다.
+
+- 맞는 컴포넌트가 있으면 그것을 쓴다. 모자라면 tone·variant 같은 prop을 더해 넓히고, 비슷한 것을 새로 복사하지 않는다.
+- 다른 그림 안에만 있는 비슷한 UI를 찾으면 `ui/`로 옮겨 두 곳이 같이 쓰게 하고, `ui/index.ts`와 위 표에 더한다.
+- UI 컴포넌트에는 글 하나의 내용을 넣지 않는다. 문구와 데이터는 props나 시나리오(`types.ts`)로 받고, 컴포넌트는 생김새와 동작만 맡는다.
+- 색은 `--chat-*` 변수와 컴포넌트의 tone으로 고른다. 배경과 글자색의 대비는 UI 컴포넌트가 라이트·다크 테마에 맞춰 두었으니 그림에서 따로 정하지 않는다.
+- UI 컴포넌트에 그림의 class를 덧붙일 때는 크기·여백·배치만 바꾼다. 색·테두리처럼 컴포넌트가 정한 속성을 덮으면 CSS 순서에 따라 결과가 달라진다.
+- UI 컴포넌트를 고쳤으면 그 컴포넌트를 쓰는 모든 글의 그림을 미리보기로 확인한다.
+
 ## 커밋
 
 [Conventional Commits](https://www.conventionalcommits.org/)를 따르고 메시지는 영어로 쓴다. 기존 예:
