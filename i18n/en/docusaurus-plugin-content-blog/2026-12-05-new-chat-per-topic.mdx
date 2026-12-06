@@ -10,7 +10,7 @@ keywords:
 authors: HyunmoAhn
 tags: [ai, blog]
 ---
-import { ChatSimulator, ChatSnapshot, RereadDiagram, SeriesList, splitByTopicBadEn, splitByTopicBadSnapshotEn, splitByTopicGoodEn, splitByTopicRereadEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { ChatSimulator, ChatSnapshot, RereadDiagram, SeriesList, TaskBrief, splitByTopicBadBriefEn, splitByTopicBadEn, splitByTopicBadSnapshotEn, splitByTopicGoodBriefEn, splitByTopicGoodEn, splitByTopicRereadEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
 ## Introduction
@@ -32,7 +32,11 @@ Why should we split chats when we give AI work?
 
 ## Everything in one chat
 
-In one chat, we ask for a meeting agenda, a sales summary and a Jeju trip plan, one after another. Follow the glowing buttons and click through.
+We give one chat three tasks, one after another.
+
+<TaskBrief data={splitByTopicBadBriefEn} />
+
+Follow the glowing buttons and click through.
 
 <Figure index={1} title="Giving one chat several tasks" align="stretch">
   <ChatSimulator scenario={splitByTopicBadEn} />
@@ -103,7 +107,9 @@ This is what happened in Figure 1. When we asked to update the meeting agenda, t
 
 ## One chat per topic
 
-This time, we split the same tasks across three chats. The meeting agenda, the sales report and the Jeju trip each go to a new chat.
+This time, we split the same tasks across three chats. Each task gets a new chat.
+
+<TaskBrief data={splitByTopicGoodBriefEn} />
 
 <Figure index={7} title="Giving each topic its own chat" align="stretch">
   <ChatSimulator scenario={splitByTopicGoodEn} />
