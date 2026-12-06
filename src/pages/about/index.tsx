@@ -31,7 +31,7 @@ LINE Plus employees work with colleagues from around the world in areas such as 
         name: 'Line Wallet',
         description:
           'Role to development about web service on wallet part of line messenger app like Line Monary, Line Receipt etc.',
-        period: 'October 2023 to Present',
+        period: 'October 2023 to December 2026',
         tech: 'Typescript, NextJS, React, SWR, Nx',
         imageUrl: lineIcon,
       },
@@ -139,7 +139,7 @@ function About() {
                 works under the hood.
               </p>
               <ul>
-                <li>7+ years in web frontend development</li>
+                <li>8+ years in web frontend development</li>
                 <li>Strong production experience in fintech and messenger ecosystems</li>
                 <li>Focused on maintainable architecture and user-centric UI</li>
               </ul>
