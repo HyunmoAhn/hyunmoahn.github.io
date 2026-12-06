@@ -86,6 +86,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+.waiting {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chat-amber) 22%, transparent);
+  color: var(--ifm-font-color-base);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.working {
+  flex-shrink: 0;
+  color: var(--chat-muted);
+  animation: working-spin 1s linear infinite;
+}
+
+@keyframes working-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes session-in {
   from {
     opacity: 0;

@@ -45,6 +45,7 @@ export const Message = ({ step, approval, copy }: MessageProps) => {
     case 'copy':
     case 'paste':
     case 'check':
+    case 'mode':
       return null;
   }
 };

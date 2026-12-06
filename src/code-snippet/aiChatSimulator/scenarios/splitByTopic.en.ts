@@ -1,4 +1,4 @@
-import { RereadDiagramData, Scenario, Snapshot, Step } from '../types';
+import { RereadDiagramData, Scenario, Snapshot, Step, TaskBriefData } from '../types';
 
 /** English version of splitByTopic.ts. Keep the steps and token counts in step with it. */
 
@@ -195,4 +195,20 @@ export const splitByTopicRereadEn: RereadDiagramData = {
     { label: 'Last reply', count: 8 },
   ],
   legend: { main: 'Meeting agenda', other: 'Other topics' },
+};
+
+/** The three pieces of work, all handed to one chat. Shown before the bad scenario. */
+export const splitByTopicBadBriefEn: TaskBriefData = {
+  chats: [
+    { label: 'Chat 1', task: ['Draft a meeting agenda', 'Summarize sales', 'Plan a Jeju trip'] },
+  ],
+};
+
+/** The same work, one piece per chat. Shown before the good scenario. */
+export const splitByTopicGoodBriefEn: TaskBriefData = {
+  chats: [
+    { label: 'Chat 1', task: 'Draft a meeting agenda' },
+    { label: 'Chat 2', task: 'Summarize sales' },
+    { label: 'Chat 3', task: 'Plan a Jeju trip' },
+  ],
 };

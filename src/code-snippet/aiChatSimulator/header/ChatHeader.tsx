@@ -8,6 +8,32 @@ interface ChatHeaderProps {
   contextLimit: number;
 }
 
+interface ApprovalHeaderProps {
+  /** Approvals the reader pressed. */
+  pressed: number;
+  /** Actions that ran in auto mode without asking the reader. */
+  unasked: number;
+}
+
+/** How many approvals the reader has pressed, and how many actions ran without one. */
+export const ApprovalHeader = ({ pressed, unasked }: ApprovalHeaderProps) => (
+  <div className={style.header}>
+    <div className={style.counts}>
+      <span>
+        {translate({ id: 'aiChatSimulator.header.approvals.pressed', message: '내가 누른 허락' })}{' '}
+        <strong className={clsx(pressed > 0 && style.counted)}>{pressed}</strong>
+      </span>
+      <span>
+        {translate({
+          id: 'aiChatSimulator.header.approvals.unasked',
+          message: '묻지 않고 한 일',
+        })}{' '}
+        <strong>{unasked}</strong>
+      </span>
+    </div>
+  </div>
+);
+
 const gaugeLevel = (ratio: number) => {
   if (ratio >= 0.75) return style.danger;
   if (ratio >= 0.4) return style.warning;

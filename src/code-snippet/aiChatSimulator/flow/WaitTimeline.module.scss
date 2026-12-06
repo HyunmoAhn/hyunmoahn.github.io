@@ -1,0 +1,108 @@
+.timeline {
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--chat-border);
+  border-radius: var(--blog-radius-lg, 16px);
+  background: var(--chat-surface);
+  font-size: 13px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.label {
+  color: var(--chat-muted);
+  font-weight: 600;
+}
+
+/* The track shows the whole stretch of time, so time a chat does not use reads as empty track. */
+.bar {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 6px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.span {
+  flex-basis: 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A message the reader sent: a thin mark in the color of the reader's chat bubble. */
+.span.ask {
+  flex: 0 0 8px;
+  padding: 0;
+}
+
+.ask {
+  background: var(--chat-user-bg);
+}
+
+.work {
+  background: color-mix(in srgb, var(--chat-green) 28%, var(--chat-surface));
+}
+
+.wait {
+  background: color-mix(in srgb, var(--chat-amber) 40%, var(--chat-surface));
+}
+
+.idle {
+  background: transparent;
+}
+
+/* Finished: a mark right after the last work, then empty track. */
+.done {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 8px;
+  background: transparent;
+  color: var(--chat-muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+
+  &:not(:first-child) {
+    margin-left: 10px;
+  }
+}
+
+.note {
+  margin: 0;
+  color: var(--chat-muted);
+}
+
+@container (max-width: 480px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

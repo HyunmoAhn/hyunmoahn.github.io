@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Wrench } from 'lucide-react';
+import { ShieldCheck, ShieldX, Wrench } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ShownStep } from '../../playback/usePlayback';
 import { ToolStep } from '../../types';
@@ -18,7 +18,32 @@ const choices = () =>
     { value: 'deny', label: translate({ id: 'aiChatSimulator.tool.deny', message: '거절' }) },
   ] as const;
 
-/** The AI using a connected tool. A call that changes something outside asks the reader first. */
+const autoLabel = (auto: NonNullable<ToolStep['auto']>) => {
+  switch (auto) {
+    case 'unchecked':
+      return translate({
+        id: 'aiChatSimulator.tool.auto.unchecked',
+        message: '허락 건너뛰기 · 확인 없이 실행',
+      });
+    case 'free':
+      return translate({
+        id: 'aiChatSimulator.tool.auto.free',
+        message: '작업 폴더 안의 일 · 묻지 않고 실행',
+      });
+    case 'allowed':
+      return translate({
+        id: 'aiChatSimulator.tool.auto.allowed',
+        message: '자동 모드가 확인하고 실행',
+      });
+    case 'blocked':
+      return translate({ id: 'aiChatSimulator.tool.auto.blocked', message: '자동 모드가 막음' });
+  }
+};
+
+/**
+ * The AI using a connected tool. A call that changes something outside asks the reader first, or in
+ * auto mode shows whether auto mode let it run.
+ */
 export const ToolCard = ({ step, approval }: ToolCardProps) => {
   const waiting = approval?.waiting ?? false;
 
@@ -37,7 +62,7 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
             {choices().map(({ value, label }) => {
               // Only the scripted answer moves the scenario on; the other button is shown but inert.
               const scripted = value === step.approval?.answer;
-              const pressable = waiting && scripted;
+              const pressable = waiting && scripted && (approval?.canAnswer ?? false);
               return (
                 <button
                   key={value}
@@ -55,6 +80,22 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
               );
             })}
           </span>
+        </div>
+      )}
+      {step.auto && (
+        <div
+          className={clsx(
+            style.auto,
+            step.auto === 'blocked' && style.blocked,
+            step.auto === 'unchecked' && style.unchecked,
+          )}
+        >
+          {step.auto === 'blocked' ? (
+            <ShieldX size={13} aria-hidden="true" />
+          ) : (
+            <ShieldCheck size={13} aria-hidden="true" />
+          )}
+          {autoLabel(step.auto)}
         </div>
       )}
       <div className={card.body}>

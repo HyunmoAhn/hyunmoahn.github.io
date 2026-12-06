@@ -2,17 +2,25 @@ export { ChatSimulator } from './ChatSimulator';
 export { ChatSnapshot } from './snapshot/ChatSnapshot';
 export { RereadDiagram } from './reread/RereadDiagram';
 export { AgentLoop } from './flow/AgentLoop';
+export { ActionLog } from './flow/ActionLog';
+export { GateDiagram } from './flow/GateDiagram';
+export { TaskBrief } from './flow/TaskBrief';
+export { WaitTimeline } from './flow/WaitTimeline';
 export { TransferFlow } from './flow/TransferFlow';
 export {
   splitByTopicBad,
+  splitByTopicBadBrief,
   splitByTopicBadSnapshot,
   splitByTopicGood,
+  splitByTopicGoodBrief,
   splitByTopicReread,
 } from './scenarios/splitByTopic';
 export {
   splitByTopicBadEn,
+  splitByTopicBadBriefEn,
   splitByTopicBadSnapshotEn,
   splitByTopicGoodEn,
+  splitByTopicGoodBriefEn,
   splitByTopicRereadEn,
 } from './scenarios/splitByTopic.en';
 export {
@@ -33,6 +41,16 @@ export {
 } from './scenarios/editFiles.en';
 export { agentLoop } from './scenarios/agentLoop';
 export { agentLoopEn } from './scenarios/agentLoop.en';
+export {
+  autoModeBad,
+  autoModeBypass,
+  autoModeBypassLog,
+  autoModeBrief,
+  autoModeGate,
+  autoModeGood,
+  autoModeGoodTimeline,
+  autoModeTimeline,
+} from './scenarios/autoMode';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

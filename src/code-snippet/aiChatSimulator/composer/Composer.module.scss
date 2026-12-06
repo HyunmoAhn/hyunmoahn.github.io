@@ -120,3 +120,27 @@
 .end:empty {
   flex: 0;
 }
+
+/* The mode chip as a button, when the reader switches the mode. Filled like the send button. */
+.modeSwitch {
+  flex-shrink: 0;
+  overflow: visible;
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-color-primary);
+  color: var(--chat-user-fg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* What the reader thinks before sending, as a thought bubble over the message. */
+.thought {
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px;
+  padding: 1px 10px;
+  border-radius: 12px 12px 12px 2px;
+  background: var(--ifm-color-emphasis-200);
+  color: var(--chat-muted);
+  font-size: 12px;
+  font-style: italic;
+}

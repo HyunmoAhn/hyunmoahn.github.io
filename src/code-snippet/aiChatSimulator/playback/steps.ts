@@ -12,11 +12,15 @@ export const isSendStep = (step: Step): step is SendStep =>
 
 /** Steps the reader triggers: send, copy, paste and check. */
 export const isReaderStep = (step: Step): step is ReaderStep =>
-  isSendStep(step) || step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check';
+  isSendStep(step) ||
+  step.kind === 'copy' ||
+  step.kind === 'paste' ||
+  step.kind === 'check' ||
+  step.kind === 'mode';
 
-/** Steps that happen outside the message list: in the file pane or on the clipboard. */
+/** Steps that happen outside the message list: in the file pane, on the clipboard, on the mode chip. */
 export const isFileStep = (step: Step) =>
-  step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check';
+  step.kind === 'copy' || step.kind === 'paste' || step.kind === 'check' || step.kind === 'mode';
 
 /** A tool call that waits for the reader's 허락 or 거절 before the AI can go on. */
 export const needsApproval = (step: Step): step is ApprovalToolStep =>
@@ -25,8 +29,36 @@ export const needsApproval = (step: Step): step is ApprovalToolStep =>
 /** True when the last step on screen is an approval request the reader has not answered. */
 export const isAwaitingApproval = (steps: Step[], revealed: number, answered: number[]) => {
   const last = steps[revealed - 1];
-  return last !== undefined && needsApproval(last) && !answered.includes(revealed - 1);
+  return (
+    last !== undefined &&
+    needsApproval(last) &&
+    !last.approval.background &&
+    !answered.includes(revealed - 1)
+  );
 };
+
+/**
+ * The approval request a chat is stuck on: one asked in the background that the reader has not
+ * answered. Undefined when the chat is free to go on.
+ */
+export const pendingApprovalIn = (
+  steps: Step[],
+  revealed: number,
+  answered: number[],
+  isInChat: (step: Step) => boolean,
+) => {
+  const index = steps.findIndex(
+    (step, i) => i < revealed && needsApproval(step) && !answered.includes(i) && isInChat(step),
+  );
+  return index === -1 ? undefined : index;
+};
+
+/** The permission mode after the mode switches on screen, if the reader switched it. */
+export const currentMode = (shown: Step[]) =>
+  shown.reduce<string | undefined>(
+    (mode, step) => (step.kind === 'mode' ? step.label : mode),
+    undefined,
+  );
 
 /** What the message box holds before the reader sends a reader step. */
 export const commandText = (step: SendStep) => (step.kind === 'user' ? step.text : '/compact');

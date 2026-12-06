@@ -8,6 +8,7 @@ import {
   isAwaitingApproval,
   isReaderStep,
   needsApproval,
+  pendingApprovalIn,
 } from './steps';
 
 /** A step on screen, with its position in the scenario. */
@@ -15,7 +16,7 @@ export interface ShownStep {
   step: Step;
   index: number;
   /** Set for tool calls that ask for approval. */
-  approval?: { waiting: boolean; onAnswer: () => void };
+  approval?: { waiting: boolean; canAnswer: boolean; onAnswer: () => void };
 }
 
 export interface Playback {
@@ -30,6 +31,12 @@ export interface Playback {
   /** True while the AI writes a reply in the chat on screen. */
   typing: boolean;
   action: ReaderAction | undefined;
+  /** Chats that wait for an approval the reader has not answered. */
+  waitingTabIds: string[];
+  /** Chats where the AI is in the middle of a request: no reply yet, and nothing to approve. */
+  workingTabIds: string[];
+  /** Approvals the reader has pressed so far. */
+  approvalCount: number;
   /** True once the reader has done something, so there is a stop to go back to. */
   canGoBack: boolean;
   /** Does the reader step the scenario is waiting for: send, copy, paste or check. */
@@ -95,7 +102,9 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
       isAwaitingApproval(steps, revealed, answered) ||
       !next ||
       isReaderStep(next) ||
-      !isOpen(tabOf(next))
+      !isOpen(tabOf(next)) ||
+      pendingApprovalIn(steps, revealed, answered, (step) => tabOf(step) === tabOf(next)) !==
+        undefined
     ) {
       setPlaying(false);
       return;
@@ -119,7 +128,7 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
   const play = () => setPlaying(true);
 
   const send = () => {
-    if (!action || !['send', 'copy', 'paste', 'check'].includes(action.type)) return;
+    if (!action || !['send', 'copy', 'paste', 'check', 'mode'].includes(action.type)) return;
     record();
     setRevealed(revealed + 1);
     play();
@@ -157,10 +166,28 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
     step,
     index,
     approval: needsApproval(step)
-      ? { waiting: !answered.includes(index), onAnswer: () => approve(index) }
+      ? {
+          waiting: !answered.includes(index),
+          canAnswer: action?.type === 'approve' && action.index === index,
+          onAnswer: () => approve(index),
+        }
       : undefined,
   }));
   const activeSteps = shownSteps.filter(({ step }) => tabOf(step) === activeTabId);
+  const waitingTabIds = tabs
+    .filter(({ id }) =>
+      shownSteps.some(({ step, approval }) => approval?.waiting && tabOf(step) === id),
+    )
+    .map(({ id }) => id);
+  const workingTabIds = tabs
+    .filter(({ id }) => {
+      // Switching the mode is not a request, so it does not set the AI to work.
+      const last = stepsIn(id)
+        .filter((step) => step.kind !== 'mode')
+        .slice(-1)[0];
+      return last !== undefined && last.kind !== 'assistant' && !waitingTabIds.includes(id);
+    })
+    .map(({ id }) => id);
 
   return {
     openTabs: tabs.filter((tab) => isOpen(tab.id)),
@@ -171,6 +198,9 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
     tokensOf: (tabId) => contextTokens(stepsIn(tabId)),
     typing: playing && next?.kind === 'assistant' && tabOf(next) === activeTabId,
     action,
+    waitingTabIds,
+    workingTabIds,
+    approvalCount: answered.length,
     canGoBack: history.length > 0,
     send,
     openNewChat,

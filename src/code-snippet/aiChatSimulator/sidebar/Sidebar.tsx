@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { SquarePen } from 'lucide-react';
+import { LoaderCircle, SquarePen } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ChatTab } from '../types';
 import { formatTokens } from '../shared/format';
@@ -10,6 +10,10 @@ interface SidebarProps {
   tabs: ChatTab[];
   activeTabId: string;
   tokensOf: (tabId: string) => number;
+  /** Set when the chat list shows which chats wait for an approval, not how much they piled up. */
+  waitingTabIds?: string[];
+  /** Chats where the AI is still working, shown with a spinner. */
+  workingTabIds?: string[];
   /** Lights up "새 채팅" when the scenario needs a new chat. */
   newChatCalled: boolean;
   /** The chat the reader should go back to, if any. */
@@ -18,11 +22,16 @@ interface SidebarProps {
   onSelect: (tabId: string) => void;
 }
 
-/** The chat list of a desktop AI app. Each row shows how much that chat has piled up. */
+/**
+ * The chat list of a desktop AI app. Each row shows how much that chat has piled up, or whether it
+ * waits for an approval.
+ */
 export const Sidebar = ({
   tabs,
   activeTabId,
   tokensOf,
+  waitingTabIds,
+  workingTabIds,
   newChatCalled,
   calledTabId,
   onNewChat,
@@ -59,7 +68,22 @@ export const Sidebar = ({
           onClick={() => onSelect(tab.id)}
         >
           <span className={style.title}>{tab.title}</span>
-          <span className={style.tokens}>{formatTokens(tokensOf(tab.id))}</span>
+          {!waitingTabIds && <span className={style.tokens}>{formatTokens(tokensOf(tab.id))}</span>}
+          {workingTabIds?.includes(tab.id) && (
+            <LoaderCircle
+              size={13}
+              className={style.working}
+              aria-label={translate({
+                id: 'aiChatSimulator.sidebar.working',
+                message: '일하는 중',
+              })}
+            />
+          )}
+          {waitingTabIds?.includes(tab.id) && (
+            <span className={style.waiting}>
+              {translate({ id: 'aiChatSimulator.sidebar.waiting', message: '허락 대기' })}
+            </span>
+          )}
         </button>
       ))}
     </div>

@@ -36,6 +36,11 @@ export const aiSeriesPosts: SeriesPost[] = [
       en: 'Why Use a Desktop App Instead of Web Chat',
     },
   },
+  {
+    slug: 'auto-mode',
+    title: { ko: '허락을 왜 자동 모드에 맡길까', en: 'Why Leave Approvals to Auto Mode' },
+    draft: true,
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */

@@ -29,6 +29,8 @@ interface BaseStep {
 export interface UserStep extends BaseStep {
   kind: 'user';
   text: string;
+  /** What the reader thinks before sending it, shown over the message as a thought. */
+  thought?: string;
   /** What the reader pasted into the message before sending it, e.g. "행사안내.md · 7줄". */
   pasted?: string;
 }
@@ -75,7 +77,23 @@ export interface ToolStep extends BaseStep {
   /** What came back, one line. */
   result: string;
   /** Set when the action changes something outside and needs the user's OK. */
-  approval?: { question: string; answer: 'allow' | 'deny' };
+  approval?: {
+    question: string;
+    answer: 'allow' | 'deny';
+    /**
+     * Asked in a chat the reader is not looking at. The other chats play on; only this chat waits
+     * until the reader comes back and answers.
+     */
+    background?: boolean;
+  };
+  /**
+   * What auto mode did with the action instead of asking the reader.
+   * - unchecked: permissions are skipped, so it ran with nobody judging it at all
+   * - free: inside the working folder, so it ran without anyone judging it
+   * - allowed: auto mode judged it and let it run
+   * - blocked: auto mode judged it and stopped it
+   */
+  auto?: 'unchecked' | 'free' | 'allowed' | 'blocked';
   /** Files the action rewrites, shown in the file pane once it is allowed. */
   edits?: FileContent[];
 }
@@ -146,11 +164,18 @@ export interface CheckStep extends BaseStep {
   issues?: string[];
 }
 
+/** The reader switches the permission mode under the message box, e.g. to auto mode. */
+export interface ModeStep extends BaseStep {
+  kind: 'mode';
+  /** The mode after the switch, shown on the chip. */
+  label: string;
+}
+
 /** Steps the reader starts from the message box. */
 export type SendStep = UserStep | CompactStep;
 
 /** Steps the reader triggers. Every other step plays on its own. */
-export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep;
+export type ReaderStep = SendStep | CopyStep | PasteStep | CheckStep | ModeStep;
 
 export type Step =
   | UserStep
@@ -161,13 +186,20 @@ export type Step =
   | InstructionsStep
   | CopyStep
   | PasteStep
-  | CheckStep;
+  | CheckStep
+  | ModeStep;
 
 export interface Scenario {
   tabs: ChatTab[];
   steps: Step[];
   /** Tokens at which the context gauge is full. */
   contextLimit: number;
+  /**
+   * What the bar over the chat counts. Defaults to the context gauge. With approvals it counts the
+   * approvals the reader pressed and the actions that ran without one, and the chat list shows which
+   * chats wait for an approval.
+   */
+  header?: 'context' | 'approvals';
   /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
   mode?: string;
   model?: string;
@@ -253,4 +285,69 @@ export interface AgentLoopData {
   steps: LoopStep[];
   /** The steps (by index, inclusive) that repeat until the model has nothing more to ask. */
   loop: { first: number; last: number; label: string };
+}
+
+/** A stretch of time in one chat in WaitTimeline. */
+export interface TimelineSpan {
+  /**
+   * ask: the reader sends a message, drawn as a thin mark whatever its size. work: the AI works. wait: it waits for an approval. idle: nothing was asked yet. done: the chat
+   * has finished, and the rest of the row is time it no longer needs.
+   */
+  kind: 'ask' | 'work' | 'wait' | 'idle' | 'done';
+  /** Length relative to the other spans. */
+  size: number;
+  text?: string;
+}
+
+/** What each chat did over the same stretch of time, one row per chat. */
+export interface WaitTimelineData {
+  rows: { label: string; spans: TimelineSpan[] }[];
+  legend: { ask: string; work: string; wait: string };
+  /** One line under the rows, e.g. how long a chat waited. */
+  note?: string;
+}
+
+/** One kind of action in GateDiagram and what happens to it in auto mode. */
+export interface GateRow {
+  action: string;
+  example: string;
+  /** Set when auto mode judges the action before it runs. */
+  judged?: boolean;
+  outcomes: { text: string; tone: 'run' | 'block' }[];
+}
+
+/** Who decides on each kind of action in auto mode. */
+export interface GateDiagramData {
+  /** Label of the judging step. */
+  judge: string;
+  /** Label for actions nobody judges. */
+  pass: string;
+  rows: GateRow[];
+}
+
+/** The work a scenario hands out, shown before the reader plays it. */
+export interface TaskBriefData {
+  /**
+   * One card per chat: its label ("채팅 1") and the work in a few words. Several pieces of work in
+   * one chat are listed in the order the reader asks for them.
+   */
+  chats: { label: string; task: string | string[] }[];
+  /** One line under the cards. */
+  note?: string;
+}
+
+/** One request in ActionLog: what the reader said, what the AI did, and what came of it. */
+export interface ActionLogRow {
+  said: string;
+  did: string;
+  /** What changed, one line each. A bad line is something the reader did not ask for. */
+  results: { text: string; tone: 'ok' | 'bad' }[];
+}
+
+/** What a scenario's AI actually did, request by request, to read after playing it. */
+export interface ActionLogData {
+  headers: { said: string; did: string; results: string };
+  rows: ActionLogRow[];
+  /** One line under the rows. */
+  note?: string;
 }

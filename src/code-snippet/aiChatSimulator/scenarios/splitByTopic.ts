@@ -1,4 +1,4 @@
-import { RereadDiagramData, Scenario, Snapshot, Step } from '../types';
+import { RereadDiagramData, Scenario, Snapshot, Step, TaskBriefData } from '../types';
 
 const MEETING_REQUEST =
   '다음 주 월요일 팀 주간회의 안건 정리해줘. 회의는 30분이고 5명이 참석해. 지난주에 미뤄진 "사내 교육 일정"은 꼭 넣어줘.';
@@ -197,4 +197,18 @@ export const splitByTopicReread: RereadDiagramData = {
     { label: '마지막 답', count: 8 },
   ],
   legend: { main: '회의 안건', other: '다른 주제' },
+};
+
+/** The three pieces of work, all handed to one chat. Shown before the bad scenario. */
+export const splitByTopicBadBrief: TaskBriefData = {
+  chats: [{ label: '채팅 1', task: ['회의 안건 짜기', '매출 요약하기', '제주 여행 일정 짜기'] }],
+};
+
+/** The same work, one piece per chat. Shown before the good scenario. */
+export const splitByTopicGoodBrief: TaskBriefData = {
+  chats: [
+    { label: '채팅 1', task: '회의 안건 짜기' },
+    { label: '채팅 2', task: '매출 요약하기' },
+    { label: '채팅 3', task: '제주 여행 일정 짜기' },
+  ],
 };

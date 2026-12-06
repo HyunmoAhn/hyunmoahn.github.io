@@ -10,17 +10,17 @@ import style from './Composer.module.scss';
 interface ComposerProps {
   action: ReaderAction | undefined;
   tabs: ChatTab[];
-  /** Permission mode, e.g. auto mode. */
+  /** Permission mode, e.g. auto mode. The reader presses it when the next step switches it. */
   mode?: string;
   model?: string;
   /** A web chat shows an attach button; a desktop app shows the folder it works in. */
   surface?: 'desktop' | 'web';
   folder?: string;
-  /** Sends, and also pastes into the message when that is the next step. */
+  /** Sends, and also pastes into the message or switches the mode when that is the next step. */
   onSend: () => void;
 }
 
-const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
+const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: string) => {
   switch (action?.type) {
     case 'newChat':
       return translate({
@@ -66,6 +66,14 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
         },
         { button: action.step.button },
       );
+    case 'mode':
+      return translate(
+        {
+          id: 'aiChatSimulator.composer.hint.mode',
+          message: '아래의 "{from}" 버튼을 눌러 "{to}"로 바꿔 주세요',
+        },
+        { from: mode ?? '', to: action.step.label },
+      );
     case 'done':
       return translate({
         id: 'aiChatSimulator.composer.hint.done',
@@ -87,7 +95,9 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[]) => {
 export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }: ComposerProps) => {
   const canSend = action?.type === 'send';
   const canPaste = action?.type === 'paste' && action.step.into === 'chat';
+  const canSwitchMode = action?.type === 'mode';
   const pasted = canSend && action.step.kind === 'user' ? action.step.pasted : undefined;
+  const thought = canSend && action.step.kind === 'user' ? action.step.thought : undefined;
 
   const text = () => {
     if (canPaste) {
@@ -98,9 +108,10 @@ export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }:
         </button>
       );
     }
-    if (!canSend) return hintFor(action, tabs);
+    if (!canSend) return hintFor(action, tabs, mode);
     return (
       <>
+        {thought && <span className={style.thought}>{thought}</span>}
         {pasted && (
           <span className={style.pasted}>
             <ClipboardPaste size={12} />
@@ -131,7 +142,18 @@ export const Composer = ({ action, tabs, mode, model, surface, folder, onSend }:
               {folder}
             </span>
           )}
-          {mode && <span className={style.chip}>{mode}</span>}
+          {mode &&
+            (canSwitchMode ? (
+              <button
+                type="button"
+                className={clsx(style.chip, style.modeSwitch, motion.attention)}
+                onClick={onSend}
+              >
+                {mode}
+              </button>
+            ) : (
+              <span className={style.chip}>{mode}</span>
+            ))}
         </div>
         <div className={clsx(style.slot, style.end)}>
           {model && <span className={style.chip}>{model}</span>}

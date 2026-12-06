@@ -1,0 +1,55 @@
+.brief {
+  gap: 10px;
+  margin-bottom: var(--ifm-leading);
+  padding: 16px;
+  border: 1px solid var(--chat-border);
+  border-radius: var(--blog-radius-lg, 16px);
+  background: var(--chat-surface);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.task {
+  font-size: 17px;
+  word-break: keep-all;
+}
+
+.tasks {
+  margin: 0;
+  padding-left: 22px;
+  font-weight: 700;
+}
+
+.note {
+  margin: 0;
+  color: var(--chat-muted);
+}
+
+@container (max-width: 480px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

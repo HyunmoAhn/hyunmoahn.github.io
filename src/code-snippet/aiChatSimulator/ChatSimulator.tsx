@@ -2,9 +2,9 @@ import clsx from 'clsx';
 import { Composer } from './composer/Composer';
 import { getFilePaneState } from './files/fileState';
 import { FilePane } from './files/FilePane';
-import { ChatHeader } from './header/ChatHeader';
+import { ApprovalHeader, ChatHeader } from './header/ChatHeader';
 import { MessageList } from './messages/MessageList';
-import { isFileStep } from './playback/steps';
+import { currentMode, isFileStep } from './playback/steps';
 import { usePlayback } from './playback/usePlayback';
 import { Sidebar } from './sidebar/Sidebar';
 import { TitleBar } from './titlebar/TitleBar';
@@ -27,6 +27,7 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
   const playback = usePlayback(scenario);
   const { action, activeTab } = playback;
   const { files, surface } = scenario;
+  const countsApprovals = scenario.header === 'approvals';
 
   // The reply whose code block the reader copies next: the latest one that has it.
   const copyBlock =
@@ -58,13 +59,15 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
       <MessageList
         chatId={activeTab.id}
         steps={playback.activeSteps.filter(({ step }) => !isFileStep(step))}
-        typing={playback.typing}
+        typing={
+          playback.typing || (countsApprovals && playback.workingTabIds.includes(activeTab.id))
+        }
         copy={copy}
       />
       <Composer
         action={action}
         tabs={scenario.tabs}
-        mode={scenario.mode}
+        mode={currentMode(playback.shownSteps.map(({ step }) => step)) ?? scenario.mode}
         model={scenario.model}
         surface={surface}
         folder={scenario.folder}
@@ -104,16 +107,29 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
             tabs={playback.openTabs}
             activeTabId={activeTab.id}
             tokensOf={playback.tokensOf}
+            waitingTabIds={countsApprovals ? playback.waitingTabIds : undefined}
+            workingTabIds={countsApprovals ? playback.workingTabIds : undefined}
             newChatCalled={action?.type === 'newChat'}
             calledTabId={action?.type === 'switch' ? action.tabId : undefined}
             onNewChat={playback.openNewChat}
             onSelect={playback.selectTab}
           />
           <div className={style.main}>
-            <ChatHeader
-              usedTokens={playback.tokensOf(activeTab.id)}
-              contextLimit={scenario.contextLimit}
-            />
+            {countsApprovals ? (
+              <ApprovalHeader
+                pressed={playback.approvalCount}
+                unasked={
+                  playback.shownSteps.filter(
+                    ({ step }) => step.kind === 'tool' && step.auto && step.auto !== 'blocked',
+                  ).length
+                }
+              />
+            ) : (
+              <ChatHeader
+                usedTokens={playback.tokensOf(activeTab.id)}
+                contextLimit={scenario.contextLimit}
+              />
+            )}
             {chat}
           </div>
         </div>

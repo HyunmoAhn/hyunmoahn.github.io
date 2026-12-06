@@ -42,3 +42,27 @@
   background: var(--ifm-color-primary);
   color: var(--chat-user-fg);
 }
+
+/* Auto mode's verdict on the action, where the approval request would be. */
+.auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--chat-green) 14%, transparent);
+  color: var(--chat-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.blocked {
+  background: color-mix(in srgb, var(--chat-red) 14%, transparent);
+  color: var(--chat-red);
+}
+
+.unchecked {
+  background: var(--ifm-color-emphasis-200);
+  color: var(--chat-muted);
+}
