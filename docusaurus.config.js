@@ -82,6 +82,7 @@ module.exports = () => ({
       hideOnScroll: true,
       items: [
         { to: '/tags/blog', label: 'Blog', position: 'left' },
+        { to: '/ai-guide', label: 'AI Guide', position: 'left' },
         { to: '/tags/trouble-shooting', label: 'Trouble Shooting', position: 'left' },
         { to: '/about', label: 'About', position: 'left' },
         {
@@ -108,6 +109,10 @@ module.exports = () => ({
             {
               label: 'Blog',
               to: '/tags/blog',
+            },
+            {
+              label: 'AI Guide',
+              to: '/ai-guide',
             },
             {
               label: 'Trouble Shooting',
@@ -198,6 +203,7 @@ module.exports = () => ({
   ],
   plugins: [
     'docusaurus-plugin-sass',
+    require.resolve('./src/plugins/aiSeriesPosts'),
     isDefaultLocale() && [
       '@docusaurus/plugin-content-blog',
       {

@@ -175,5 +175,15 @@
   },
   "aiChatSimulator.tool.waiting": {
     "message": "Waiting for approval…"
+  },
+  "aiGuide.description": {
+    "message": "A series on common advice about using AI agents and the patterns I picked up working with them, along with why they work."
+  },
+  "aiGuide.order": {
+    "message": "Read them in order, from the top.",
+    "description": "Note above the series post list"
+  },
+  "aiGuide.title": {
+    "message": "Putting AI to Work"
   }
 }
