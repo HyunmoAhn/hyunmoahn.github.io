@@ -1,0 +1,85 @@
+.mails {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--chat-border);
+  transition: background-color 0.2s;
+}
+
+/* An empty box until the AI has seen the mail. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--chat-border);
+  border-radius: 50%;
+  color: var(--chat-muted);
+}
+
+.read {
+  background: color-mix(in srgb, var(--chat-green) 12%, transparent);
+
+  .mark {
+    border-color: var(--chat-green);
+    background: var(--chat-green);
+
+    // The green is too light for a white check.
+    color: #04241d;
+  }
+}
+
+/* The reader carried this mail into the chat by hand. */
+.pasted {
+  background: var(--ifm-color-emphasis-100);
+
+  .mark {
+    border-color: var(--chat-muted);
+  }
+}
+
+/* Shown on every mail, a size down to fit the row; only the one copied next can be pressed. */
+.copy {
+  flex: none;
+  gap: 3px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.subject {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.from {
+  overflow: hidden;
+  color: var(--chat-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  padding: 8px 12px;
+}

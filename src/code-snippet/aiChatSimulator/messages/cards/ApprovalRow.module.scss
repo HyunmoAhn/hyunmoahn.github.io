@@ -1,0 +1,21 @@
+/* The question and its buttons on one tinted line, which wraps on a narrow card. */
+.approval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.choices {
+  display: flex;
+  gap: 4px;
+}
+
+.choice {
+  padding: 2px 12px;
+  font-size: 13px;
+}

@@ -42,7 +42,10 @@ export const aiSeriesPosts: SeriesPost[] = [
   },
   {
     slug: 'connect-tools',
-    title: { ko: '메일은 왜 연결해야 읽을까', en: 'Why Mail Has to Be Connected First' },
+    title: {
+      ko: 'AI는 왜 도구를 연결해야 할 수 있는 게 많아질까',
+      en: 'Why AI Can Do More Once Tools Are Connected',
+    },
     draft: true,
   },
 ];

@@ -1,11 +1,9 @@
-import clsx from 'clsx';
 import { ShieldCheck, ShieldX, Wrench } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ShownStep } from '../../playback/usePlayback';
 import { ToolStep } from '../../types';
-import motion from '../../shared/motion.module.scss';
-import card from './Card.module.scss';
-import style from './ToolCard.module.scss';
+import { Card, CardBody, CardStatus, Chip, ChipTone } from '../../ui';
+import { ApprovalRow } from './ApprovalRow';
 
 interface ToolCardProps {
   step: ToolStep;
@@ -17,6 +15,13 @@ const choices = () =>
     { value: 'allow', label: translate({ id: 'aiChatSimulator.tool.allow', message: '승인' }) },
     { value: 'deny', label: translate({ id: 'aiChatSimulator.tool.deny', message: '거절' }) },
   ] as const;
+
+const AUTO_TONE: Record<NonNullable<ToolStep['auto']>, ChipTone> = {
+  unchecked: 'neutral',
+  free: 'good',
+  allowed: 'good',
+  blocked: 'bad',
+};
 
 const autoLabel = (auto: NonNullable<ToolStep['auto']>) => {
   switch (auto) {
@@ -48,61 +53,50 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
   const waiting = approval?.waiting ?? false;
 
   return (
-    <div className={clsx(card.card, waiting && style.waiting, motion.enter)}>
-      <div className={card.title}>
-        <Wrench size={14} />
-        <span>
-          {step.tool} · {step.action}
-        </span>
-      </div>
+    <Card
+      icon={Wrench}
+      title={`${step.tool} · ${step.action}`}
+      tone={step.highlight ? 'tool' : waiting ? 'primary' : 'plain'}
+    >
       {step.approval && (
-        <div className={style.approval}>
-          <span>{step.approval.question}</span>
-          <span className={style.choices}>
-            {choices().map(({ value, label }) => {
-              // Only the scripted answer moves the scenario on; the other button is shown but inert.
-              const scripted = value === step.approval?.answer;
-              const pressable = waiting && scripted && (approval?.canAnswer ?? false);
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  className={clsx(
-                    pressable && [style.pressable, motion.attention],
-                    !waiting && scripted && style.chosen,
-                  )}
-                  onClick={pressable ? approval?.onAnswer : undefined}
-                  aria-disabled={!pressable}
-                  aria-pressed={!waiting && scripted}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </span>
-        </div>
+        <ApprovalRow
+          question={step.approval.question}
+          choices={choices().map(({ value, label }) => ({
+            label,
+            scripted: value === step.approval?.answer,
+          }))}
+          waiting={waiting}
+          canAnswer={approval?.canAnswer ?? false}
+          onAnswer={approval?.onAnswer}
+          done={
+            step.approval.answer === 'allow'
+              ? translate({ id: 'aiChatSimulator.tool.allowed', message: '승인함' })
+              : translate({ id: 'aiChatSimulator.tool.denied', message: '거절함' })
+          }
+          refused={step.approval.answer === 'deny'}
+        />
       )}
       {step.auto && (
-        <div
-          className={clsx(
-            style.auto,
-            step.auto === 'blocked' && style.blocked,
-            step.auto === 'unchecked' && style.unchecked,
-          )}
-        >
-          {step.auto === 'blocked' ? (
-            <ShieldX size={13} aria-hidden="true" />
-          ) : (
-            <ShieldCheck size={13} aria-hidden="true" />
-          )}
-          {autoLabel(step.auto)}
-        </div>
+        <CardStatus>
+          <Chip
+            tone={AUTO_TONE[step.auto]}
+            icon={
+              step.auto === 'blocked' ? (
+                <ShieldX size={13} aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={13} aria-hidden="true" />
+              )
+            }
+          >
+            {autoLabel(step.auto)}
+          </Chip>
+        </CardStatus>
       )}
-      <div className={card.body}>
+      <CardBody>
         {waiting
           ? translate({ id: 'aiChatSimulator.tool.waiting', message: '승인을 기다리는 중…' })
           : `→ ${step.result}`}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };

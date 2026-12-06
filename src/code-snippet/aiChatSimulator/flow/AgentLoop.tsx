@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import {
+  Ban,
   CornerDownLeft,
   FileText,
   Inbox,
@@ -12,7 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { AgentLoopData, LoopLane, LoopStep } from '../types';
-import simulator from '../ChatSimulator.module.scss';
+import { FigurePanel, IconLabel, StepNumber, StepNumberTone, Surface, a11y } from '../ui';
 import style from './AgentLoop.module.scss';
 
 interface AgentLoopProps {
@@ -30,6 +31,19 @@ const KIND_ICON = {
   show: MessageSquare,
   call: Send,
   result: Inbox,
+  miss: Ban,
+};
+/** The number's tone. The arrow and the label's border take the same color from the stylesheet. */
+const KIND_TONE: Record<LoopStep['kind'], StepNumberTone> = {
+  ask: 'primary',
+  show: 'primary',
+  send: 'strong',
+  answer: 'strong',
+  request: 'purple',
+  file: 'green',
+  call: 'green',
+  result: 'green',
+  miss: 'red',
 };
 
 /**
@@ -39,20 +53,20 @@ const KIND_ICON = {
  * rounds sit in a loop frame, since they repeat until the model answers.
  */
 export const AgentLoop = ({ data }: AgentLoopProps) => {
-  const { first, last, label } = data.loop;
+  const { loop } = data;
   // One extra row above the loop holds the frame's label.
-  const rowOf = (index: number) => index + 2 + (index >= first ? 1 : 0);
+  const rowOf = (index: number) => index + 2 + (loop && index >= loop.first ? 1 : 0);
   // An outside service is the last lane, so the app stays next to the reader.
   const laneOrder: LoopLane[] = data.lanes.service ? [...BASE_LANES, 'service'] : BASE_LANES;
   // The frame covers every lane but the reader's.
   const frameColumns = `2 / ${laneOrder.length + 1}`;
 
   return (
-    <div className={clsx(simulator.simulator, style.loop)}>
+    <FigurePanel className={style.loop}>
       <ol
         className={style.grid}
         style={{
-          gridTemplateRows: `repeat(${data.steps.length + 2}, auto)`,
+          gridTemplateRows: `repeat(${data.steps.length + (loop ? 2 : 1)}, auto)`,
           gridTemplateColumns: `repeat(${laneOrder.length}, minmax(0, 1fr))`,
         }}
       >
@@ -63,31 +77,46 @@ export const AgentLoop = ({ data }: AgentLoopProps) => {
           return [
             <span
               key={`band-${lane}`}
-              className={style.band}
+              className={clsx(style.band, label.off && style.off)}
               style={{ gridColumn: index + 1 }}
               aria-hidden
             />,
-            <span key={lane} className={style.lane} style={{ gridColumn: index + 1 }}>
-              <span className={style.laneName}>
-                <Icon size={14} aria-hidden />
+            <Surface
+              key={lane}
+              as="span"
+              tone="plain"
+              border="solid"
+              className={clsx(style.lane, label.off && style.off)}
+              style={{ gridColumn: index + 1 }}
+            >
+              <IconLabel icon={Icon} strong>
                 {label.name}
-              </span>
+              </IconLabel>
               {label.note && <span className={style.laneNote}>{label.note}</span>}
-            </span>,
+            </Surface>,
           ];
         })}
-        <span
-          className={style.frame}
-          style={{ gridRow: `${rowOf(first) - 1} / ${rowOf(last) + 1}`, gridColumn: frameColumns }}
-          aria-hidden
-        />
-        <span
-          className={style.frameLabel}
-          style={{ gridRow: rowOf(first) - 1, gridColumn: frameColumns }}
-        >
-          <Repeat size={12} aria-hidden />
-          {label}
-        </span>
+        {loop && (
+          <>
+            <Surface
+              as="span"
+              tone="tool"
+              border="solid"
+              className={style.frame}
+              style={{
+                gridRow: `${rowOf(loop.first) - 1} / ${rowOf(loop.last) + 1}`,
+                gridColumn: frameColumns,
+              }}
+            />
+            <span
+              className={style.frameLabel}
+              style={{ gridRow: rowOf(loop.first) - 1, gridColumn: frameColumns }}
+            >
+              <Repeat size={12} aria-hidden />
+              {loop.label}
+            </span>
+          </>
+        )}
         {data.steps.map((step, index) => (
           <Step
             key={index}
@@ -99,7 +128,7 @@ export const AgentLoop = ({ data }: AgentLoopProps) => {
           />
         ))}
       </ol>
-    </div>
+    </FigurePanel>
   );
 };
 
@@ -129,11 +158,11 @@ const Step = ({ step, number, row, lanes, laneOrder }: StepProps) => {
         ['--span' as string]: span,
       }}
     >
-      <span className={style.visuallyHidden}>
+      <span className={a11y.visuallyHidden}>
         {step.to ? `${nameOf(step.from)} → ${nameOf(step.to)}: ` : `${nameOf(step.from)}: `}
       </span>
       <span className={style.label}>
-        <span className={style.number}>{number}</span>
+        <StepNumber number={number} tone={KIND_TONE[step.kind]} small />
         <Icon size={13} aria-hidden className={style.kindIcon} />
         <span className={style.text}>{step.text}</span>
       </span>

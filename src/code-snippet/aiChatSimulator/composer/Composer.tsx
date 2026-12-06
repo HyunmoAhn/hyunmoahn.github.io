@@ -81,6 +81,14 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
             },
             { file: action.step.from.block },
           );
+    case 'copyMail':
+      return translate(
+        {
+          id: 'aiChatSimulator.composer.hint.copyMail',
+          message: '오른쪽 메일 앱에서 빛나는 "복사"를 눌러 주세요 ({pasted}/{total})',
+        },
+        { pasted: action.pasted.length, total: action.total },
+      );
     case 'paste':
       return translate({
         id: 'aiChatSimulator.composer.hint.pasteFile',
@@ -134,22 +142,42 @@ export const Composer = ({
   onSend,
 }: ComposerProps) => {
   const canSend = action?.type === 'send';
-  const canPaste = action?.type === 'paste' && action.step.into === 'chat';
+  const canPaste =
+    (action?.type === 'paste' && action.step.into === 'chat') || action?.type === 'pasteMail';
+  // Mails already carried into the message while the reader is still bringing the rest.
+  const carried = action?.type === 'copyMail' || action?.type === 'pasteMail' ? action.pasted : [];
   const canSwitchMode = action?.type === 'mode';
   const canConnect = action?.type === 'connect';
   const pasted = canSend ? pastedItems(action.step) : [];
   const thought = canSend && action.step.kind === 'user' ? action.step.thought : undefined;
 
   const text = () => {
+    const chips = carried.map((item) => (
+      <span key={item} className={style.pasted}>
+        <ClipboardPaste size={12} />
+        {item}
+      </span>
+    ));
     if (canPaste) {
       return (
-        <button type="button" className={clsx(style.paste, motion.attention)} onClick={onSend}>
-          <ClipboardPaste size={14} />
-          {translate({ id: 'aiChatSimulator.composer.paste', message: '복사한 내용 붙여넣기' })}
-        </button>
+        // The button comes first: the box shows three lines, and the chips would push it out of view.
+        <>
+          <button type="button" className={clsx(style.paste, motion.attention)} onClick={onSend}>
+            <ClipboardPaste size={14} />
+            {translate({ id: 'aiChatSimulator.composer.paste', message: '복사한 내용 붙여넣기' })}
+          </button>
+          {chips}
+        </>
       );
     }
-    if (!canSend) return hintFor(action, tabs, mode);
+    if (!canSend) {
+      return (
+        <>
+          {hintFor(action, tabs, mode)}
+          {chips}
+        </>
+      );
+    }
     return (
       <>
         {thought && <span className={style.thought}>{thought}</span>}

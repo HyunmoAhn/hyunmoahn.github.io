@@ -5,6 +5,12 @@ import { isAwaitingApproval, isReaderStep, pendingApprovalIn } from './steps';
 export type ReaderAction =
   | { type: 'send'; step: SendStep }
   | { type: 'copy'; step: CopyStep }
+  /**
+   * Before a send: the reader carries mails out of the inbox one at a time, copying each there and
+   * pasting it into the message. `pasted` are the ones already in the message. Set by ChatSimulator.
+   */
+  | { type: 'copyMail'; pasted: string[]; total: number }
+  | { type: 'pasteMail'; pasted: string[]; total: number }
   | { type: 'paste'; step: PasteStep }
   | { type: 'check'; step: CheckStep }
   | { type: 'mode'; step: ModeStep }

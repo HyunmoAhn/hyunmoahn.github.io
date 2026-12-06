@@ -212,5 +212,35 @@
   },
   "aiChatSimulator.header.pastes": {
     "message": "Pasted by hand"
+  },
+  "aiChatSimulator.inbox.ariaLabel": {
+    "message": "My inbox"
+  },
+  "aiChatSimulator.inbox.reply": {
+    "message": "Asks for a reply"
+  },
+  "aiChatSimulator.inbox.readMark": {
+    "message": "Read by the AI"
+  },
+  "aiChatSimulator.inbox.count": {
+    "message": "Mails the AI read itself"
+  },
+  "aiChatSimulator.inbox.copy": {
+    "message": "Copy"
+  },
+  "aiChatSimulator.inbox.copied": {
+    "message": "Copied"
+  },
+  "aiChatSimulator.composer.hint.copyMail": {
+    "message": "Press the glowing \"Copy\" in the mail app on the right ({pasted}/{total})"
+  },
+  "aiChatSimulator.tool.allowed": {
+    "message": "Approved"
+  },
+  "aiChatSimulator.tool.denied": {
+    "message": "Denied"
+  },
+  "aiChatSimulator.inbox.replied": {
+    "message": "Replied"
   }
 }

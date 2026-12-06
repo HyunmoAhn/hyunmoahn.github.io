@@ -60,7 +60,7 @@ interface Stop {
  * Plays a scenario. Steps the reader triggers (send, new chat, switching chats, approvals) wait for
  * a click; the AI's side plays on its own until the next one.
  */
-export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
+export const usePlayback = ({ tabs, steps, inbox }: Scenario): Playback => {
   const defaultTabId = tabs[0].id;
   const tabOf = (step: Step) => step.tabId ?? defaultTabId;
   const initialRevealed = initialRevealedCount(steps);
@@ -115,7 +115,10 @@ export const usePlayback = ({ tabs, steps }: Scenario): Playback => {
       setPlaying(false);
       return;
     }
-    const timer = setTimeout(() => setRevealed((count) => count + 1), autoDelay(next));
+    const timer = setTimeout(
+      () => setRevealed((count) => count + 1),
+      autoDelay(next, steps[revealed - 1], inbox),
+    );
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, revealed, openedTabIds]);

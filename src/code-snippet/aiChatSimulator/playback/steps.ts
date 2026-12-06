@@ -1,7 +1,11 @@
-import { ConnectStep, ReaderStep, SendStep, Step, ToolStep } from '../types';
+import { ConnectStep, Inbox, ReaderStep, SendStep, Step, ToolStep } from '../types';
 
 const MAX_TYPING_MS = 2400;
 const REDUCED_MOTION_MS = 200;
+/** How long the AI takes over each inbox mail it reads. */
+export const MAIL_READ_MS = 220;
+/** The pause after the last mail is read, before the next step shows up. */
+const AFTER_READING_MS = 900;
 const AUTO_DELAY_MS = { tool: 900, skip: 700, instructions: 600 } as const;
 
 export type ApprovalToolStep = ToolStep & { approval: NonNullable<ToolStep['approval']> };
@@ -93,11 +97,26 @@ export const commandText = (step: SendStep) => (step.kind === 'user' ? step.text
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** How long an AI-side step takes to show up. A reply waits longer the slower it was. */
-export const autoDelay = (step: Exclude<Step, ReaderStep>) => {
-  if (prefersReducedMotion()) return REDUCED_MOTION_MS;
-  if (step.kind === 'assistant') return Math.min(step.latency * 250, MAX_TYPING_MS);
-  return AUTO_DELAY_MS[step.kind];
+/**
+ * How long the inbox takes to check off the mails a step reads through a tool. Mails the reader
+ * pasted take no time: the AI did not read the inbox for them.
+ */
+const readingTime = (step: Step | undefined, inbox: Inbox | undefined) => {
+  if (!step?.reads || !inbox || step.kind === 'user') return 0;
+  const count = step.reads === 'all' ? inbox.mails.length : step.reads.length;
+  return count * MAIL_READ_MS + AFTER_READING_MS;
+};
+
+/**
+ * How long an AI-side step takes to show up. A reply waits longer the slower it was, and a step
+ * after one that reads mail waits until the inbox has checked off every mail.
+ */
+export const autoDelay = (step: Exclude<Step, ReaderStep>, previous?: Step, inbox?: Inbox) => {
+  const reading = readingTime(previous, inbox);
+  if (prefersReducedMotion()) return REDUCED_MOTION_MS + reading;
+  if (step.kind === 'assistant')
+    return Math.min((step.latency ?? 0) * 250, MAX_TYPING_MS) + reading;
+  return AUTO_DELAY_MS[step.kind] + reading;
 };
 
 /**
@@ -116,4 +135,20 @@ export const initialRevealedCount = (steps: Step[]) => {
 export const contextTokens = (chatSteps: Step[]) => {
   const lastCompact = chatSteps.map((step) => step.kind).lastIndexOf('compact');
   return chatSteps.slice(Math.max(lastCompact, 0)).reduce((sum, step) => sum + step.tokens, 0);
+};
+
+/**
+ * Ids of the inbox mails the AI read by itself in the steps shown so far, and of those the reader
+ * pasted into a message instead, and of those a reply went out to.
+ */
+export const readMailIds = (inbox: Inbox, shown: { step: Step }[]) => {
+  const read = new Set<string>();
+  const pasted = new Set<string>();
+  const replied = new Set<string>();
+  shown.forEach(({ step }) => {
+    const ids = step.reads === 'all' ? inbox.mails.map(({ id }) => id) : (step.reads ?? []);
+    ids.forEach((id) => (step.kind === 'user' ? pasted : read).add(id));
+    step.replies?.forEach((id) => replied.add(id));
+  });
+  return { read, pasted, replied };
 };

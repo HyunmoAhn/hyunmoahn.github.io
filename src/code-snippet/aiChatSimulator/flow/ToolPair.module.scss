@@ -1,0 +1,46 @@
+.pair {
+  gap: 8px;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.chat {
+  flex: 1;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* What the two panes have in common, in the tool color like their tool calls. */
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--chat-purple);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@container (max-width: 560px) {
+  .panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

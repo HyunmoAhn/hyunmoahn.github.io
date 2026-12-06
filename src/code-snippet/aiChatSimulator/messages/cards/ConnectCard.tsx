@@ -1,11 +1,9 @@
-import clsx from 'clsx';
 import { Plug } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { ShownStep } from '../../playback/usePlayback';
 import { ConnectStep } from '../../types';
-import motion from '../../shared/motion.module.scss';
-import card from './Card.module.scss';
-import tool from './ToolCard.module.scss';
+import { Card, CardBody, CardList } from '../../ui';
+import { ApprovalRow } from './ApprovalRow';
 
 interface ConnectCardProps {
   step: ConnectStep;
@@ -14,58 +12,48 @@ interface ConnectCardProps {
 
 /**
  * A service asking to be connected: the account the reader signs in with and what the AI may do
- * there. It waits until the reader allows it, like the consent screen of a real connection.
+ * there. It waits until the reader allows it, like the consent screen of a real connection, and then
+ * shows that it is connected in place of the button.
  */
 export const ConnectCard = ({ step, approval }: ConnectCardProps) => {
   const waiting = approval?.waiting ?? false;
-  const pressable = waiting && (approval?.canAnswer ?? false);
 
   return (
-    <div className={clsx(card.card, waiting && tool.waiting, motion.enter)}>
-      <div className={card.title}>
-        <Plug size={14} />
-        <span>
-          {translate(
-            { id: 'aiChatSimulator.connect.title', message: '{service} 연결' },
-            { service: step.service },
-          )}
-        </span>
-      </div>
-      <div className={card.body}>
+    <Card
+      icon={Plug}
+      title={translate(
+        { id: 'aiChatSimulator.connect.title', message: '{service} 연결' },
+        { service: step.service },
+      )}
+      tone={waiting ? 'primary' : 'plain'}
+    >
+      <CardBody>
         {translate(
           { id: 'aiChatSimulator.connect.account', message: '{account} 계정으로 로그인' },
           { account: step.account },
         )}
-      </div>
-      <ul className={card.list}>
+      </CardBody>
+      <CardList>
         {step.grants.map((grant) => (
           <li key={grant}>{grant}</li>
         ))}
-      </ul>
-      <div className={tool.approval}>
-        <span>
-          {waiting
-            ? translate({
-                id: 'aiChatSimulator.connect.question',
-                message: 'AI가 이 일을 하도록 허용할까요?',
-              })
-            : translate({ id: 'aiChatSimulator.connect.done', message: '연결했습니다' })}
-        </span>
-        <span className={tool.choices}>
-          <button
-            type="button"
-            className={clsx(
-              pressable && [tool.pressable, motion.attention],
-              !waiting && tool.chosen,
-            )}
-            onClick={pressable ? approval?.onAnswer : undefined}
-            aria-disabled={!pressable}
-            aria-pressed={!waiting}
-          >
-            {translate({ id: 'aiChatSimulator.connect.allow', message: '허용' })}
-          </button>
-        </span>
-      </div>
-    </div>
+      </CardList>
+      <ApprovalRow
+        question={translate({
+          id: 'aiChatSimulator.connect.question',
+          message: 'AI가 이 일을 하도록 허용할까요?',
+        })}
+        choices={[
+          {
+            label: translate({ id: 'aiChatSimulator.connect.allow', message: '허용' }),
+            scripted: true,
+          },
+        ]}
+        waiting={waiting}
+        canAnswer={approval?.canAnswer ?? false}
+        onAnswer={approval?.onAnswer}
+        done={translate({ id: 'aiChatSimulator.connect.done', message: '연결했습니다' })}
+      />
+    </Card>
   );
 };

@@ -1,10 +1,19 @@
+import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { Composer } from './composer/Composer';
 import { getFilePaneState } from './files/fileState';
 import { FilePane } from './files/FilePane';
 import { ApprovalHeader, ChatHeader, PasteHeader } from './header/ChatHeader';
+import { InboxPane } from './inbox/InboxPane';
 import { MessageList } from './messages/MessageList';
-import { connectedServices, currentMode, isFileStep, pastedItems } from './playback/steps';
+import {
+  connectedServices,
+  currentMode,
+  isFileStep,
+  pastedItems,
+  readMailIds,
+} from './playback/steps';
+import { ReaderAction } from './playback/readerAction';
 import { usePlayback } from './playback/usePlayback';
 import { Sidebar } from './sidebar/Sidebar';
 import { TitleBar } from './titlebar/TitleBar';
@@ -25,7 +34,31 @@ const WEB_CHAT_URL = 'chat.example.com';
  */
 export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
   const playback = usePlayback(scenario);
-  const { action, activeTab } = playback;
+  const { activeTab } = playback;
+  // Mails the reader has to copy out of the inbox before the next message can be sent.
+  const toCopy =
+    scenario.inbox && playback.action?.type === 'send' && Array.isArray(playback.action.step.reads)
+      ? playback.action.step.reads
+      : undefined;
+  // How far the reader is: each mail is copied in the inbox, then pasted into the message.
+  const [carried, setCarried] = useState({ copied: 0, pasted: 0 });
+  const copying = toCopy !== undefined;
+  useEffect(() => {
+    if (!copying) setCarried({ copied: 0, pasted: 0 });
+  }, [copying]);
+  const carrying = toCopy !== undefined && carried.pasted < toCopy.length;
+  const pastedSoFar =
+    playback.action?.type === 'send'
+      ? pastedItems(playback.action.step).slice(0, carried.pasted)
+      : [];
+  const action: ReaderAction | undefined =
+    toCopy && carrying
+      ? {
+          type: carried.copied > carried.pasted ? 'pasteMail' : 'copyMail',
+          pasted: pastedSoFar,
+          total: toCopy.length,
+        }
+      : playback.action;
   const { files, surface } = scenario;
   const countsApprovals = scenario.header === 'approvals';
   const header = () => {
@@ -103,7 +136,11 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
             ? connectedServices(playback.shownSteps)
             : undefined
         }
-        onSend={playback.send}
+        onSend={
+          action?.type === 'pasteMail'
+            ? () => setCarried(({ copied }) => ({ copied, pasted: copied }))
+            : playback.send
+        }
       />
     </>
   );
@@ -124,6 +161,34 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
             canTransfer={scenario.steps.some((step) => step.kind === 'copy')}
             checkButton={checkStep?.kind === 'check' ? checkStep.button : undefined}
             onAct={playback.send}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (scenario.inbox) {
+    return (
+      <div className={clsx(style.simulator, style.withInbox)}>
+        <div className={style.workspace}>
+          <div className={clsx(style.window, style.chatWindow)}>
+            {titleBar}
+            {header()}
+            {chat}
+          </div>
+          <InboxPane
+            inbox={scenario.inbox}
+            {...readMailIds(scenario.inbox, playback.shownSteps)}
+            copy={
+              scenario.steps.some((step) => Array.isArray(step.reads))
+                ? {
+                    next: action?.type === 'copyMail' ? toCopy?.[carried.copied] : undefined,
+                    copied: toCopy?.slice(0, carried.copied) ?? [],
+                    onCopy: () =>
+                      setCarried(({ copied, pasted }) => ({ copied: copied + 1, pasted })),
+                  }
+                : undefined
+            }
           />
         </div>
       </div>

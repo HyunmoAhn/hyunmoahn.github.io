@@ -57,9 +57,15 @@
   min-width: 0;
 }
 
+/* With an inbox: the chat needs more room than the list of mails. */
+.withInbox .workspace {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
 /* Too narrow for two windows: the files go under the chat. */
 @container (max-width: 480px) {
-  .workspace {
+  .workspace,
+  .withInbox .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
 }

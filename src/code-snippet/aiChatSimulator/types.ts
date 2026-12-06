@@ -24,6 +24,14 @@ interface BaseStep {
   tabId?: string;
   /** How much the step adds to the conversation the AI rereads, in tokens. */
   tokens: number;
+  /**
+   * Mails in the scenario's inbox that the AI has read through a tool once this step is shown, by
+   * id, or all of them. On a message the reader sends, they are the mails pasted into it instead,
+   * which the inbox does not count as read by the AI.
+   */
+  reads?: string[] | 'all';
+  /** Mails in the scenario's inbox that have been replied to once this step is shown, by id. */
+  replies?: string[];
 }
 
 export interface UserStep extends BaseStep {
@@ -56,8 +64,8 @@ export interface AssistantStep extends BaseStep {
   content: Segment[];
   /** Code blocks under the text, each with a copy button. */
   code?: CodeBlock[];
-  /** Seconds the reply took, shown under the message. */
-  latency: number;
+  /** Seconds the reply took, shown under the message. Leave out in a still figure. */
+  latency?: number;
   /** Problems with the reply, shown as red badges under it. */
   issues?: string[];
   /** Things the reply got right, shown as green badges under it. */
@@ -99,6 +107,8 @@ export interface ToolStep extends BaseStep {
   auto?: 'unchecked' | 'free' | 'allowed' | 'blocked';
   /** Files the action rewrites, shown in the file pane once it is allowed. */
   edits?: FileContent[];
+  /** Draws the card in the tool color across the chat, for a figure about the tool itself. */
+  highlight?: boolean;
 }
 
 /**
@@ -243,6 +253,26 @@ export interface Scenario {
   files?: FileContent[];
   /** The folder the files are in. A desktop app shows it as the folder it works in. */
   folder?: string;
+  /**
+   * The reader's mail app, shown next to the chat with a check on every mail the AI has read itself. With
+   * an inbox the chat drops its chat list to make room.
+   */
+  inbox?: Inbox;
+}
+
+export interface InboxMail {
+  /** What a step's `reads` points at. */
+  id: string;
+  from: string;
+  subject: string;
+  /** The mail asks for a reply, shown as a tag so the reader can tell what the AI missed. */
+  reply?: boolean;
+}
+
+export interface Inbox {
+  /** Window title, e.g. "메일 · 어제 받은 메일". */
+  title: string;
+  mails: InboxMail[];
 }
 
 /** A fixed piece of one chat, shown without playback to point at a result the post talks about. */
@@ -305,23 +335,53 @@ export interface LoopStep {
    * ask: the reader's chat or approval. send: the app passes something to the model. request: the
    * model asks the app to do something. file: the app reads or changes a file. answer: the model's
    * reply. show: the app shows the reader a reply or asks before it changes a file. call: the app
-   * asks the outside service. result: the service sends back what it found.
+   * asks the outside service. result: the service sends back what it found. miss: a lane finds it
+   * has no way to do what was asked, such as a model with no mail tool on its list.
    */
-  kind: 'ask' | 'send' | 'request' | 'file' | 'answer' | 'show' | 'call' | 'result';
+  kind: 'ask' | 'send' | 'request' | 'file' | 'answer' | 'show' | 'call' | 'result' | 'miss';
   text: string;
 }
 
 export interface LoopLaneLabel {
   name: string;
   note?: string;
+  /** Draws the lane faded: it is there, but nothing in this flow reaches it. */
+  off?: boolean;
 }
 
 /** What goes on inside a desktop app for one request, as a sequence diagram with a loop frame. */
 export interface AgentLoopData {
   lanes: Record<Exclude<LoopLane, 'service'>, LoopLaneLabel> & { service?: LoopLaneLabel };
   steps: LoopStep[];
-  /** The steps (by index, inclusive) that repeat until the model has nothing more to ask. */
-  loop: { first: number; last: number; label: string };
+  /**
+   * The steps (by index, inclusive) that repeat until the model has nothing more to ask. Leave out
+   * when nothing repeats.
+   */
+  loop?: { first: number; last: number; label: string };
+}
+
+/** One chat in ToolPair: a request, the tool the AI used for it, and the answer. */
+export interface ToolPairPane {
+  /** What the tool reaches, e.g. "웹 검색". */
+  title: string;
+  /** Picks the pane's icon. */
+  reach: 'web' | 'mail';
+  /** Where the tool came from, e.g. "앱이 미리 넣어 둔 도구". */
+  origin: string;
+  /** True when the reader connected the tool, which colors `origin`. */
+  connected?: boolean;
+  ask: string;
+  tool: string;
+  action: string;
+  result: string;
+  answer: string;
+}
+
+/** Two tool calls side by side, to show that a built-in tool and a connected one work alike. */
+export interface ToolPairData {
+  panes: [ToolPairPane, ToolPairPane];
+  /** What the two have in common, under both panes. */
+  note: string;
 }
 
 /** A stretch of time in one chat in WaitTimeline. */

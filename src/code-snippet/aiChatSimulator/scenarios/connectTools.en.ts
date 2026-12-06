@@ -1,4 +1,4 @@
-import { AgentLoopData, Scenario } from '../types';
+import { AgentLoopData, ToolPairData, Inbox, Scenario } from '../types';
 
 /**
  * The fourth post: asking about mail before and after the mail service is connected. Before, the AI
@@ -11,12 +11,32 @@ const MODE = 'Ask every time';
 const MODEL = 'Default model';
 const TABS = [{ id: 'mail', title: 'Mail triage' }];
 
+/** Yesterday's mail. Three ask for a reply; the reader pastes two of those and a newsletter. */
+const INBOX: Inbox = {
+  title: 'Mail · 12 mails from yesterday',
+  mails: [
+    { id: 'quote', from: 'Jiwon Kim', subject: 'Quote request', reply: true },
+    { id: 'news', from: 'Design Weekly', subject: 'December newsletter' },
+    { id: 'receipt', from: 'Cloud service', subject: 'Payment receipt' },
+    { id: 'meeting', from: 'Doyun Lee', subject: 'Meeting time change', reply: true },
+    { id: 'delivery', from: 'Online bookstore', subject: 'Your order has shipped' },
+    { id: 'security', from: 'Account team', subject: 'New device sign-in alert' },
+    { id: 'party', from: 'Seoyeon Park', subject: 'Year-end party RSVP', reply: true },
+    { id: 'report', from: 'Analytics tool', subject: 'Weekly report' },
+    { id: 'webinar', from: 'Developer conference', subject: 'Webinar invitation' },
+    { id: 'event', from: 'Shopping mall', subject: 'Giveaway winners' },
+    { id: 'renewal', from: 'Music service', subject: 'Subscription renewal' },
+    { id: 'update', from: 'Notes app', subject: 'Release notes' },
+  ],
+};
+
 const REQUEST = "From yesterday's mail, pick out only the ones I need to reply to.";
 
 export const connectToolsBeforeEn: Scenario = {
   tabs: TABS,
   contextLimit: CONTEXT_LIMIT,
   header: 'pastes',
+  inbox: INBOX,
   mode: MODE,
   model: MODEL,
   steps: [
@@ -34,7 +54,7 @@ export const connectToolsBeforeEn: Scenario = {
     {
       kind: 'user',
       tokens: 1400,
-      thought: "I'll open my mail app and copy over the urgent-looking ones, one by one.",
+      reads: ['quote', 'party', 'news'],
       pasted: [
         'Quote request · 9 lines',
         'Year-end party RSVP · 6 lines',
@@ -57,6 +77,19 @@ export const connectToolsBeforeEn: Scenario = {
         'Missed the meeting change',
       ],
     },
+    // The same second request as connectToolsAfterEn, which the AI cannot carry out here.
+    { kind: 'user', tokens: 60, text: "Reply to the party mail and say I'll be there." },
+    {
+      kind: 'assistant',
+      tokens: 160,
+      latency: 1.6,
+      content: [
+        {
+          text: 'I can\'t send mail. I can write the reply for you instead.\n\n"Hi Seoyeon, I\'ll be at the year-end party. Thanks for the invitation."\n\nPlease paste it into your mail app and send it yourself.',
+        },
+      ],
+      issues: ["Couldn't send the reply", 'I get the wording and send it myself'],
+    },
   ],
 };
 
@@ -64,6 +97,7 @@ export const connectToolsAfterEn: Scenario = {
   tabs: TABS,
   contextLimit: CONTEXT_LIMIT,
   header: 'pastes',
+  inbox: INBOX,
   mode: MODE,
   model: MODEL,
   steps: [
@@ -87,7 +121,8 @@ export const connectToolsAfterEn: Scenario = {
       tokens: 4200,
       tool: 'Gmail',
       action: 'Read 12 mails',
-      result: '3 mails ask for a reply',
+      reads: 'all',
+      result: 'The text of 12 mails',
     },
     {
       kind: 'assistant',
@@ -116,6 +151,7 @@ export const connectToolsAfterEn: Scenario = {
       kind: 'assistant',
       tokens: 80,
       latency: 1.1,
+      replies: ['party'],
       content: [{ text: "I replied to Seoyeon Park that you'll be there." }],
     },
   ],
@@ -125,8 +161,8 @@ export const connectToolsAfterEn: Scenario = {
 export const connectToolsLoopEn: AgentLoopData = {
   lanes: {
     me: { name: 'Me' },
-    app: { name: 'App', note: 'Runs tools for the model' },
-    model: { name: 'AI model', note: 'Picks the tool to use' },
+    app: { name: 'App', note: 'Runs tools for the AI' },
+    model: { name: 'AI', note: 'Picks the tool to use' },
     service: { name: 'Mail service', note: 'Opens with my sign-in' },
   },
   steps: [
@@ -139,5 +175,57 @@ export const connectToolsLoopEn: AgentLoopData = {
     { from: 'model', to: 'app', kind: 'answer', text: '3 of them need a reply.' },
     { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
   ],
-  loop: { first: 2, last: 5, label: 'Repeats until the model has nothing more to ask' },
+  loop: { first: 2, last: 5, label: 'Repeats until the AI has nothing more to ask' },
+};
+
+/**
+ * The same request without the mail connector: the AI has no way to reach the mail service, so the
+ * mail service is never reached and the reader carries the mails over by hand.
+ */
+export const connectToolsBeforeLoopEn: AgentLoopData = {
+  lanes: {
+    me: { name: 'Me' },
+    app: { name: 'App', note: 'Passes my request to the AI' },
+    model: { name: 'AI', note: 'Decides what to do' },
+    service: { name: 'Mail service', note: 'Not connected', off: true },
+  },
+  steps: [
+    { from: 'me', to: 'app', kind: 'ask', text: 'Pick out the mails I need to reply to' },
+    { from: 'app', to: 'model', kind: 'send', text: 'The request to pick out mails' },
+    { from: 'model', kind: 'miss', text: 'No way to reach the mail service' },
+    { from: 'model', to: 'app', kind: 'answer', text: "I can't see your inbox." },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+    { from: 'me', to: 'app', kind: 'ask', text: 'Copies and pastes 3 mails' },
+    { from: 'app', to: 'model', kind: 'send', text: 'The 3 pasted mails' },
+    { from: 'model', to: 'app', kind: 'answer', text: '2 of them need a reply.' },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+  ],
+};
+
+/** Web search and mail search next to each other: both are tool calls. */
+export const connectToolsPairEn: ToolPairData = {
+  panes: [
+    {
+      title: 'Web search',
+      reach: 'web',
+      origin: 'Built into the app',
+      ask: "What's the weather in Seoul this week?",
+      tool: 'Web search',
+      action: "Search 'Seoul weekly weather'",
+      result: '5 web pages',
+      answer: 'Seoul is mostly clear this week, with rain on Thursday.',
+    },
+    {
+      title: 'Mail search',
+      reach: 'mail',
+      origin: 'Connected by me',
+      connected: true,
+      ask: "Pick out yesterday's mails I need to reply to.",
+      tool: 'Gmail',
+      action: "Search yesterday's mail",
+      result: '12 mails',
+      answer: '3 of the 12 mails from yesterday need a reply.',
+    },
+  ],
+  note: 'Both are tools. Anything outside the app and my computer comes in through a tool.',
 };

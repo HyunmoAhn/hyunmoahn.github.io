@@ -5,6 +5,7 @@ export { AgentLoop } from './flow/AgentLoop';
 export { ActionLog } from './flow/ActionLog';
 export { GateDiagram } from './flow/GateDiagram';
 export { TaskBrief } from './flow/TaskBrief';
+export { ToolPair } from './flow/ToolPair';
 export { WaitTimeline } from './flow/WaitTimeline';
 export { TransferFlow } from './flow/TransferFlow';
 export {
@@ -61,11 +62,19 @@ export {
   autoModeGoodTimelineEn,
   autoModeTimelineEn,
 } from './scenarios/autoMode.en';
-export { connectToolsAfter, connectToolsBefore, connectToolsLoop } from './scenarios/connectTools';
+export {
+  connectToolsAfter,
+  connectToolsBefore,
+  connectToolsBeforeLoop,
+  connectToolsLoop,
+  connectToolsPair,
+} from './scenarios/connectTools';
 export {
   connectToolsAfterEn,
   connectToolsBeforeEn,
+  connectToolsBeforeLoopEn,
   connectToolsLoopEn,
+  connectToolsPairEn,
 } from './scenarios/connectTools.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
