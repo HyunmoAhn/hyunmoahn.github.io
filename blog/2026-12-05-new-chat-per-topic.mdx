@@ -11,7 +11,36 @@ authors: HyunmoAhn
 tags: [ai, blog]
 ---
 import { ChatSimulator, ChatSnapshot, RereadDiagram, SeriesList, TaskBrief, splitByTopicBad, splitByTopicBadBrief, splitByTopicBadSnapshot, splitByTopicGood, splitByTopicGoodBrief, splitByTopicReread } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  contextWindows: {
+    title: 'Context windows',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows',
+    note: 'Claude 문서',
+  },
+  conversationState: {
+    title: 'Conversation state',
+    url: 'https://developers.openai.com/api/docs/guides/conversation-state',
+    note: 'OpenAI API 문서',
+  },
+  latency: {
+    title: 'Latency optimization',
+    url: 'https://developers.openai.com/api/docs/guides/latency-optimization',
+    note: 'OpenAI API 문서',
+  },
+  nolima: {
+    title: 'NoLiMa: Long-Context Evaluation Beyond Literal Matching',
+    url: 'https://arxiv.org/pdf/2502.05167',
+    note: 'Modarressi et al., ICML 2025',
+  },
+  distracted: {
+    title: 'Large Language Models Can Be Easily Distracted by Irrelevant Context',
+    url: 'https://arxiv.org/pdf/2302.00093',
+    note: 'Shi et al., ICML 2023',
+  },
+}
 
 ## Introduction
 
@@ -54,7 +83,7 @@ AI에게 일을 시킬 때 왜 채팅을 나눠야 할까?
 
 ## 왜 그럴까
 
-AI는 앞의 대화를 기억해 두었다가 답하는 것이 아닙니다. 답할 때마다 그 채팅의 대화를 처음부터 다시 읽고 답을 씁니다. Claude와 OpenAI의 개발 문서 모두 새 메시지를 보낼 때 앞의 대화 전체를 같이 넣는다고 설명합니다([Claude](https://platform.claude.com/docs/en/build-with-claude/context-windows), [OpenAI](https://developers.openai.com/api/docs/guides/conversation-state)). 그래서 대화가 쌓일수록 답할 때마다 읽을 것도 늘어납니다. 읽을 것이 늘면 답도 늦게 나옵니다. OpenAI의 [응답 지연을 줄이는 방법](https://developers.openai.com/api/docs/guides/latency-optimization) 문서도 입력이 길면 첫 글자가 나오기까지 늦어질 수 있다고 설명합니다.
+AI는 앞의 대화를 기억해 두었다가 답하는 것이 아닙니다. 답할 때마다 그 채팅의 대화를 처음부터 다시 읽고 답을 씁니다. Claude와 OpenAI의 개발 문서 모두 새 메시지를 보낼 때 앞의 대화 전체를 같이 넣는다고 설명합니다(<Cite to={refs.contextWindows}>Claude</Cite>, <Cite to={refs.conversationState}>OpenAI</Cite>). 그래서 대화가 쌓일수록 답할 때마다 읽을 것도 늘어납니다. 읽을 것이 늘면 답도 늦게 나옵니다. OpenAI의 <Cite to={refs.latency}>응답 지연을 줄이는 방법</Cite> 문서도 입력이 길면 첫 글자가 나오기까지 늦어질 수 있다고 설명합니다.
 
 아래 그림은 Figure 1의 채팅에서 회의 안건에 답할 때마다 AI가 처음부터 읽은 대화입니다. 줄마다 적힌 숫자는 그 양을 토큰(AI가 읽고 쓰는 글의 양을 세는 단위)으로 센 것입니다. 마지막 답을 쓸 때는 회의 이야기 사이에 다른 주제가 끼어 있습니다.
 
@@ -62,7 +91,7 @@ AI는 앞의 대화를 기억해 두었다가 답하는 것이 아닙니다. 답
   <RereadDiagram data={splitByTopicReread} />
 </Figure>
 
-읽을 것이 길어지면 앞에서 정한 조건을 놓치기 쉽습니다. [NoLiMa](https://arxiv.org/pdf/2502.05167)라는 논문에서 이것을 연구했습니다. 책에서 잘라 낸 글 속에 문장 하나를 숨겨 두고, 그 문장을 찾아야 답할 수 있는 질문을 했습니다. 예를 들어 "어떤 인물이 젬퍼 오페라 하우스 옆에 산다"는 문장을 숨기고 "드레스덴에 가 본 사람은?"이라고 묻습니다. 질문과 숨긴 문장에 같은 낱말이 없어서, 오페라 하우스가 드레스덴에 있다는 것까지 알아야 맞힐 수 있습니다.
+읽을 것이 길어지면 앞에서 정한 조건을 놓치기 쉽습니다. <Cite to={refs.nolima}>NoLiMa</Cite>라는 논문에서 이것을 연구했습니다. 책에서 잘라 낸 글 속에 문장 하나를 숨겨 두고, 그 문장을 찾아야 답할 수 있는 질문을 했습니다. 예를 들어 "어떤 인물이 젬퍼 오페라 하우스 옆에 산다"는 문장을 숨기고 "드레스덴에 가 본 사람은?"이라고 묻습니다. 질문과 숨긴 문장에 같은 낱말이 없어서, 오페라 하우스가 드레스덴에 있다는 것까지 알아야 맞힐 수 있습니다.
 
 점수는 맞힌 비율입니다. 같은 질문을 1천 토큰 이하의 짧은 글과 3만 2천 토큰의 긴 글에 숨겨서 각각 연구했습니다.
 
@@ -79,7 +108,7 @@ AI는 앞의 대화를 기억해 두었다가 답하는 것이 아닙니다. 답
 
 짧은 글에서는 잘 맞히던 모델도 긴 글에서는 크게 떨어졌습니다. 연구에 쓴 모델 13개 중 11개가 짧은 글 점수의 절반 아래로 내려갔고, 가장 잘 버틴 GPT-4o도 99.3%에서 69.7%가 됐습니다. 문제는 그대로이고 글만 길어졌으니, 길이 때문에 놓친 것입니다.
 
-관계없는 내용이 섞여 있으면 그 내용에 끌려가기도 합니다. [Shi et al.](https://arxiv.org/pdf/2302.00093) 논문은 초등학교 수학 문제 100개로 이것을 연구했습니다. 모델이 원래 맞히던 쉬운 문제들입니다. 문제마다 풀이와 관계없는 문장을 하나씩 넣었고, 정답은 바뀌지 않게 했습니다. 아래 예에서 두 문제의 정답은 모두 24살입니다. 넣는 문장은 여러 가지로 바꿔 가며 만들었습니다.
+관계없는 내용이 섞여 있으면 그 내용에 끌려가기도 합니다. <Cite to={refs.distracted}>Shi et al.</Cite> 논문은 초등학교 수학 문제 100개로 이것을 연구했습니다. 모델이 원래 맞히던 쉬운 문제들입니다. 문제마다 풀이와 관계없는 문장을 하나씩 넣었고, 정답은 바뀌지 않게 했습니다. 아래 예에서 두 문제의 정답은 모두 24살입니다. 넣는 문장은 여러 가지로 바꿔 가며 만들었습니다.
 
 <Figure index={5} title="원래 문제와 관계없는 문장을 넣은 문제 (Shi et al., ICML 2023)" align="center">
 
@@ -139,8 +168,4 @@ AI는 답할 때마다 그 채팅의 대화를 처음부터 다시 읽습니다.
 
 ## Reference
 
-- [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) (Claude 문서)
-- [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state) (OpenAI API 문서)
-- [Latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) (OpenAI API 문서)
-- [NoLiMa: Long-Context Evaluation Beyond Literal Matching](https://arxiv.org/pdf/2502.05167) (Modarressi et al., ICML 2025)
-- [Large Language Models Can Be Easily Distracted by Irrelevant Context](https://arxiv.org/pdf/2302.00093) (Shi et al., ICML 2023)
+<References refs={refs} />

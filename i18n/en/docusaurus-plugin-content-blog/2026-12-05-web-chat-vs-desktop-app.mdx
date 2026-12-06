@@ -13,7 +13,36 @@ authors: HyunmoAhn
 tags: [ai, blog]
 ---
 import { AgentLoop, ChatSimulator, SeriesList, TransferFlow, agentLoopEn, editDocDesktopEn, editDocDesktopFlowEn, editDocWebEn, editDocWebFlowEn, sortMeetingNotesEn, sortMeetingNotesFlowEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  fileUploads: {
+    title: 'Uploading files to ChatGPT',
+    url: 'https://help.openai.com/en/articles/8555545-file-uploads-faq',
+    note: 'OpenAI help',
+  },
+  createFiles: {
+    title: 'Create and edit files with Claude',
+    url: 'https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude',
+    note: 'Claude help',
+  },
+  agentLoop: {
+    title: 'Unrolling the Codex agent loop',
+    url: 'https://openai.com/index/unrolling-the-codex-agent-loop',
+    note: 'OpenAI engineering blog',
+  },
+  cowork: {
+    title: 'Get started with Claude Cowork',
+    url: 'https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork',
+    note: 'Claude help',
+  },
+  projects: {
+    title: 'Projects and chats',
+    url: 'https://learn.chatgpt.com/docs/projects',
+    note: 'ChatGPT docs',
+  },
+}
 
 ## Introduction
 
@@ -72,7 +101,7 @@ All I did was ask, allow, and check at the end. The AI read and edited the file,
 
 ## Why is it different?
 
-A web chat cannot reach the files on my computer. So the AI sees only what I paste or attach to the conversation. The ChatGPT help says it works with the files attached to the conversation ([Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq)), and the Claude help says you download the files made in a chat from the conversation ([Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
+A web chat cannot reach the files on my computer. So the AI sees only what I paste or attach to the conversation. The ChatGPT help says it works with the files attached to the conversation <Cite to={refs.fileUploads} />, and the Claude help says you download the files made in a chat from the conversation <Cite to={refs.createFiles} />.
 
 A desktop app reads and writes the files in the folder I choose. What we have called "the AI" so far is two things: the app running on my computer, and the AI model the app asks. Here is what went between the two when the notice was edited in Figure 3.
 
@@ -80,14 +109,14 @@ A desktop app reads and writes the files in the folder I choose. What we have ca
   <AgentLoop data={agentLoopEn} />
 </Figure>
 
-I only asked the app and allowed the edit. The app passes the request to the model. When the model asks to read or change a file, the app does it and hands the result back. Before changing a file, the app asks me first. When the model has nothing more to ask, the app shows the reply. An AI that works this way, with the model deciding what to do and the app reading and editing files, is called an AI agent. This flow is drawn from OpenAI's post on how Codex works ([Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop)).
+I only asked the app and allowed the edit. The app passes the request to the model. When the model asks to read or change a file, the app does it and hands the result back. Before changing a file, the app asks me first. When the model has nothing more to ask, the app shows the reply. An AI that works this way, with the model deciding what to do and the app reading and editing files, is called an AI agent. This flow is drawn from OpenAI's post on how Codex works <Cite to={refs.agentLoop} />.
 
 It looks like a difference between the web and an app, but the real difference is whether the AI can read and write my files directly.
 
 One more thing: desktop apps these days often have two screens side by side.
 
 - The chat screen is the same as web chat. You attach files to send them and download the results.
-- The work screen reads and edits the files in a folder you connect. The name differs by app. Claude calls it [Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), and the ChatGPT desktop app calls it a [local project](https://learn.chatgpt.com/docs/projects).
+- The work screen reads and edits the files in a folder you connect. The name differs by app. Claude calls it <Cite to={refs.cowork}>Cowork</Cite>, and the ChatGPT desktop app calls it a <Cite to={refs.projects}>local project</Cite>.
 
 If you installed a desktop app, you have to pick the side that connects a folder and edits files directly.
 
@@ -134,8 +163,4 @@ A web chat cannot see my files, so it gives the result in the chat, and carrying
 
 ## Reference
 
-- [Get started with Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) (Claude help)
-- [Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude) (Claude help)
-- [Projects and chats](https://learn.chatgpt.com/docs/projects) (ChatGPT docs)
-- [Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq) (OpenAI help)
-- [Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop) (OpenAI engineering blog)
+<References refs={refs} />

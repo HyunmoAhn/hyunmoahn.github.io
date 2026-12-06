@@ -26,7 +26,8 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 | `game/` | 게임 섹션 글. `/game`에 나오고, 한국어판에서만 빌드된다 |
 | `i18n/en/docusaurus-plugin-content-blog/` | `blog/` 글의 영어판. 파일 이름이 같다 |
 | `src/code-snippet/<주제>/` | 글에 넣는 인터랙티브 예제 |
-| `src/components/common/` | 글에서 쓰는 공통 컴포넌트 (`Figure`, `Giscus`) |
+| `src/components/common/` | 글에서 쓰는 공통 컴포넌트 (`Figure`, `Cite`, `Giscus`) |
+| `src/remark/` | 글을 빌드할 때 도는 remark 플러그인. `citeNumbers.js`가 출처 번호를 매긴다 |
 | `src/theme/` | swizzle한 Docusaurus 테마 컴포넌트 |
 | `src/pages/` | `/about`, `/privacy` |
 | `static/assets/<slug>/` | 글에 쓰는 이미지 |
@@ -38,6 +39,7 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 글을 쓰거나 고칠 때는 [docs/writing-style.md](docs/writing-style.md)를 먼저 읽는다. 말투, 글의 뼈대, frontmatter, 태그 규칙이 있다.
 
 - 새 글은 본문부터 쓰지 않는다. writing-style.md의 "쓰기 전에 구조부터"에 따라 구조를 먼저 보여 주고, 사용자가 동의한 뒤에 본문을 쓴다. 구조가 바뀌지 않는 작은 수정은 예외다.
+- 근거로 삼은 글은 일반 링크 대신 `Cite`로 달고 `## Reference`는 `<References refs={refs} />`로 쓴다. 번호는 직접 적지 않는다. 자세한 규칙은 writing-style.md의 "출처"에 있다.
 - `blog/`에 새 글을 쓰면 영어판이 필요한지 사용자에게 확인한다. 지금 공개된 `blog/` 글은 모두 영어판이 있다.
 
 ## 지켜야 할 것

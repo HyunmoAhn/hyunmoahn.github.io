@@ -1,0 +1,30 @@
+.cite {
+  &:visited {
+    color: #7a4fa3;
+  }
+
+  :global([data-theme='dark']) &:visited {
+    color: #c3a6e6;
+  }
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.references {
+  list-style: none;
+  padding-left: 0;
+
+  li {
+    display: flex;
+    column-gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .number {
+    flex-shrink: 0;
+    color: var(--color-gray-dark);
+  }
+}

@@ -11,7 +11,36 @@ authors: HyunmoAhn
 tags: [ai, blog]
 ---
 import { ChatSimulator, ChatSnapshot, RereadDiagram, SeriesList, TaskBrief, splitByTopicBadBriefEn, splitByTopicBadEn, splitByTopicBadSnapshotEn, splitByTopicGoodBriefEn, splitByTopicGoodEn, splitByTopicRereadEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  contextWindows: {
+    title: 'Context windows',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows',
+    note: 'Claude docs',
+  },
+  conversationState: {
+    title: 'Conversation state',
+    url: 'https://developers.openai.com/api/docs/guides/conversation-state',
+    note: 'OpenAI API docs',
+  },
+  latency: {
+    title: 'Latency optimization',
+    url: 'https://developers.openai.com/api/docs/guides/latency-optimization',
+    note: 'OpenAI API docs',
+  },
+  nolima: {
+    title: 'NoLiMa: Long-Context Evaluation Beyond Literal Matching',
+    url: 'https://arxiv.org/pdf/2502.05167',
+    note: 'Modarressi et al., ICML 2025',
+  },
+  distracted: {
+    title: 'Large Language Models Can Be Easily Distracted by Irrelevant Context',
+    url: 'https://arxiv.org/pdf/2302.00093',
+    note: 'Shi et al., ICML 2023',
+  },
+}
 
 ## Introduction
 
@@ -54,7 +83,7 @@ The reply also got slower. The first reply came in 2.1 seconds, and the last one
 
 ## Why does this happen?
 
-An AI does not remember the conversation and answer from memory. Before every reply, it reads the chat again from the start and then writes. Both the Claude and the OpenAI developer docs explain that each new message is sent together with the whole conversation before it ([Claude](https://platform.claude.com/docs/en/build-with-claude/context-windows), [OpenAI](https://developers.openai.com/api/docs/guides/conversation-state)). So as the chat grows, there is more to read before every reply. More to read also means a later reply. OpenAI's [latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) guide also says that a long input can delay the first token of the reply.
+An AI does not remember the conversation and answer from memory. Before every reply, it reads the chat again from the start and then writes. Both the Claude and the OpenAI developer docs explain that each new message is sent together with the whole conversation before it (<Cite to={refs.contextWindows}>Claude</Cite>, <Cite to={refs.conversationState}>OpenAI</Cite>). So as the chat grows, there is more to read before every reply. More to read also means a later reply. OpenAI's <Cite to={refs.latency}>latency optimization</Cite> guide also says that a long input can delay the first token of the reply.
 
 The figure below shows what the AI read from the start each time it answered about the meeting agenda in the chat of Figure 1. The number on each row is that amount in tokens (the unit for how much text an AI reads and writes). By the last reply, other topics sit between the parts about the meeting.
 
@@ -62,7 +91,7 @@ The figure below shows what the AI read from the start each time it answered abo
   <RereadDiagram data={splitByTopicRereadEn} />
 </Figure>
 
-When there is more to read, it is easy to miss conditions set earlier. A paper called [NoLiMa](https://arxiv.org/pdf/2502.05167) studied this. The researchers hid one sentence in text cut from books and asked a question that can only be answered by finding it. For example, they hide "a character lives next to the Semper Opera House" and ask "Which character has been to Dresden?" The question and the hidden sentence share no words, so the model also has to know that the Semper Opera House is in Dresden.
+When there is more to read, it is easy to miss conditions set earlier. A paper called <Cite to={refs.nolima}>NoLiMa</Cite> studied this. The researchers hid one sentence in text cut from books and asked a question that can only be answered by finding it. For example, they hide "a character lives next to the Semper Opera House" and ask "Which character has been to Dresden?" The question and the hidden sentence share no words, so the model also has to know that the Semper Opera House is in Dresden.
 
 The score is the share of correct answers. The researchers hid the same questions in short texts of up to 1K tokens and in long texts of 32K tokens, and compared the two.
 
@@ -79,7 +108,7 @@ The score is the share of correct answers. The researchers hid the same question
 
 Models that did well on short texts dropped sharply on long ones. Of the 13 models in the study, 11 fell below half of their short-text score, and even GPT-4o, which held up best, went from 99.3% to 69.7%. The questions stayed the same and only the text got longer, so the length is what made them miss.
 
-Unrelated content can also pull the AI off course. The [Shi et al.](https://arxiv.org/pdf/2302.00093) paper studied this with 100 grade-school math problems. These were easy problems the models already solved. The researchers added one sentence that has nothing to do with the solution to each problem, without changing the answer. In the example below, the answer to both problems is 24. They made the added sentences in many variations.
+Unrelated content can also pull the AI off course. The <Cite to={refs.distracted}>Shi et al.</Cite> paper studied this with 100 grade-school math problems. These were easy problems the models already solved. The researchers added one sentence that has nothing to do with the solution to each problem, without changing the answer. In the example below, the answer to both problems is 24. They made the added sentences in many variations.
 
 <Figure index={5} title="An original problem and one with an unrelated sentence (Shi et al., ICML 2023)" align="center">
 
@@ -139,8 +168,4 @@ An AI reads the chat again from the start before every reply. When other topics 
 
 ## Reference
 
-- [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) (Claude docs)
-- [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state) (OpenAI API docs)
-- [Latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization) (OpenAI API docs)
-- [NoLiMa: Long-Context Evaluation Beyond Literal Matching](https://arxiv.org/pdf/2502.05167) (Modarressi et al., ICML 2025)
-- [Large Language Models Can Be Easily Distracted by Irrelevant Context](https://arxiv.org/pdf/2302.00093) (Shi et al., ICML 2023)
+<References refs={refs} />

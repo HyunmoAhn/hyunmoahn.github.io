@@ -1,6 +1,8 @@
 const lightCodeTheme = require('prism-react-renderer').themes.github;
 const darkCodeTheme = require('prism-react-renderer').themes.dracula;
 
+const citeNumbers = require('./src/remark/citeNumbers');
+
 const GAME_ROUTE_BASE_PATH = 'game';
 const GAME_TITLE = 'hmos.dev game';
 const GAME_SEARCH_INDEX_NAME = 'hmos_game';
@@ -175,6 +177,7 @@ module.exports = () => ({
           showReadingTime: true,
           authorsMapPath: '../authors.yml',
           blogSidebarCount: 'ALL',
+          remarkPlugins: [citeNumbers],
         },
         theme: {
           customCss: [
@@ -206,6 +209,7 @@ module.exports = () => ({
         showReadingTime: true,
         authorsMapPath: '../authors.yml',
         blogSidebarCount: 'ALL',
+        remarkPlugins: [citeNumbers],
       },
     ],
     [

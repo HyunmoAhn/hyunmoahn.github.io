@@ -13,7 +13,36 @@ authors: HyunmoAhn
 tags: [ai, blog]
 ---
 import { AgentLoop, ChatSimulator, SeriesList, TransferFlow, agentLoop, editDocDesktop, editDocDesktopFlow, editDocWeb, editDocWebFlow, sortMeetingNotes, sortMeetingNotesFlow } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  fileUploads: {
+    title: 'Uploading files to ChatGPT',
+    url: 'https://help.openai.com/en/articles/8555545-file-uploads-faq',
+    note: 'OpenAI 도움말',
+  },
+  createFiles: {
+    title: 'Create and edit files with Claude',
+    url: 'https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude',
+    note: 'Claude 도움말',
+  },
+  agentLoop: {
+    title: 'Unrolling the Codex agent loop',
+    url: 'https://openai.com/index/unrolling-the-codex-agent-loop',
+    note: 'OpenAI 엔지니어링 블로그',
+  },
+  cowork: {
+    title: 'Get started with Claude Cowork',
+    url: 'https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork',
+    note: 'Claude 도움말',
+  },
+  projects: {
+    title: 'Projects and chats',
+    url: 'https://learn.chatgpt.com/docs/projects',
+    note: 'ChatGPT 문서',
+  },
+}
 
 ## Introduction
 
@@ -72,7 +101,7 @@ AI가 폴더의 파일을 직접 읽고, 고치기 전에 허락을 물었습니
 
 ## 왜 다를까
 
-웹 채팅은 내 컴퓨터의 파일에 접근할 수 없습니다. 그래서 AI는 내가 대화에 붙여 넣거나 첨부한 것만 봅니다. ChatGPT 도움말은 대화에 첨부한 파일로 작업한다고 설명하고([Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq)), Claude 도움말은 채팅에서 만든 파일을 대화에서 내려받는다고 안내합니다([Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)).
+웹 채팅은 내 컴퓨터의 파일에 접근할 수 없습니다. 그래서 AI는 내가 대화에 붙여 넣거나 첨부한 것만 봅니다. ChatGPT 도움말은 대화에 첨부한 파일로 작업한다고 설명하고<Cite to={refs.fileUploads} />, Claude 도움말은 채팅에서 만든 파일을 대화에서 내려받는다고 안내합니다<Cite to={refs.createFiles} />.
 
 데스크톱 앱은 내가 고른 폴더의 파일을 직접 읽고 씁니다. 지금까지 AI라고 부른 것은 둘로 나뉩니다. 내 컴퓨터에서 실행되는 앱과, 앱이 물어보는 AI 모델입니다. Figure 3에서 안내문을 고칠 때 둘 사이에 오간 일을 펼치면 이렇습니다.
 
@@ -80,14 +109,14 @@ AI가 폴더의 파일을 직접 읽고, 고치기 전에 허락을 물었습니
   <AgentLoop data={agentLoop} />
 </Figure>
 
-나는 앱에 요청하고 허락만 했습니다. 앱이 요청을 모델에게 전하고, 모델이 파일을 읽거나 고쳐 달라고 하면 앱이 직접 처리한 뒤 결과를 다시 넘깁니다. 파일을 고치기 전에는 앱이 나에게 먼저 묻습니다. 모델이 더 시킬 일이 없으면 앱이 답을 보여 줍니다. 이렇게 모델이 할 일을 정하고 앱이 파일을 읽고 고치며 일하는 AI를 AI Agent라고 부릅니다. 이 흐름은 OpenAI가 Codex의 작동 방식을 설명한 글을 바탕으로 그렸습니다([Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop)).
+나는 앱에 요청하고 허락만 했습니다. 앱이 요청을 모델에게 전하고, 모델이 파일을 읽거나 고쳐 달라고 하면 앱이 직접 처리한 뒤 결과를 다시 넘깁니다. 파일을 고치기 전에는 앱이 나에게 먼저 묻습니다. 모델이 더 시킬 일이 없으면 앱이 답을 보여 줍니다. 이렇게 모델이 할 일을 정하고 앱이 파일을 읽고 고치며 일하는 AI를 AI Agent라고 부릅니다. 이 흐름은 OpenAI가 Codex의 작동 방식을 설명한 글을 바탕으로 그렸습니다<Cite to={refs.agentLoop} />.
 
 웹과 앱의 차이처럼 보이지만, 실제 차이는 AI가 내 파일을 직접 읽고 쓸 수 있느냐입니다.
 
 다만 요즘 데스크톱 앱에는 두 가지 화면이 함께 있는 경우가 많습니다.
 
 - 채팅 화면은 웹 채팅과 같습니다. 파일은 첨부해서 보내고, 결과는 내려받습니다.
-- 작업 화면은 내가 연결한 폴더의 파일을 직접 읽고 고칩니다. 이름은 앱마다 다릅니다. Claude는 [Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork), ChatGPT 데스크톱 앱은 [로컬 프로젝트](https://learn.chatgpt.com/docs/projects)라고 부릅니다.
+- 작업 화면은 내가 연결한 폴더의 파일을 직접 읽고 고칩니다. 이름은 앱마다 다릅니다. Claude는 <Cite to={refs.cowork}>Cowork</Cite>, ChatGPT 데스크톱 앱은 <Cite to={refs.projects}>로컬 프로젝트</Cite>라고 부릅니다.
 
 데스크톱 앱을 설치했다면, 폴더를 연결해 파일을 직접 고칠 수 있는 쪽을 골라 써야 합니다.
 
@@ -134,8 +163,4 @@ AI Agent의 기본은 파일을 읽고 쓰는 것입니다.
 
 ## Reference
 
-- [Get started with Claude Cowork](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork) (Claude 도움말)
-- [Create and edit files with Claude](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude) (Claude 도움말)
-- [Projects and chats](https://learn.chatgpt.com/docs/projects) (ChatGPT 문서)
-- [Uploading files to ChatGPT](https://help.openai.com/en/articles/8555545-file-uploads-faq) (OpenAI 도움말)
-- [Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop) (OpenAI 엔지니어링 블로그)
+<References refs={refs} />
