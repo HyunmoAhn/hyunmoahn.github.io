@@ -102,6 +102,22 @@
         "3010"
       ],
       "port": 3010
+    },
+    {
+      "name": "blog-en-preview",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "DOCUSAURUS_GENERATED_FILES_DIR_NAME=.docusaurus/en-preview",
+        "/opt/homebrew/bin/node",
+        "node_modules/@docusaurus/core/bin/docusaurus.mjs",
+        "start",
+        "--locale",
+        "en",
+        "--no-open",
+        "--port",
+        "3002"
+      ],
+      "port": 3002
     }
   ]
 }
