@@ -24,6 +24,12 @@
   background: color-mix(in srgb, var(--chat-red) 10%, var(--chat-surface));
 }
 
+.warn {
+  --tone: var(--chat-amber);
+
+  background: color-mix(in srgb, var(--chat-amber) 14%, var(--chat-surface));
+}
+
 .tool {
   --tone: var(--chat-purple);
 

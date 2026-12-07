@@ -1,0 +1,45 @@
+.reuse {
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar {
+  display: flex;
+  gap: 4px;
+}
+
+/* flex-grow comes from the part's size; the basis keeps a small part wide enough to read. */
+.part {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 10px;
+  line-height: 1.4;
+}
+
+.label {
+  font-weight: 500;
+  word-break: keep-all;
+}
+
+.note {
+  color: var(--chat-muted);
+  font-size: 12px;
+  word-break: keep-all;
+}
+
+@container (max-width: 480px) {
+  .bar {
+    flex-direction: column;
+  }
+
+  .part {
+    flex-basis: auto;
+  }
+}

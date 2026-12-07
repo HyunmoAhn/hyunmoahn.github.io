@@ -1,0 +1,19 @@
+/* Legend swatches, in the colors Surface gives the boxes they stand for. */
+.read {
+  border: 1px solid var(--chat-green);
+  background: color-mix(in srgb, var(--chat-green) 10%, var(--chat-surface));
+}
+
+.write {
+  border: 1px solid var(--chat-amber);
+  background: color-mix(in srgb, var(--chat-amber) 14%, var(--chat-surface));
+}
+
+.plain {
+  background: var(--ifm-color-emphasis-200);
+}
+
+.output {
+  border: 1px solid var(--chat-purple);
+  background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
+}

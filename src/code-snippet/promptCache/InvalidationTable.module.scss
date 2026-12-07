@@ -1,0 +1,61 @@
+.figure {
+  gap: 14px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+/* Under .figure so these win over the shared table's own cell rules. */
+.figure .column {
+  width: 24%;
+  text-align: center;
+}
+
+.figure .event {
+  font-size: 13px;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* The first row keeps clear of the heading band. */
+.figure tbody tr:first-child > * {
+  padding-top: 12px;
+}
+
+.figure .cell {
+  padding: 4px;
+}
+
+.figure .cell:last-child {
+  padding-right: 0;
+}
+
+.state {
+  padding: 7px 8px;
+  border-radius: 8px;
+  text-align: center;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* A narrow figure gives the room back to the first column. */
+@container (max-width: 480px) {
+  .figure .column {
+    width: 21%;
+  }
+
+  .figure .column,
+  .figure .event {
+    padding-right: 6px;
+    padding-left: 8px;
+  }
+
+  .figure .cell {
+    padding: 3px;
+  }
+
+  .state {
+    padding: 6px 4px;
+  }
+}

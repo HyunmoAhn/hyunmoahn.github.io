@@ -1,0 +1,166 @@
+.flow {
+  --gap: 28px;
+  --pad: 10px;
+
+  gap: 12px;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--pad);
+  border: 1px solid var(--chat-border);
+  border-radius: 12px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.sub {
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.block {
+  position: relative;
+  padding: 5px 10px;
+  border-radius: 8px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+/* Not in the conversation yet. It keeps its place, so both sides line up row by row. */
+.hidden {
+  visibility: hidden;
+}
+
+/* The reader's new message, on the app's side. */
+.enter {
+  animation: enter 0.25s ease-out both;
+}
+
+/* A block crossing to the model: it starts on top of the app's block and slides over. */
+.fly {
+  z-index: 1;
+  animation:
+    fly 0.5s var(--delay) cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    forget 0.4s var(--forget) ease-in forwards;
+}
+
+/* The answer the model writes, under what it received. */
+.answer {
+  animation:
+    enter 0.3s var(--delay) ease-out both,
+    forget 0.4s var(--forget) ease-in forwards;
+}
+
+/* The same answer arriving on the app's side. */
+.back {
+  z-index: 1;
+  animation: back 0.5s var(--delay) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Shown over the model's side once it has emptied. */
+.forgotten {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px;
+  color: var(--chat-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  animation: enter 0.4s var(--forget) ease-out both;
+}
+
+/* The distance between a block and its copy on the other side: a pane's padding and border on
+   each side of the gap. */
+@keyframes fly {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-100% - 2 * var(--pad) - var(--gap) - 2px));
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes back {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(100% + 2 * var(--pad) + var(--gap) + 2px));
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes forget {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Without motion, what the model received stays on screen and the note over it is left out. */
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .fly,
+  .answer,
+  .back {
+    animation: none;
+  }
+
+  .forgotten {
+    display: none;
+  }
+}
+
+@container (max-width: 480px) {
+  .flow {
+    --gap: 12px;
+    --pad: 8px;
+    --figure-padding: 12px;
+  }
+
+  .block {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+}

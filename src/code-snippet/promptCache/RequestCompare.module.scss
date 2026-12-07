@@ -1,0 +1,35 @@
+.figure {
+  gap: 14px;
+}
+
+.requests {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* One request, in its own box: a bar for each side and how they compare. */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 16px 16px;
+}
+
+/* The name of the request, across the top of its box. */
+.title {
+  margin: 0 -16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--chat-border);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tag {
+  color: var(--chat-muted);
+}
+
+.verdict {
+  align-self: flex-start;
+}

@@ -1,5 +1,36 @@
-const lightCodeTheme = require('prism-react-renderer').themes.github;
-const darkCodeTheme = require('prism-react-renderer').themes.dracula;
+const { github, dracula } = require('prism-react-renderer').themes;
+
+// In JSON the stock themes color keys and values alike (github) or not at all (dracula). These
+// follow VS Code's Light+ and Dark+ colors: keys, strings, numbers and punctuation each differ.
+const withJson = (theme, colors) => ({
+  ...theme,
+  styles: [
+    ...theme.styles,
+    { types: ['property'], languages: ['json'], style: { color: colors.key } },
+    { types: ['string'], languages: ['json'], style: { color: colors.string } },
+    { types: ['number'], languages: ['json'], style: { color: colors.number } },
+    { types: ['boolean', 'null'], languages: ['json'], style: { color: colors.keyword } },
+    {
+      types: ['punctuation', 'operator'],
+      languages: ['json'],
+      style: { color: colors.punctuation },
+    },
+  ],
+});
+const lightCodeTheme = withJson(github, {
+  key: '#0451a5',
+  string: '#a31515',
+  number: '#098658',
+  keyword: '#0000ff',
+  punctuation: '#393a34',
+});
+const darkCodeTheme = withJson(dracula, {
+  key: '#9cdcfe',
+  string: '#ce9178',
+  number: '#b5cea8',
+  keyword: '#569cd6',
+  punctuation: '#d4d4d4',
+});
 
 const citeNumbers = require('./src/remark/citeNumbers');
 

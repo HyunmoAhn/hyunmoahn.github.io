@@ -1,0 +1,109 @@
+.figure {
+  gap: 14px;
+}
+
+/* The chat beside its requests. The chat stretches to their height. */
+.session {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+/* At least this tall, and as tall as what is beside it; longer chats scroll inside. */
+.chat {
+  flex: 1 1 0;
+  min-height: 320px;
+  overflow-y: auto;
+}
+
+/* The requests so far over the finished list, so the figure never changes height. */
+.stack {
+  display: grid;
+  min-width: 0;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+.reserve {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding-top: 4px;
+}
+
+.model {
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--chat-muted);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The message these requests were sent for. */
+.heading {
+  margin: 0;
+  overflow: hidden;
+  color: var(--chat-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What the session has cost so far, at the bottom of the column. */
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px;
+}
+
+.share {
+  align-self: flex-start;
+}
+
+.legend {
+  padding: 0 2px;
+}
+
+@container (max-width: 480px) {
+  .session {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stacked, the chat has nothing beside it to match, so it keeps one height and scrolls. */
+  .chat {
+    flex: none;
+    height: 280px;
+    min-height: 0;
+  }
+}

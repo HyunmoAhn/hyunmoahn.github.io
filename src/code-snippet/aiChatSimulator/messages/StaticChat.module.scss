@@ -5,7 +5,18 @@
   padding: 16px;
 }
 
-/* The messages enter with an animation in the simulator; here they are on screen from the start. */
-.chat * {
+/* The messages enter with an animation in the simulator; these are on screen from the start. */
+.still * {
   animation: none !important;
+}
+
+/* Wraps one message to mark it still or arriving, without becoming a box in the chat's column. */
+.item {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat * {
+    animation: none !important;
+  }
 }

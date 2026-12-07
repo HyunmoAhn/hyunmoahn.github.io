@@ -1,0 +1,96 @@
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The label and the total on one line, the bar under them. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: baseline;
+  line-height: 1.4;
+}
+
+.label {
+  min-width: 0;
+  word-break: keep-all;
+}
+
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  transition: width 0.4s ease;
+}
+
+.segment {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 3px;
+  overflow: hidden;
+  border-radius: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Many short rows: label, bar and total side by side. */
+.inline {
+  gap: 8px;
+
+  .row {
+    grid-template-columns: 4.2em minmax(0, 1fr) 3.4em;
+    align-items: center;
+  }
+
+  .label {
+    font-weight: 500;
+  }
+
+  .total {
+    order: 3;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .track {
+    grid-column: auto;
+  }
+
+  .bar {
+    height: 16px;
+  }
+
+  .segment {
+    border-radius: 4px;
+  }
+
+  .head {
+    color: var(--chat-muted);
+    font-size: 11px;
+
+    .total {
+      font-weight: 400;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

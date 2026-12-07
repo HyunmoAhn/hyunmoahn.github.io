@@ -68,7 +68,7 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 | 필요한 것 | UI 컴포넌트 |
 |---|---|
 | 그림 틀과 그 아래 설명 한 줄 | `FigurePanel` |
-| 그림 안의 상자: 표의 행, 흐름의 한 단계, 강조한 설명 | `Surface` (`tone`: muted·plain·good·bad·tool·primary, `border`: none·solid·dashed) |
+| 그림 안의 상자: 표의 행, 흐름의 한 단계, 강조한 설명 | `Surface` (`tone`: muted·plain·good·bad·warn·tool·primary, `border`: none·solid·dashed) |
 | 상태·결과 표시: 확인됨, 문제, 답장 요청, 승인 대기 | `Chip` (`tone`: good·bad·warn·tool·neutral, `variant`: soft·solid·text, `size`: md·sm) |
 | 채팅 안의 카드: 도구 호출, 연결, 요약, 지침 파일 | `Card`, `CardBody`, `CardList`, `CardStatus` |
 | 앱 창 테두리 | `Window` (제목줄은 `titlebar/TitleBar`, 채팅 옆 다른 앱은 `titlebar/SideWindow`) |

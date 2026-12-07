@@ -3,11 +3,11 @@ import clsx from 'clsx';
 import style from './Surface.module.scss';
 
 /**
- * muted: a row or card on the figure's background. plain: the page surface. good, bad and tool tint
- * the box in that color, to single one step out from the others. primary tints it as the reader's
- * own step.
+ * muted: a row or card on the figure's background. plain: the page surface. good, bad, warn and tool
+ * tint the box in that color, to single one step out from the others. primary tints it as the
+ * reader's own step.
  */
-export type SurfaceTone = 'muted' | 'plain' | 'good' | 'bad' | 'tool' | 'primary';
+export type SurfaceTone = 'muted' | 'plain' | 'good' | 'bad' | 'warn' | 'tool' | 'primary';
 
 interface SurfaceProps {
   tone?: SurfaceTone;

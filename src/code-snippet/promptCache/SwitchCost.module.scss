@@ -1,0 +1,40 @@
+.figure {
+  gap: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* One model switch: the two bars and where they meet. */
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.tag {
+  color: var(--chat-muted);
+}
+
+.verdict {
+  align-self: flex-start;
+}
+
+@container (max-width: 560px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

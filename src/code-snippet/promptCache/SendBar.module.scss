@@ -1,0 +1,22 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+/* One line whatever the message, so the figure keeps its height between presses. */
+.next {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  margin-right: 8px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
