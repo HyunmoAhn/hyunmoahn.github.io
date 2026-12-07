@@ -1,0 +1,175 @@
+---
+slug: harness
+title: "Why Let AI Check Its Own Work"
+title_meta: "Why Let AI Check Its Own Work - Putting AI to Work"
+description: An AI says the page is done, but it does not work when I press it. This post has an AI make the same web page without checking and with a browser to check in, and explains what a harness is.
+keywords:
+  - ai
+  - ai agent
+  - harness
+  - verification
+# The time keeps this post on top of the other series posts written the same day.
+date: 2026-12-06T13:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+---
+import { AgentLoop, ChatSimulator, LoopCompare, SeriesList, harnessAfterEn, harnessBeforeEn, harnessCompareEn, harnessLoopEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
+import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  bestPractices: {
+    title: 'Best practices for Claude Code',
+    url: 'https://code.claude.com/docs/en/best-practices',
+    note: 'Claude Code docs',
+  },
+  chrome: {
+    title: 'Use Claude Code with Chrome',
+    url: 'https://code.claude.com/docs/en/chrome',
+    note: 'Claude Code docs',
+  },
+  harnessEngineering: {
+    title: 'Harness engineering: leveraging Codex in an agent-first world',
+    url: 'https://openai.com/index/harness-engineering/',
+    note: 'OpenAI',
+  },
+  verificationLoops: {
+    title: 'Building verification loops in Claude Code with skills',
+    url: 'https://claude.com/blog/building-verification-loops-in-claude-code-with-skills',
+    note: 'Claude blog',
+  },
+  prompting: {
+    title: 'Prompting best practices',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices',
+    note: 'Claude developer docs',
+  },
+  codexBestPractices: {
+    title: 'Best practices',
+    url: 'https://learn.chatgpt.com/guides/best-practices',
+    note: 'Codex docs',
+  },
+  chatgptBrowser: {
+    title: 'Browser',
+    url: 'https://learn.chatgpt.com/docs/browser?surface=app',
+    note: 'ChatGPT docs',
+  },
+  claudeInChrome: {
+    title: 'Get started with Claude in Chrome',
+    url: 'https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome',
+    note: 'Claude help',
+  },
+}
+
+## Introduction
+
+I asked an AI to make a simple web page. The AI said it was done, but when I tried the page, it did not work. I tell it so and it says it is fixed. I press again, and this time something else does not work.
+
+Unless I press everything and tell it what does not work, the AI does not fix it by itself. You might think you could have made it yourself, or that an AI cannot make anything that really works.
+
+Have you heard of harness engineering? OpenAI defined it like this.
+
+> To "design environments, specify intent, and build feedback loops" so that AI does reliable work
+>
+> — <Cite to={refs.harnessEngineering}>OpenAI, Harness engineering</Cite>
+
+It sounds difficult, but put simply, it means letting the AI check its own result and fix it by itself.
+
+For example, you add one line to the end of a request, "when it is done, press the buttons yourself and check", or you connect a browser so the AI opens the page it made.
+
+:::note[Question]
+
+The AI said it was done, so why doesn't it work when I press it?
+
+:::
+
+<!--truncate-->
+
+{/* The list lives only in src/code-snippet/aiChatSimulator/series/series.ts. This post is marked by its frontmatter slug. */}
+<SeriesList boxed />
+
+## Making it without checking
+
+I ask for an RSVP page for a year-end party. It has "Going" and "Not going" buttons, and pressing one adds 1 to its count. On the right is the page the AI made. Follow the glowing buttons. The numbers at the bottom are how many times I pressed to check and how many times I reported a problem.
+
+<Figure index={1} title="Making it without checking" align="stretch">
+  <ChatSimulator scenario={harnessBeforeEn} />
+</Figure>
+
+The AI said it was done. But the page did not work. An AI does not check its result every time before it answers.
+
+I found every problem by pressing the page myself. Each time the AI said it was fixed, I had to press from the start again, and when something did not work, I had to tell it in words. In this scene the AI had no way to open the page it made, so I looked at the screen for it and told it what I saw.
+
+## Letting it check
+
+This time, change two things. First, connect a browser with "Connect tools" under the message box. Then add "When it is done, press the buttons in the browser yourself and check that it works" to the end of the same request. After you send it, watch the AI press the page on the right.
+
+<Figure index={2} title="Connecting a browser and letting it check" align="stretch">
+  <ChatSimulator scenario={harnessAfterEn} />
+</Figure>
+
+The AI now checks and fixes what I checked myself before. It opened the page and pressed "Going", saw that the count did not change, and fixed the file. While pressing again to check, it also found that "Not going" was counted as Going, and fixed that. I reported a problem zero times.
+
+The AI's last answer says what it pressed to check, and the two problems it found and fixed on the way. I only pressed Going and Not going once each at the end, and both worked right away.
+
+With a browser tool, an AI opens pages, presses buttons, and reads the screen and the error messages <Cite to={refs.chrome} />. OpenAI also wrote that it connected Chrome to Codex, so the AI could reproduce a problem itself and confirm its fix <Cite to={refs.harnessEngineering} />.
+
+## Why it changes
+
+Here are the two scenes side by side.
+
+<Figure index={3} title="Who the repeating part goes through" align="stretch">
+  <LoopCompare data={harnessCompareEn} />
+</Figure>
+
+Inside the dashed line is the work that repeated until the page worked. On the left, each time the AI fixed something, I had to press the page and tell it what did not work. On the right, the AI does the pressing and the fixing. I only ask at the start and check once at the end.
+
+With no way to check, an AI assumes it made the page right and stops. The Claude Code docs also recommend giving the AI a way to check its own result <Cite to={refs.bestPractices} />.
+
+Here is what went on between the AI and the app inside the dashed line on the right, in order.
+
+<Figure index={4} title="What went on when the AI checked" align="stretch">
+  <AgentLoop data={harnessLoopEn} />
+</Figure>
+
+When the AI presses a button, it asks the app. In step 5 the AI asked for "Going" to be pressed in the browser, and in step 6 the app opened the browser and pressed the button for it.
+
+Look at steps 7 and 8. The result "Going still 0" goes back to the AI. The AI reads that result, decides what to fix and how, and in step 9 asks the app to make that fix. After the fix it asked for the button to be pressed again, and in step 13 Going went up to 1. The AI repeats making, checking, and fixing on its own <Cite to={refs.verificationLoops} />.
+
+## How to let it check
+
+In Figure 2, I connected a tool and asked the AI to check. Those two things are the whole method.
+
+**Give it a tool to check with.** Without a tool, the AI has no way to try what it made. Connect a tool that shows the result directly, such as a browser, [to the app](/connect-tools). The ChatGPT desktop app has a browser built in, where the AI opens a page and presses it to check the result <Cite to={refs.chatgptBrowser} />, and Claude reads and presses web pages through a Chrome extension <Cite to={refs.claudeInChrome} />.
+
+**Tell it what to check.** Add one line to the end of the request that says what to check and how. For example, "When it is done, press it in the browser and check" or "Add up the total again and check that it matches". Claude's developer docs show how to add a check to the end of a request <Cite to={refs.prompting} />, and the Codex docs also recommend not stopping at asking for a change, but having it check and see the result <Cite to={refs.codexBestPractices} />.
+
+How the AI checks depends on the task.
+
+| Task | How the AI checks | What I do |
+|---|---|---|
+| Making a web page | Opens it in a browser and presses it | Connect a browser |
+| Fixing code | Runs the tests and reads the result | "Run the tests and check that they pass" |
+| Making a table or a document | Opens the file again and compares it with the conditions | "Add up the total again and check that it matches" |
+
+Even so, a person has to do the last check.
+
+## Summary
+
+- With no way to try what it made, an AI assumes it works and stops. Then the checking is left to me.
+- Tell it what to check and give it a tool to check with, and the AI repeats making, checking, and fixing on its own.
+
+If an AI often says it is done when it is not, check whether it had a way to see the result itself.
+
+:::tip[Answer]
+
+Because the AI only wrote the code and did not press anything. Give it a tool to check with, such as a browser, and ask it to check too. Then it presses the page itself, fixes what does not work, and only then says it is done.
+
+:::
+
+## Posts in this series
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />

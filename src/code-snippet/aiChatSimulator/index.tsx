@@ -77,6 +77,13 @@ export {
   connectToolsLoopEn,
   connectToolsPairEn,
 } from './scenarios/connectTools.en';
+export { harnessAfter, harnessBefore, harnessCompare, harnessLoop } from './scenarios/harness';
+export {
+  harnessAfterEn,
+  harnessBeforeEn,
+  harnessCompareEn,
+  harnessLoopEn,
+} from './scenarios/harness.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

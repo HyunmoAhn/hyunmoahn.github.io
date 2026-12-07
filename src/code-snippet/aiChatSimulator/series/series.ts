@@ -47,6 +47,13 @@ export const aiSeriesPosts: SeriesPost[] = [
       en: 'Why AI Can Do More Once Tools Are Connected',
     },
   },
+  {
+    slug: 'harness',
+    title: {
+      ko: 'AI에게 왜 결과를 직접 확인하게 할까',
+      en: 'Why Let AI Check Its Own Work',
+    },
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */
