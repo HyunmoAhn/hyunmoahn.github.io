@@ -36,10 +36,11 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 
 ## 글 쓰기
 
-글을 쓰거나 고칠 때는 [docs/writing-style.md](docs/writing-style.md)를 먼저 읽는다. 말투, 글의 뼈대, frontmatter, 태그 규칙이 있다.
+글을 쓰거나 고칠 때는 [docs/writing-style.md](docs/writing-style.md)와 [docs/writing-voice.md](docs/writing-voice.md)를 먼저 읽는다. 앞의 문서에는 글의 뼈대, 출처, frontmatter, 태그 규칙이, 뒤의 문서에는 독자, 말투, 문장, AI가 쓴 티를 피하는 규칙이 있다.
 
 - 새 글은 본문부터 쓰지 않는다. writing-style.md의 "쓰기 전에 구조부터"에 따라 구조를 먼저 보여 주고, 사용자가 동의한 뒤에 본문을 쓴다. 구조가 바뀌지 않는 작은 수정은 예외다.
 - 근거로 삼은 글은 일반 링크 대신 `Cite`로 달고 `## Reference`는 `<References refs={refs} />`로 쓴다. 번호는 직접 적지 않는다. 자세한 규칙은 writing-style.md의 "출처"에 있다.
+- 작성자가 문장을 고쳐 주거나 어색하다고 짚으면, 글을 고친 뒤 그 교정을 `docs/writing-voice.md`의 "교정 기록"에 더한다. 절차는 `.claude/skills/blog-voice/SKILL.md`에 있다. 문체가 아닌 교정(사실, 그림, 구조)은 기록하지 않는다.
 - `blog/`에 새 글을 쓰면 영어판이 필요한지 사용자에게 확인한다. 지금 공개된 `blog/` 글은 모두 영어판이 있다.
 
 ## 지켜야 할 것
