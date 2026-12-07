@@ -7,6 +7,12 @@ export interface SeriesPost {
    * intro is the exception: its title is the series name, so the list calls it "series intro".
    */
   title: { ko: string; en: string };
+  /**
+   * The terms a reader who already knows AI tools would call this post's subject, e.g. `mcp`.
+   * The `/ai-guide` page shows them as labels under the description, so that reader can find a
+   * post by the term. Lowercase, and the same in both locales.
+   */
+  keywords: string[];
   /** Same as `draft: true` in the post. Listed only on the dev server, like the post itself. */
   draft?: boolean;
 }
@@ -21,6 +27,7 @@ export const aiSeriesPosts: SeriesPost[] = [
   {
     slug: 'working-with-ai-agent',
     title: { ko: '시리즈 소개', en: 'Series intro' },
+    keywords: [],
   },
   {
     slug: 'new-chat-per-topic',
@@ -28,6 +35,7 @@ export const aiSeriesPosts: SeriesPost[] = [
       ko: '주제가 바뀌면 왜 새 채팅을 열까',
       en: 'Why Start a New Chat When the Topic Changes',
     },
+    keywords: ['context window'],
   },
   {
     slug: 'web-chat-vs-desktop-app',
@@ -35,10 +43,12 @@ export const aiSeriesPosts: SeriesPost[] = [
       ko: '웹 채팅 대신 왜 데스크톱 앱을 쓸까',
       en: 'Why Use a Desktop App Instead of Web Chat',
     },
+    keywords: ['desktop app', 'cli'],
   },
   {
     slug: 'auto-mode',
     title: { ko: '승인을 왜 자동 모드에 맡길까', en: 'Why Leave Approvals to Auto Mode' },
+    keywords: ['auto mode'],
   },
   {
     slug: 'connect-tools',
@@ -46,6 +56,7 @@ export const aiSeriesPosts: SeriesPost[] = [
       ko: 'AI는 왜 도구를 연결해야 할 수 있는 게 많아질까',
       en: 'Why AI Can Do More Once Tools Are Connected',
     },
+    keywords: ['tools', 'mcp'],
   },
   {
     slug: 'harness',
@@ -53,6 +64,7 @@ export const aiSeriesPosts: SeriesPost[] = [
       ko: 'AI에게 왜 결과를 직접 확인하게 할까',
       en: 'Why Let AI Check Its Own Work',
     },
+    keywords: ['harness'],
   },
 ];
 

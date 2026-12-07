@@ -9,14 +9,65 @@
 }
 
 .lead {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0;
   font-size: 1.1rem;
 }
 
-.order {
-  margin-bottom: 0;
+/* Between the header and the list on narrow screens. */
+.side {
+  margin-bottom: 1.25rem;
+}
+
+/*
+ * Wide screens have room for the keywords as a side column. It starts level with the title and
+ * runs the height of the page, and the header and the list keep their reading width beside it.
+ */
+@media (width >= 997px) {
+  .withSide {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+    max-width: 1000px;
+
+    .header,
+    .list {
+      grid-column: 2;
+    }
+
+    .side {
+      grid-row: 1 / span 2;
+      grid-column: 1;
+      align-self: stretch;
+      margin-bottom: 0;
+      padding-right: 1.5rem;
+      border-right: 1px solid var(--ifm-color-emphasis-300);
+    }
+
+    /* Stays in view while the list scrolls. */
+    .filter {
+      position: sticky;
+      top: calc(var(--ifm-navbar-height) + 1rem);
+    }
+  }
+}
+
+.filterTitle {
+  margin-bottom: 0.5rem;
   color: var(--ifm-color-emphasis-700);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.filterList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  @media (width >= 997px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .list {
@@ -39,12 +90,24 @@
   border-radius: var(--ifm-global-radius);
   background-color: var(--ifm-background-surface-color);
   color: inherit;
-  transition: border-color var(--ifm-transition-fast);
+  transition:
+    border-color var(--ifm-transition-fast),
+    opacity var(--ifm-transition-fast);
 
   &:hover {
     border-color: var(--ifm-color-primary);
     color: inherit;
     text-decoration: none;
+  }
+}
+
+/* A post without the picked keyword. It still opens, so it comes back under the pointer. */
+.dimmed {
+  opacity: 0.4;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
   }
 }
 
@@ -69,4 +132,101 @@
 .description {
   color: var(--ifm-color-emphasis-800);
   font-size: 0.95rem;
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+/*
+ * Each tone sets --keyword-hue, and the label takes a tint of it that reads in both themes.
+ * `active` fills the label in: the picked filter button and the same keyword on the posts.
+ */
+.keyword {
+  --keyword-bg: hsl(var(--keyword-hue) 75% 93%);
+  --keyword-fg: hsl(var(--keyword-hue) 65% 28%);
+
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--keyword-bg);
+  color: var(--keyword-fg);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  transition:
+    background-color var(--ifm-transition-fast),
+    color var(--ifm-transition-fast);
+
+  &.active {
+    --keyword-bg: hsl(var(--keyword-hue) 60% 30%);
+    --keyword-fg: #fff;
+  }
+
+  :global([data-theme='dark']) & {
+    --keyword-bg: hsl(var(--keyword-hue) 40% 22%);
+    --keyword-fg: hsl(var(--keyword-hue) 75% 82%);
+  }
+
+  :global([data-theme='dark']) &.active {
+    --keyword-bg: hsl(var(--keyword-hue) 70% 76%);
+    --keyword-fg: hsl(var(--keyword-hue) 60% 13%);
+  }
+
+  /* The "all" button. The emphasis scale flips with the theme, so one pair covers both. */
+  &.neutral {
+    --keyword-bg: var(--ifm-color-emphasis-200);
+    --keyword-fg: var(--ifm-color-emphasis-800);
+  }
+
+  &.neutral.active {
+    --keyword-bg: var(--ifm-color-emphasis-800);
+    --keyword-fg: var(--ifm-color-emphasis-0);
+  }
+}
+
+.filterButton {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--keyword-fg);
+  }
+
+  &.active:hover {
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.blue {
+  --keyword-hue: 215;
+}
+
+.amber {
+  --keyword-hue: 35;
+}
+
+.green {
+  --keyword-hue: 150;
+}
+
+.purple {
+  --keyword-hue: 270;
+}
+
+.teal {
+  --keyword-hue: 185;
+}
+
+.pink {
+  --keyword-hue: 330;
 }
