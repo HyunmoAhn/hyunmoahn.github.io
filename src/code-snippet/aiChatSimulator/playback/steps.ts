@@ -1,4 +1,4 @@
-import { ConnectStep, Inbox, ReaderStep, SendStep, Step, ToolStep } from '../types';
+import { ConnectStep, Inbox, PageState, ReaderStep, SendStep, Step, ToolStep } from '../types';
 
 const MAX_TYPING_MS = 2400;
 const REDUCED_MOTION_MS = 200;
@@ -6,6 +6,8 @@ const REDUCED_MOTION_MS = 200;
 export const MAIL_READ_MS = 220;
 /** The pause after the last mail is read, before the next step shows up. */
 const AFTER_READING_MS = 900;
+/** How long the AI cursor takes to reach a button on the web page, click it and show the result. */
+const AI_PRESS_MS = 1300;
 const AUTO_DELAY_MS = { tool: 900, skip: 700, instructions: 600 } as const;
 
 export type ApprovalToolStep = ToolStep & { approval: NonNullable<ToolStep['approval']> };
@@ -14,23 +16,25 @@ export type ApprovalToolStep = ToolStep & { approval: NonNullable<ToolStep['appr
 export const isSendStep = (step: Step): step is SendStep =>
   step.kind === 'user' || step.kind === 'compact';
 
-/** Steps the reader triggers: send, copy, paste and check. */
+/** Steps the reader triggers: send, copy, paste, check and press. */
 export const isReaderStep = (step: Step): step is ReaderStep =>
   isSendStep(step) ||
   step.kind === 'copy' ||
   step.kind === 'paste' ||
   step.kind === 'check' ||
+  step.kind === 'press' ||
   step.kind === 'mode' ||
   step.kind === 'look' ||
   step.kind === 'connect';
 
 /**
- * Steps that happen outside the message list: in the file pane, on the clipboard, on the mode chip, in the chat list.
+ * Steps that happen outside the message list: in the file pane, on the clipboard, on the web page, on the mode chip, in the chat list.
  */
 export const isFileStep = (step: Step) =>
   step.kind === 'copy' ||
   step.kind === 'paste' ||
   step.kind === 'check' ||
+  step.kind === 'press' ||
   step.kind === 'mode' ||
   step.kind === 'look';
 
@@ -107,13 +111,18 @@ const readingTime = (step: Step | undefined, inbox: Inbox | undefined) => {
   return count * MAIL_READ_MS + AFTER_READING_MS;
 };
 
+/** Time for the reader to watch the AI press a button on the web page, before the next step. */
+const pressingTime = (step: Step | undefined) =>
+  step?.page?.pressed?.by === 'ai' ? AI_PRESS_MS : 0;
+
 /**
  * How long an AI-side step takes to show up. A reply waits longer the slower it was, and a step
- * after one that reads mail waits until the inbox has checked off every mail.
+ * after one that reads mail waits until the inbox has checked off every mail. A step after the AI
+ * presses a button on the web page waits until its cursor has got there.
  */
 export const autoDelay = (step: Exclude<Step, ReaderStep>, previous?: Step, inbox?: Inbox) => {
-  const reading = readingTime(previous, inbox);
-  if (prefersReducedMotion()) return REDUCED_MOTION_MS + reading;
+  if (prefersReducedMotion()) return REDUCED_MOTION_MS + readingTime(previous, inbox);
+  const reading = readingTime(previous, inbox) + pressingTime(previous);
   if (step.kind === 'assistant')
     return Math.min((step.latency ?? 0) * 250, MAX_TYPING_MS) + reading;
   return AUTO_DELAY_MS[step.kind] + reading;
@@ -151,4 +160,17 @@ export const readMailIds = (inbox: Inbox, shown: { step: Step }[]) => {
     step.replies?.forEach((id) => replied.add(id));
   });
   return { read, pasted, replied };
+};
+
+/**
+ * What the scenario's web page shows after the steps on screen, and how much of the checking the
+ * reader did by hand: presses on the page, and messages telling the AI it does not work.
+ */
+export const pageProgress = (shown: { step: Step }[]) => {
+  const steps = shown.map(({ step }) => step);
+  return {
+    state: steps.reduce<PageState | undefined>((state, step) => step.page ?? state, undefined),
+    presses: steps.filter((step) => step.kind === 'press').length,
+    reports: steps.filter((step) => step.kind === 'user' && step.reports).length,
+  };
 };

@@ -1,0 +1,106 @@
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.note {
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.text {
+  word-break: keep-all;
+}
+
+.result {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.arrow {
+  align-self: center;
+  flex: none;
+  color: var(--chat-muted);
+}
+
+/* The steps that repeat. */
+.loop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px dashed var(--chat-muted);
+  border-radius: 10px;
+}
+
+.counts {
+  margin-top: 8px;
+}
+
+/* The loop that goes through the reader is the costly one: its frame is red, the other green. */
+.bad {
+  border-color: var(--chat-red);
+  background: color-mix(in srgb, var(--chat-red) 6%, transparent);
+}
+
+.good {
+  border-color: var(--chat-green);
+  background: color-mix(in srgb, var(--chat-green) 6%, transparent);
+}
+
+/* The same colors as the boxes they stand for. */
+.meSwatch {
+  border: 1px solid var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+}
+
+.aiSwatch {
+  background: var(--ifm-color-emphasis-200);
+}
+
+@container (max-width: 480px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

@@ -27,12 +27,14 @@ export const ConnectCard = ({ step, approval }: ConnectCardProps) => {
       )}
       tone={waiting ? 'primary' : 'plain'}
     >
-      <CardBody>
-        {translate(
-          { id: 'aiChatSimulator.connect.account', message: '{account} 계정으로 로그인' },
-          { account: step.account },
-        )}
-      </CardBody>
+      {step.account && (
+        <CardBody>
+          {translate(
+            { id: 'aiChatSimulator.connect.account', message: '{account} 계정으로 로그인' },
+            { account: step.account },
+          )}
+        </CardBody>
+      )}
       <CardList>
         {step.grants.map((grant) => (
           <li key={grant}>{grant}</li>

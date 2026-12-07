@@ -32,6 +32,24 @@ interface BaseStep {
   reads?: string[] | 'all';
   /** Mails in the scenario's inbox that have been replied to once this step is shown, by id. */
   replies?: string[];
+  /**
+   * What the scenario's web page shows once this step is on screen: after the AI wrote or fixed its
+   * file, or after someone pressed a button on it. The page pane shows the latest one.
+   */
+  page?: PageState;
+}
+
+/** The numbers on the scenario's web page, and the press that led to them. */
+export interface PageState {
+  /** The number next to each button, by the button's id. */
+  counts: Record<string, number>;
+  /** The button pressed last, and whether the reader or the AI pressed it. */
+  pressed?: { button: string; by: 'me' | 'ai' };
+  /**
+   * What the press showed, as a tag under the numbers. bad is a bug, and on a tool step it is
+   * also tagged on the tool card, as the problem the AI found.
+   */
+  note?: { text: string; tone: 'good' | 'bad' };
 }
 
 export interface UserStep extends BaseStep {
@@ -44,6 +62,8 @@ export interface UserStep extends BaseStep {
    * several things copied over one by one, each shown as its own chip.
    */
   pasted?: string | string[];
+  /** The message tells the AI that the page does not work. The page pane counts these. */
+  reports?: boolean;
 }
 
 /** Code the reader copies out of a reply, one block per file. */
@@ -177,6 +197,14 @@ export interface CheckStep extends BaseStep {
   issues?: string[];
 }
 
+/** The reader presses a button on the scenario's web page to try it out. */
+export interface PressStep extends BaseStep {
+  kind: 'press';
+  /** The id of the button on the page. */
+  button: string;
+  page: PageState;
+}
+
 /** The reader switches the permission mode under the message box, e.g. to auto mode. */
 export interface ModeStep extends BaseStep {
   kind: 'mode';
@@ -200,8 +228,8 @@ export interface ConnectStep extends BaseStep {
   kind: 'connect';
   /** The service, e.g. "Gmail". */
   service: string;
-  /** The account the reader signs in with, shown on the card. */
-  account: string;
+  /** The account the reader signs in with, shown on the card. Leave out when nothing is signed into. */
+  account?: string;
   /** What the reader lets the AI do there, one line each. */
   grants: string[];
 }
@@ -211,7 +239,7 @@ export type SendStep = UserStep | CompactStep;
 
 /** Steps the reader triggers. Every other step plays on its own. */
 export type ReaderStep =
-  SendStep | CopyStep | PasteStep | CheckStep | ModeStep | LookStep | ConnectStep;
+  SendStep | CopyStep | PasteStep | CheckStep | PressStep | ModeStep | LookStep | ConnectStep;
 
 export type Step =
   | UserStep
@@ -223,6 +251,7 @@ export type Step =
   | CopyStep
   | PasteStep
   | CheckStep
+  | PressStep
   | ModeStep
   | LookStep
   | ConnectStep;
@@ -258,6 +287,24 @@ export interface Scenario {
    * an inbox the chat drops its chat list to make room.
    */
   inbox?: Inbox;
+  /**
+   * A web page the AI makes, shown in a browser window next to the chat. The reader presses its
+   * buttons to try it, and a step's `page` says what it shows. With a page the chat drops its chat
+   * list to make room.
+   */
+  page?: Page;
+}
+
+/** A small web page with buttons that each count how often they were pressed. */
+export interface Page {
+  /** Window title, e.g. the file name. */
+  title: string;
+  heading: string;
+  buttons: { id: string; label: string }[];
+  /** What comes after each number, e.g. "명". */
+  unit: string;
+  /** Shown in place of the page until the AI has made it. */
+  empty: string;
 }
 
 export interface InboxMail {
@@ -347,6 +394,37 @@ export interface LoopLaneLabel {
   note?: string;
   /** Draws the lane faded: it is there, but nothing in this flow reaches it. */
   off?: boolean;
+}
+
+/** One box in LoopCompare: something the reader does, something the AI does, or what came of it. */
+export interface LoopCompareStep {
+  who: 'me' | 'ai' | 'result';
+  text: string;
+  /** For a result: whether it worked. */
+  tone?: 'good' | 'bad';
+}
+
+/** One way of working in LoopCompare, top to bottom. */
+export interface LoopCompareSide {
+  title: string;
+  /** Whether this way leaves the checking with the reader (bad) or with the AI (good). */
+  tone: 'good' | 'bad';
+  /** The verdict in a few words, tagged next to the title. */
+  verdict: string;
+  /** One line under the title, e.g. who the loop goes through. */
+  note: string;
+  before: LoopCompareStep[];
+  /** The steps that repeat until the result is good, drawn inside a frame. */
+  loop: { label: string; steps: LoopCompareStep[] };
+  after: LoopCompareStep[];
+  /** What the reader did by hand, counted. */
+  counts: { label: string; value: number }[];
+}
+
+/** Two ways of doing the same work side by side, to show who the repeating part goes through. */
+export interface LoopCompareData {
+  legend: { me: string; ai: string };
+  sides: [LoopCompareSide, LoopCompareSide];
 }
 
 /** What goes on inside a desktop app for one request, as a sequence diagram with a loop frame. */

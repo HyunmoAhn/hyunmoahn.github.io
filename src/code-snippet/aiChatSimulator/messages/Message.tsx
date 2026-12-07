@@ -45,10 +45,11 @@ export const Message = ({ step, approval, copy }: MessageProps) => {
       return <InstructionsCard step={step} />;
     case 'connect':
       return <ConnectCard step={step} approval={approval} />;
-    // These happen in the file pane, not in the chat.
+    // These happen in the file pane or on the web page, not in the chat.
     case 'copy':
     case 'paste':
     case 'check':
+    case 'press':
     case 'mode':
     case 'look':
       return null;

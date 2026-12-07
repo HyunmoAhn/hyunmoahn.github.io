@@ -1,0 +1,148 @@
+.page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 12px;
+}
+
+.heading {
+  font-size: 15px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+/* Wide enough that both buttons line up whatever their label. */
+.button {
+  justify-content: center;
+  min-width: 64px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.count {
+  min-width: 32px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Keeps its height when empty, so the page does not jump when a note appears. */
+.note {
+  min-height: 26px;
+}
+
+.empty {
+  margin: auto;
+  color: var(--chat-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.counts {
+  padding: 8px 12px;
+  border-top: 1px solid var(--chat-border);
+}
+
+/*
+ * The AI's cursor. It starts in the middle of the page and moves to the button the AI presses,
+ * so the reader sees that the AI is the one trying the page.
+ */
+.cursor {
+  display: flex;
+  position: absolute;
+  align-items: flex-start;
+  color: var(--chat-purple);
+  transition:
+    top 0.6s ease-in-out,
+    left 0.6s ease-in-out;
+  pointer-events: none;
+  animation: from-middle 0.6s ease-in-out;
+
+  svg {
+    fill: currentcolor;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+  }
+}
+
+.cursorTag {
+  margin-top: 14px;
+  margin-left: -2px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--chat-purple);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+/* The click: a ring spreads from the cursor's tip and the cursor dips, once it has arrived. */
+.click {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--chat-purple);
+  border-radius: 50%;
+  opacity: 0;
+  animation: click-ring 0.5s ease-out;
+}
+
+.clicked svg {
+  animation: click-dip 0.25s ease-out;
+}
+
+@keyframes click-ring {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes click-dip {
+  50% {
+    transform: scale(0.8);
+  }
+}
+
+/* Only the start is set: the cursor ends wherever its own top and left put it. */
+@keyframes from-middle {
+  from {
+    top: 50%;
+    left: 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    transition: none;
+    animation: none;
+  }
+
+  .click,
+  .clicked svg {
+    animation: none;
+  }
+}

@@ -6,10 +6,12 @@ import { FilePane } from './files/FilePane';
 import { ApprovalHeader, ChatHeader, PasteHeader } from './header/ChatHeader';
 import { InboxPane } from './inbox/InboxPane';
 import { MessageList } from './messages/MessageList';
+import { PagePane } from './page/PagePane';
 import {
   connectedServices,
   currentMode,
   isFileStep,
+  pageProgress,
   pastedItems,
   readMailIds,
 } from './playback/steps';
@@ -189,6 +191,25 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
                   }
                 : undefined
             }
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (scenario.page) {
+    return (
+      <div className={clsx(style.simulator, style.withInbox)}>
+        <div className={style.workspace}>
+          <div className={clsx(style.window, style.chatWindow)}>
+            {titleBar}
+            {chat}
+          </div>
+          <PagePane
+            page={scenario.page}
+            {...pageProgress(playback.shownSteps)}
+            next={action?.type === 'press' ? action.step.button : undefined}
+            onPress={playback.send}
           />
         </div>
       </div>

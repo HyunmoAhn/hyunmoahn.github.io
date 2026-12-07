@@ -4,6 +4,7 @@ export { RereadDiagram } from './reread/RereadDiagram';
 export { AgentLoop } from './flow/AgentLoop';
 export { ActionLog } from './flow/ActionLog';
 export { GateDiagram } from './flow/GateDiagram';
+export { LoopCompare } from './flow/LoopCompare';
 export { TaskBrief } from './flow/TaskBrief';
 export { ToolPair } from './flow/ToolPair';
 export { WaitTimeline } from './flow/WaitTimeline';

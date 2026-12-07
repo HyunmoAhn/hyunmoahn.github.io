@@ -92,6 +92,13 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
           </Chip>
         </CardStatus>
       )}
+      {step.page?.note?.tone === 'bad' && !waiting && (
+        <CardStatus>
+          <Chip tone="bad" icon>
+            {step.page.note.text}
+          </Chip>
+        </CardStatus>
+      )}
       <CardBody>
         {waiting
           ? translate({ id: 'aiChatSimulator.tool.waiting', message: '승인을 기다리는 중…' })

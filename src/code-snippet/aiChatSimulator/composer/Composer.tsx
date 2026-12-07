@@ -102,6 +102,11 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
         },
         { button: action.step.button },
       );
+    case 'press':
+      return translate({
+        id: 'aiChatSimulator.composer.hint.press',
+        message: '오른쪽 페이지에서 빛나는 버튼을 눌러 주세요',
+      });
     case 'mode':
       return translate(
         {

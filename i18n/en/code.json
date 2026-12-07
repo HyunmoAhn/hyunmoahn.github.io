@@ -242,5 +242,26 @@
   },
   "aiChatSimulator.inbox.replied": {
     "message": "Replied"
+  },
+  "aiChatSimulator.composer.hint.press": {
+    "message": "Press the glowing button on the page to the right"
+  },
+  "aiChatSimulator.page.ariaLabel": {
+    "message": "The web page the AI made"
+  },
+  "aiChatSimulator.page.pressedByAi": {
+    "message": "Pressed by the AI"
+  },
+  "aiChatSimulator.page.pressedByMe": {
+    "message": "Pressed by me"
+  },
+  "aiChatSimulator.page.presses": {
+    "message": "Times I pressed to check"
+  },
+  "aiChatSimulator.page.reports": {
+    "message": "Times I reported a problem"
+  },
+  "aiChatSimulator.loopCompare.loop": {
+    "message": "Repeats"
   }
 }

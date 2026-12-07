@@ -1,4 +1,13 @@
-import { CheckStep, ConnectStep, CopyStep, ModeStep, PasteStep, SendStep, Step } from '../types';
+import {
+  CheckStep,
+  ConnectStep,
+  CopyStep,
+  ModeStep,
+  PasteStep,
+  PressStep,
+  SendStep,
+  Step,
+} from '../types';
 import { isAwaitingApproval, isReaderStep, pendingApprovalIn } from './steps';
 
 /** What the reader has to do before the scenario can go on. */
@@ -13,6 +22,7 @@ export type ReaderAction =
   | { type: 'pasteMail'; pasted: string[]; total: number }
   | { type: 'paste'; step: PasteStep }
   | { type: 'check'; step: CheckStep }
+  | { type: 'press'; step: PressStep }
   | { type: 'mode'; step: ModeStep }
   | { type: 'connect'; step: ConnectStep }
   /** consent: the request is a connection asking to be allowed, not a tool call. */
@@ -76,6 +86,8 @@ export const getReaderAction = ({
       return { type: 'paste', step: next };
     case 'check':
       return { type: 'check', step: next };
+    case 'press':
+      return { type: 'press', step: next };
     case 'mode':
       return { type: 'mode', step: next };
     case 'connect':

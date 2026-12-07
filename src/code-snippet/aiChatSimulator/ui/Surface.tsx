@@ -4,9 +4,10 @@ import style from './Surface.module.scss';
 
 /**
  * muted: a row or card on the figure's background. plain: the page surface. good, bad and tool tint
- * the box in that color, to single one step out from the others.
+ * the box in that color, to single one step out from the others. primary tints it as the reader's
+ * own step.
  */
-export type SurfaceTone = 'muted' | 'plain' | 'good' | 'bad' | 'tool';
+export type SurfaceTone = 'muted' | 'plain' | 'good' | 'bad' | 'tool' | 'primary';
 
 interface SurfaceProps {
   tone?: SurfaceTone;

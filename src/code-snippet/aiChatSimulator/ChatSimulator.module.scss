@@ -57,7 +57,7 @@
   min-width: 0;
 }
 
-/* With an inbox: the chat needs more room than the list of mails. */
+/* With an inbox or a web page: the chat needs more room than the window next to it. */
 .withInbox .workspace {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }

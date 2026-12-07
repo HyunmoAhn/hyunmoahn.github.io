@@ -30,6 +30,12 @@
   background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
 }
 
+.primary {
+  --tone: var(--ifm-color-primary);
+
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+}
+
 .solid {
   border: 1px solid var(--tone);
 }
