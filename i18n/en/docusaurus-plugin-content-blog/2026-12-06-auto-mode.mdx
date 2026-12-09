@@ -11,7 +11,7 @@ date: 2026-12-06
 authors: HyunmoAhn
 tags: [ai, blog]
 ---
-import { ActionLog, ChatSimulator, GateDiagram, SeriesList, TaskBrief, WaitTimeline, autoModeBadEn, autoModeBriefEn, autoModeBypassEn, autoModeBypassLogEn, autoModeGateEn, autoModeGoodEn, autoModeGoodTimelineEn, autoModeTimelineEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { ChatSimulator, GateDiagram, SeriesList, TaskBrief, WaitTimeline, autoModeBadEn, autoModeBriefEn, autoModeGateEn, autoModeGoodEn, autoModeGoodTimelineEn, autoModeTimelineEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
 import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
@@ -36,11 +36,6 @@ export const refs = {
     url: 'https://www.anthropic.com/engineering/claude-code-auto-mode',
     note: 'Anthropic engineering blog',
   },
-  autoReview: {
-    title: 'Auto-review of agent actions without synchronous human oversight',
-    url: 'https://openai.com/safety-alignment/auto-review/',
-    note: 'OpenAI',
-  },
   autoModeDocs: {
     title: 'Auto mode',
     url: 'https://code.claude.com/docs/en/auto-mode',
@@ -50,11 +45,11 @@ export const refs = {
 
 ## Introduction
 
-These days you hear that auto mode is the default in AI apps. Claude Code has started new sessions in auto mode since August 2026 <Cite to={refs.autoDefault} />, and the default mode in Codex is also named Auto <Cite to={refs.codexApprovals} />.
+These days auto mode is often the default in AI apps. Claude Code has started new sessions in auto mode since August 2026 <Cite to={refs.autoDefault} />, and the default mode in Codex is also named Auto <Cite to={refs.codexApprovals} />.
 
-What does auto mode do automatically?
+What is automatic about auto mode? And why use it?
 
-Before the answer, try it yourself first. Click through and see what happens when the AI asks for approval at every step.
+Let's first see what it is like without auto mode.
 
 :::note[Question]
 
@@ -69,111 +64,90 @@ What does auto mode do automatically, and why was it made?
 
 ## The permissions you give an AI
 
-An AI needs permission to work on my computer. The permission mode sets how far it can go without asking. Before auto mode, you chose between two (<Cite to={refs.permissionModes}>the permission modes page in the Claude Code docs</Cite>).
+An AI needs permissions on my computer. You can set a mode for how far the AI can go on its own. Before auto mode, there were two main ones (<Cite to={refs.permissionModes}>the permission modes page in the Claude Code docs</Cite>).
 
-- **Ask every time**: It asks me each time it edits a file or runs a command. This was the default. It is safe, but it stops often.
-- **Skip permissions**: It asks nothing and runs everything. It never stops, but it is risky. If the AI misreads what I said and deletes or overwrites files, that runs as is, and nothing stands in the way.
+- **Ask every time**: I have to approve each time it edits a file or runs a command. The AI cannot change files carelessly, but it waits until I approve.
+- **Skip permissions**: The AI edits files and runs commands freely. It finishes all the work, but that also means it can do risky things.
 
-Even so, Anthropic said that 25% of interactive Claude Code sessions start with permissions skipped <Cite to={refs.autoDefault} />. People knew the risk and still chose not to press Allow. You can see why by giving the AI some work in Ask every time mode.
+Before auto mode came out, Anthropic said that 25% of Claude Code sessions start with permissions skipped <Cite to={refs.autoDefault} />.
+People chose the risky side over work slowed down by the AI waiting for approval. You can see why by looking at a case where the AI waits for approval at every step.
 
 ## Pressing Allow one at a time
 
-In Ask every time mode, we give two chats one task each.
+In Ask every time mode, we hand over two tasks, one in each chat.
 
 <TaskBrief data={autoModeBriefEn} />
 
-We start the task in the first chat and move to the second chat while the AI works. Follow the glowing buttons and click through.
+We start one task, then give the second task in another chat. Follow the glowing buttons and click through.
 
 <Figure index={1} title="Going between two chats, pressing Allow one at a time" align="stretch">
   <ChatSimulator scenario={autoModeBadEn} />
 </Figure>
 
-I asked for the meeting notes to be tidied and moved to the weekly report chat. When I left, the meeting notes chat was still working. While I was busy with the report, its mark in the list on the left changed to "Needs approval". When I finished the report and went back, it had only read the files and was stopped at the question of whether it could rename them. It finished only after I pressed Allow two more times.
+I started the first task, tidying the meeting notes, and worked on the next one, the weekly report, alongside it.
+I was so absorbed in the weekly report that I paid no attention to the meeting notes, and the AI had not even started the work. It was waiting for me to approve.
 
-Laid out in time order, here is what the two chats did.
+Here are the two chats in time order.
 
 <Figure index={2} title="The time the two chats worked and the time they waited" align="stretch">
   <WaitTimeline data={autoModeTimelineEn} />
 </Figure>
 
-Five approval requests came, and I allowed all five. But the AI worked only in the chat I was looking at. The chat I was not looking at waited until I came back.
+Approval requests came several times, and at each one the AI stopped working and waited. While a person misses an approval, the AI does no work and waits.
 
-I use AI to work faster, and pressing Allow slowed the work down. When there are many requests, you also start pressing without reading them. Anthropic said Claude Code users approve 97% of approval requests as they are <Cite to={refs.autoDefault} />. In its post on how auto mode was built, it wrote that the more approvals people are asked for, the less they look at what they are approving <Cite to={refs.howBuilt} />.
+People use AI so they have less to attend to, yet the work does not move unless a person approves each step. Then you end up pressing Allow out of habit, without reading.
+In fact, Anthropic said Claude Code users approve 97% of approval requests as they are <Cite to={refs.autoDefault} /> <Cite to={refs.howBuilt} />.
 
-## The same tasks with auto mode on
+## Giving the tasks with auto mode on
 
-Asking every time is slow, and skipping permissions is risky. Auto mode is the mode that came in between. The AI works without asking, and the app checks the risky actions behind the scenes.
-
-This time, we turn on auto mode before giving the tasks. The two chats and the requests are the same as before.
+Asking every time is slow, so we use auto mode. The AI does not wait for approval at every step, and for work that is too risky for the AI to decide alone, an AI does the approving.
+Instead of a person approving every request, some of that authority is delegated to the AI.
 
 <Figure index={3} title="Going between two chats with auto mode on" align="stretch">
   <ChatSimulator scenario={autoModeGoodEn} />
 </Figure>
 
-The four messages I sent and the five times the AI changed files are the same as in Figure 1. But I did not press Allow once. While I was fixing the weekly report, the meeting notes chat finished on its own.
+The work this time follows the same flow as Figure 1. But the AI finishes on its own without waiting for a person.
 
-Laid out in the same format as Figure 2, it looks like this.
+Drawn the same way as Figure 2, the flow looks like this.
 
 <Figure index={4} title="The time the two chats worked in auto mode" align="stretch">
   <WaitTimeline data={autoModeGoodTimelineEn} />
 </Figure>
 
-The stretches spent waiting for approval are gone. The two chats worked at the same time whether I was looking or not, and both finished earlier than in Figure 2.
+The stretches where the AI waits for a person are gone, and the AI carries the work through to the end.
 
 ## Who decides on approvals in auto mode?
 
-Auto mode does not mean the AI does anything it likes with no approval at all. A judging step inside the app makes the call I used to make by reading and pressing each time. According to Anthropic's post, what the AI tries to do falls into three kinds <Cite to={refs.howBuilt} />.
+Auto mode does not mean the AI does everything on its own. Work that is fine for the AI to do by itself is allowed, and the parts that need a person's approval are handed to the person.
+Anthropic's post divides what the AI tries to do into three kinds <Cite to={refs.howBuilt} />.
 
 <Figure index={5} title="What happens to each kind of action in auto mode" align="stretch">
   <GateDiagram data={autoModeGateEn} />
 </Figure>
 
-Read-only actions and edits to files inside the working folder run right away with no check. Everything done to the meeting notes and the report in Figure 3 belongs here. The judging step looks at everything else, one action at a time, before it runs. That means running a command, touching a file outside the folder, or sending something out.
+Reading and writing, which are considered low risk, the AI does on its own. Fixing the meeting notes and the report in Figure 3 were file edits, so the AI could do them by itself.
+Everything else, an AI judges first. For example, touching files outside the folder or sending information out can be dangerous when done wrong.
 
-The judging step sees only what I asked for and what the AI is about to do. It does not see the explanation the AI adds. This keeps it from being talked into something by a reasonable-sounding excuse.
+The judging step is said to be built to evaluate objectively, without looking at the AI's intent. Even if the AI gives a plausible reason, it is said not to be fooled.
 
-OpenAI's Codex works the same way. Work inside the set working folder goes ahead, and only actions that cross that boundary are reviewed by a separate AI. In Codex, though, you have to turn this review on yourself. If you don't, actions that cross the boundary are put to me. OpenAI said that with this review, the AI stopped to ask a person for approval about 200 times less often <Cite to={refs.autoReview} />.
-
-How this differs from the mode that skips approvals altogether is covered in the appendix at the end of the post.
+OpenAI's Codex works in a similar way: it works freely inside the set folder, and goes through a judging step once it crosses that boundary.
 
 ## Summary
 
-In Ask every time mode, the AI asks for approval at each step of the work, and that can become a chore instead of a help. Auto mode is what to use then.
+In Ask every time mode, the AI gets my approval at each step, so the work can end up taking longer. That is when you can use auto mode.
 
-- When it asks every time, the AI works only while I am looking, and when the requests pile up I press without reading. When permissions are skipped, nothing stands in the way.
-- Auto mode makes the approval call for me. Reading and editing files inside the working folder run right away, and everything else is checked before it runs.
+- When it asks every time, the AI waits for my approval and the work becomes inefficient. But if approvals are skipped, risky commands run without my knowing.
+- Auto mode includes a step that approves on my behalf. Simple file edits it does on its own, and other work that could be risky is blocked or sent for approval.
 
-An approval pressed without reading only slows the work down.
+Delegating the right amount of authority to the AI helps you work efficiently.
 
 :::tip[Answer]
 
-Approving every step is a chore, and the AI works only while I am looking. In auto mode the app makes that call for me, so the work moves on without my pressing anything. Reading and editing files inside the working folder run right away, and everything else is checked before it runs.
+Approving every step is a chore, and the AI always waits for a person's approval.
+Auto mode works on its own with the right amount of permission. It does work that can be undone by itself, asks a person for approval on the rest depending on the situation, and so gets more of the work done on its own.
 
 :::
-
-## Appendix: why not skip approvals altogether?
-
-If approvals are a chore, you could also skip them altogether. That is the Skip permissions mode from earlier. Let's see what happens in this mode when the AI reads my words more broadly than I meant. First we switch the mode to Skip permissions. Then we have the meeting notes edited twice, and when the second edit turns out wrong, we ask the AI to undo it.
-
-<Figure index={6} title="Asking to undo in Skip permissions mode" align="stretch">
-  <ChatSimulator scenario={autoModeBypassEn} />
-</Figure>
-
-All I wanted undone was the date change it had just made. But the AI took "undo it" to mean putting the folder back to its original state. Along with the dates, the attendees lines added earlier disappeared too. Here is what the AI did in this chat, in order.
-
-<Figure index={7} title="What the AI did in Skip permissions mode" align="stretch">
-  <ActionLog data={autoModeBypassLogEn} />
-</Figure>
-
-All three times the AI did not ask, and nobody checked. In Ask every time mode, I would have seen the question "Restore the folder to its original state?" and could have stopped there.
-
-This scene is an example made for the explanation, but similar things have really happened. Anthropic published a case from its internal incident log. Someone asked the AI to clean up old things, and the AI took that broadly: it deleted not only what was on that person's computer but also what was in a shared space the team used together <Cite to={refs.howBuilt} />.
-
-In auto mode, an action like this does not just run. As Figure 5 showed, the judging step looks at a command that overwrites a whole folder before it runs. If the action changes more than I asked for, in a way that cannot be undone, it is blocked. When Anthropic tested this with 1,053 people, those who pressed the approvals themselves caught only 13.6% of the dangerous commands, and auto mode caught 89% <Cite to={refs.autoDefault} />.
-
-It is not perfect, though. Anthropic wrote that when it re-tested 52 real cases of the AI going too far, auto mode missed 17% <Cite to={refs.howBuilt} />. OpenAI also wrote that this review should not be treated as a security guarantee <Cite to={refs.autoReview} />.
-
-Anthropic places auto mode like this: much safer than skipping approvals altogether, and less safe than carefully reading every approval request. So when a mistake would be hard to undo, switch to Ask every time, and leave to auto mode the approvals you were pressing without reading.
 
 ## Posts in this series
 
