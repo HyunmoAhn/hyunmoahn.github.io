@@ -55,8 +55,6 @@ export interface PageState {
 export interface UserStep extends BaseStep {
   kind: 'user';
   text: string;
-  /** What the reader thinks before sending it, shown over the message as a thought. */
-  thought?: string;
   /**
    * What the reader pasted into the message before sending it, e.g. "행사안내.md · 7줄". A list is
    * several things copied over one by one, each shown as its own chip.
@@ -119,12 +117,11 @@ export interface ToolStep extends BaseStep {
   };
   /**
    * What auto mode did with the action instead of asking the reader.
-   * - unchecked: permissions are skipped, so it ran with nobody judging it at all
    * - free: inside the working folder, so it ran without anyone judging it
    * - allowed: auto mode judged it and let it run
    * - blocked: auto mode judged it and stopped it
    */
-  auto?: 'unchecked' | 'free' | 'allowed' | 'blocked';
+  auto?: 'free' | 'allowed' | 'blocked';
   /** Files the action rewrites, shown in the file pane once it is allowed. */
   edits?: FileContent[];
   /** Draws the card in the tool color across the chat, for a figure about the tool itself. */
@@ -517,21 +514,5 @@ export interface TaskBriefData {
    */
   chats: { label: string; task: string | string[] }[];
   /** One line under the cards. */
-  note?: string;
-}
-
-/** One request in ActionLog: what the reader said, what the AI did, and what came of it. */
-export interface ActionLogRow {
-  said: string;
-  did: string;
-  /** What changed, one line each. A bad line is something the reader did not ask for. */
-  results: { text: string; tone: 'ok' | 'bad' }[];
-}
-
-/** What a scenario's AI actually did, request by request, to read after playing it. */
-export interface ActionLogData {
-  headers: { said: string; did: string; results: string };
-  rows: ActionLogRow[];
-  /** One line under the rows. */
   note?: string;
 }

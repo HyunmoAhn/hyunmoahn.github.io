@@ -17,7 +17,6 @@ const choices = () =>
   ] as const;
 
 const AUTO_TONE: Record<NonNullable<ToolStep['auto']>, ChipTone> = {
-  unchecked: 'neutral',
   free: 'good',
   allowed: 'good',
   blocked: 'bad',
@@ -25,11 +24,6 @@ const AUTO_TONE: Record<NonNullable<ToolStep['auto']>, ChipTone> = {
 
 const autoLabel = (auto: NonNullable<ToolStep['auto']>) => {
   switch (auto) {
-    case 'unchecked':
-      return translate({
-        id: 'aiChatSimulator.tool.auto.unchecked',
-        message: '승인 건너뛰기 · 확인 없이 실행',
-      });
     case 'free':
       return translate({
         id: 'aiChatSimulator.tool.auto.free',

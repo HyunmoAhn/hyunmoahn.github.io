@@ -167,9 +167,6 @@
   "aiChatSimulator.tool.auto.free": {
     "message": "Inside the working folder · ran without asking"
   },
-  "aiChatSimulator.tool.auto.unchecked": {
-    "message": "Permissions skipped · ran unchecked"
-  },
   "aiChatSimulator.tool.deny": {
     "message": "Deny"
   },

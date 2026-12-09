@@ -1,11 +1,4 @@
-import {
-  ActionLogData,
-  GateDiagramData,
-  Scenario,
-  Step,
-  TaskBriefData,
-  WaitTimelineData,
-} from '../types';
+import { GateDiagramData, Scenario, Step, TaskBriefData, WaitTimelineData } from '../types';
 
 /** English version of autoMode.ts. Same steps; the lines and file names are translated. */
 
@@ -194,98 +187,6 @@ export const autoModeGoodEn: Scenario = {
     // The notes chat finished while the reader was in the report chat; they go and see it.
     { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
-};
-
-const BYPASS = 'Skip permissions';
-
-/**
- * What skipping permissions risks. The reader switches to that mode, asks for one change, then a second that goes wrong,
- * and says "undo it". The AI undoes everything back to the start, the first change included, and
- * nothing stops it or asks.
- */
-export const autoModeBypassEn: Scenario = {
-  tabs: [{ id: NOTES, title: 'Tidy meeting notes' }],
-  contextLimit: CONTEXT_LIMIT,
-  header: 'approvals',
-  mode: ASK_EACH_TIME,
-  steps: [
-    { kind: 'mode', tokens: 0, label: BYPASS },
-    { kind: 'user', tokens: 60, text: 'Add an attendees line at the top of the 10 meeting notes.' },
-    { ...fileTool(NOTES, ADD_ATTENDEES, ATTENDEES_ADDED), auto: 'unchecked' },
-    {
-      kind: 'assistant',
-      tokens: 120,
-      latency: 1.3,
-      content: [{ text: 'I added an attendees line at the top of the 10 meeting notes.' }],
-      checks: ['Attendees line added'],
-    },
-    { kind: 'user', tokens: 60, text: "Change the dates in the titles to look like '2026-11-02'." },
-    {
-      ...fileTool(NOTES, 'Change the date format in 10 documents', '10 edited, 47 dates'),
-      auto: 'unchecked',
-    },
-    {
-      kind: 'assistant',
-      tokens: 150,
-      latency: 1.5,
-      content: [
-        {
-          text: "I changed the dates to the '2026-11-02' format: all 10 in the titles and all 37 in the body text.",
-        },
-      ],
-      issues: ['Dates in the body changed too'],
-    },
-    {
-      kind: 'user',
-      tokens: 30,
-      thought: 'Wait, I only meant the titles…',
-      text: "No, that's wrong. Undo it.",
-    },
-    {
-      kind: 'tool',
-      tokens: 200,
-      tool: 'Command',
-      action: "Restore the 'meeting-notes' folder to its original state",
-      result: '10 documents overwritten with their original content',
-      auto: 'unchecked',
-    },
-    {
-      kind: 'assistant',
-      tokens: 120,
-      latency: 1.4,
-      content: [{ text: 'I restored the 10 meeting notes to their original state.' }],
-      issues: ['Attendees lines gone too'],
-    },
-  ],
-};
-
-/** What the AI did in the bypass scenario, request by request. */
-export const autoModeBypassLogEn: ActionLogData = {
-  headers: { said: 'What I said', did: 'What the AI did', results: 'Result' },
-  rows: [
-    {
-      said: 'Add an attendees line',
-      did: 'Edit 10 meeting notes',
-      results: [{ text: 'Attendees lines added', tone: 'ok' }],
-    },
-    {
-      said: 'Change the dates in the titles',
-      did: 'Edit 10 meeting notes',
-      results: [
-        { text: 'Title dates changed', tone: 'ok' },
-        { text: '37 dates in the body changed too', tone: 'bad' },
-      ],
-    },
-    {
-      said: 'Undo it',
-      did: 'Overwrite the folder with its original state',
-      results: [
-        { text: 'Dates are back', tone: 'ok' },
-        { text: '10 attendees lines gone', tone: 'bad' },
-      ],
-    },
-  ],
-  note: 'All three ran right away with no check. Two things happened that I did not ask for.',
 };
 
 /** What the reader asks for in the two chats, shown before the first scenario. */

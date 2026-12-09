@@ -154,7 +154,6 @@ export const Composer = ({
   const canSwitchMode = action?.type === 'mode';
   const canConnect = action?.type === 'connect';
   const pasted = canSend ? pastedItems(action.step) : [];
-  const thought = canSend && action.step.kind === 'user' ? action.step.thought : undefined;
 
   const text = () => {
     const chips = carried.map((item) => (
@@ -185,7 +184,6 @@ export const Composer = ({
     }
     return (
       <>
-        {thought && <span className={style.thought}>{thought}</span>}
         {pasted.map((item) => (
           <span key={item} className={style.pasted}>
             <ClipboardPaste size={12} />

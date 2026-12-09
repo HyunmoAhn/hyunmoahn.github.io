@@ -2,7 +2,6 @@ export { ChatSimulator } from './ChatSimulator';
 export { ChatSnapshot } from './snapshot/ChatSnapshot';
 export { RereadDiagram } from './reread/RereadDiagram';
 export { AgentLoop } from './flow/AgentLoop';
-export { ActionLog } from './flow/ActionLog';
 export { GateDiagram } from './flow/GateDiagram';
 export { LoopCompare } from './flow/LoopCompare';
 export { TaskBrief } from './flow/TaskBrief';
@@ -45,8 +44,6 @@ export { agentLoop } from './scenarios/agentLoop';
 export { agentLoopEn } from './scenarios/agentLoop.en';
 export {
   autoModeBad,
-  autoModeBypass,
-  autoModeBypassLog,
   autoModeBrief,
   autoModeGate,
   autoModeGood,
@@ -55,8 +52,6 @@ export {
 } from './scenarios/autoMode';
 export {
   autoModeBadEn,
-  autoModeBypassEn,
-  autoModeBypassLogEn,
   autoModeBriefEn,
   autoModeGateEn,
   autoModeGoodEn,

@@ -1,11 +1,4 @@
-import {
-  ActionLogData,
-  GateDiagramData,
-  Scenario,
-  Step,
-  TaskBriefData,
-  WaitTimelineData,
-} from '../types';
+import { GateDiagramData, Scenario, Step, TaskBriefData, WaitTimelineData } from '../types';
 
 const CONTEXT_LIMIT = 30000;
 const NOTES = 'notes';
@@ -188,98 +181,6 @@ export const autoModeGood: Scenario = {
     // The notes chat finished while the reader was in the report chat; they go and see it.
     { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
-};
-
-const BYPASS = '승인 건너뛰기';
-
-/**
- * What skipping permissions risks. The reader switches to that mode, asks for one change, then a second that goes wrong,
- * and says "undo it". The AI undoes everything back to the start, the first change included, and
- * nothing stops it or asks.
- */
-export const autoModeBypass: Scenario = {
-  tabs: [{ id: NOTES, title: '회의록 정리' }],
-  contextLimit: CONTEXT_LIMIT,
-  header: 'approvals',
-  mode: ASK_EACH_TIME,
-  steps: [
-    { kind: 'mode', tokens: 0, label: BYPASS },
-    { kind: 'user', tokens: 60, text: '회의록 10개 맨 위에 참석자 줄을 넣어줘.' },
-    { ...fileTool(NOTES, ADD_ATTENDEES, ATTENDEES_ADDED), auto: 'unchecked' },
-    {
-      kind: 'assistant',
-      tokens: 120,
-      latency: 1.3,
-      content: [{ text: '회의록 10개 맨 위에 참석자 줄을 넣었습니다.' }],
-      checks: ['참석자 줄 넣음'],
-    },
-    { kind: 'user', tokens: 60, text: "제목의 날짜를 '2026-11-02'처럼 바꿔줘." },
-    {
-      ...fileTool(NOTES, '문서 10개의 날짜 표기 바꾸기', '10개 고침, 날짜 47곳'),
-      auto: 'unchecked',
-    },
-    {
-      kind: 'assistant',
-      tokens: 150,
-      latency: 1.5,
-      content: [
-        {
-          text: "날짜를 '2026-11-02' 형식으로 바꿨습니다. 제목 10곳과 본문에 나오는 날짜 37곳을 모두 바꿨어요.",
-        },
-      ],
-      issues: ['본문 날짜까지 바뀜'],
-    },
-    {
-      kind: 'user',
-      tokens: 30,
-      thought: '어, 제목만 바꾸려던 건데…',
-      text: '아냐, 틀렸어. 되돌려.',
-    },
-    {
-      kind: 'tool',
-      tokens: 200,
-      tool: '명령',
-      action: "'회의록' 폴더를 처음 상태로 되돌리기",
-      result: '문서 10개를 처음 내용으로 덮어씀',
-      auto: 'unchecked',
-    },
-    {
-      kind: 'assistant',
-      tokens: 120,
-      latency: 1.4,
-      content: [{ text: '회의록 10개를 처음 상태로 되돌렸습니다.' }],
-      issues: ['참석자 줄도 사라짐'],
-    },
-  ],
-};
-
-/** What the AI did in the bypass scenario, request by request. */
-export const autoModeBypassLog: ActionLogData = {
-  headers: { said: '내가 한 말', did: 'AI가 한 일', results: '결과' },
-  rows: [
-    {
-      said: '참석자 줄을 넣어줘',
-      did: '회의록 10개 고치기',
-      results: [{ text: '참석자 줄이 들어감', tone: 'ok' }],
-    },
-    {
-      said: '제목의 날짜를 바꿔줘',
-      did: '회의록 10개 고치기',
-      results: [
-        { text: '제목 날짜가 바뀜', tone: 'ok' },
-        { text: '본문 날짜 37곳도 바뀜', tone: 'bad' },
-      ],
-    },
-    {
-      said: '되돌려',
-      did: '폴더를 처음 상태로 덮어쓰기',
-      results: [
-        { text: '날짜가 돌아옴', tone: 'ok' },
-        { text: '참석자 줄 10개가 사라짐', tone: 'bad' },
-      ],
-    },
-  ],
-  note: '세 번 모두 확인 없이 바로 실행됐습니다. 내가 시키지 않은 일이 두 가지 일어났습니다.',
 };
 
 /** What the reader asks for in the two chats, shown before the first scenario. */
