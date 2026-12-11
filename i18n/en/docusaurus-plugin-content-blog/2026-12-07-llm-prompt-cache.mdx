@@ -80,7 +80,7 @@ The API price lists of Claude and OpenAI split the input price into several colu
 
 Claude Fable 5.2 charges $8 per million input tokens, but input that was a cache hit (Hits and refreshes) is $0.20<Cite to={refs.claudePricing} />. GPT-6.2 Astra also charges $8 for input and $0.40 for cached input<Cite to={refs.openaiPricing} />. The amount of input sent is the same, but the price differs by 20 to 40 times.
 
-Coding agents like Claude Code and Codex were built around this cache from the start<Cite to={refs.cachingIsEverything} />. Once you know how the cache is made and when it is made again, you can also predict how the cost changes when you switch models or run compact.
+Coding agents like Claude Code and Codex use these caches to reduce cost<Cite to={refs.cachingIsEverything} />. Once you know how the cache is made and when it is made again, you can also predict how the cost changes when you switch models or run compact.
 
 :::note[Question]
 
