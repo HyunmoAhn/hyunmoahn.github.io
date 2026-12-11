@@ -18,31 +18,6 @@ import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
 import { Figure } from '@site/src/components/common/Figure/index.tsx'
 
 export const refs = {
-  gmail: {
-    title: 'Gmail',
-    url: 'https://claude.com/docs/connectors/google/gmail',
-    note: 'Claude docs',
-  },
-  chatgptApps: {
-    title: 'Connected apps in ChatGPT',
-    url: 'https://help.openai.com/en/articles/11487775-connectors-in-chatgpt',
-    note: 'OpenAI help',
-  },
-  workspace: {
-    title: 'Use Google Workspace connectors',
-    url: 'https://support.claude.com/en/articles/10166901-use-google-workspace-connectors',
-    note: 'Claude help',
-  },
-  codexApprovals: {
-    title: 'Agent approvals & security',
-    url: 'https://learn.chatgpt.com/docs/agent-approvals-security',
-    note: 'ChatGPT docs',
-  },
-  chatgptPermissions: {
-    title: 'Managing app permissions in ChatGPT',
-    url: 'https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt',
-    note: 'OpenAI help',
-  },
   howToolUse: {
     title: 'How tool use works',
     url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works',
@@ -68,20 +43,22 @@ export const refs = {
     url: 'https://modelcontextprotocol.io/docs/getting-started/intro',
     note: 'Model Context Protocol docs',
   },
-  connectors: {
-    title: 'Get started with connectors',
-    url: 'https://claude.com/docs/connectors/overview',
-    note: 'Claude docs',
-  },
 }
 
 ## Introduction
 
-In [Why Use a Desktop App Instead of Web Chat](/web-chat-vs-desktop-app), I gave a desktop app a folder, and the AI read and edited the files in it by itself. I did not have to set anything up.
+In [Why Use a Desktop App Instead of Web Chat](/web-chat-vs-desktop-app), we had the AI read my files.
 
-Then will it read my mail too? Ask it to "pick out only the mails I need to reply to from yesterday's mail", and the AI answers that it cannot see my mail. It is not only mail. The AI cannot see the documents on a shared drive, the events on my calendar, or the conversations in a messenger either. All of them are outside my computer, in outside services.
+Then can it read my mail too? Ask it to "pick out only the mails I need to reply to from yesterday's mail", and the AI answers that it cannot see my mail. Besides mail, the AI cannot see the documents on a shared drive, the events on my calendar, or the conversations in a messenger either.
+Sometimes an AI does look at mail and check a calendar, and in some of those cases it is controlling my computer and reading the screen to get the information.
+But that is not the best way for an AI to get information.
+To reach information outside my computer, you have to connect a "tool".
 
-This is when you hear "connect a tool". Apps call them connectors, apps, or plugins, but they all do the same thing. This post takes mail as the example and gives the AI the same task before and after connecting it. Then it explains why the AI just reads files but needs mail to be connected.
+A tool is the way a service, such as mail or a calendar, gives information to an AI, and many services offer tools.
+All we have to do is ask the AI to connect a tool, and the AI starts connecting to the outside world by itself.
+
+Depending on the app, a "tool" goes by several names, such as connector, app, plugin, or MCP, but this post will call it a "tool".
+Let's try it with a tool connected and without one.
 
 :::note[Question]
 
@@ -96,61 +73,57 @@ It reads my files by itself, so why can't it read my mail?
 
 ## Asking about mail before connecting
 
-Ask without connecting mail. On the right is my mail app. Follow the glowing buttons. The number at the bottom is how many mails the AI read from the inbox itself.
+We start the work without connecting any mail tool to the AI. On the left is the AI app from before, and on the right is my mail app. Follow the glowing buttons. The number at the bottom is how many mails the AI read from the inbox itself.
 
 <Figure index={1} title="Asking without connecting mail" align="stretch">
   <ChatSimulator scenario={connectToolsBeforeEn} />
 </Figure>
 
-The AI could not see the inbox. So I opened my mail app, copied three mails and pasted them in, and the AI chose only among those three.
+The AI says it cannot see the inbox. So I copied the mails over myself, and the AI starts analyzing what I copied.
+The AI does not know the mails I did not copy over, and then I cannot get the answer I want.
 
-The list on the right shows that twelve mails came yesterday. The AI read none of them itself to the end, and I carried over only three. Among the nine I did not carry over was a mail asking about a meeting time, but the AI does not even know that mail exists. I had already done the choosing when I decided what to paste. Half of the work I asked for was done by me.
-
-The reply went the same way. I asked the AI to send it, but it cannot send mail, so it only wrote the wording. Moving that wording into the mail app and sending it is my job again.
-
-Here is what went on inside during the first request. Inside a desktop app, the app and the AI split the work. The app runs on my computer and asks the AI what to do. Add the mail service, and it looks like this.
+Let's look at what happens in the AI app during the first request. Inside an AI app, think of the work of the app and the work of the AI separately. The app runs on my computer, and the AI does the thinking. With the mail service shown as well, it flows as below.
 
 <Figure index={2} title="What went on when mail was not connected" align="stretch">
   <AgentLoop data={connectToolsBeforeLoopEn} />
 </Figure>
 
-The request never reached the mail service. In step 2 the app passed my request to the AI. But the mail service is not connected, so the AI has no way to reach the inbox. That is why it answered that it cannot see it.
-
-So in step 6 I pasted the mails in myself. It is the same as copying and pasting a file's contents into a web chat. What the AI cannot reach, I have to carry over.
+In the end the AI never reached the mail service. In step 2 the app passed my request to the AI. But the mail service is not connected, so the AI has no way to reach the inbox. That is why it answered that it cannot see it.
 
 ## Connecting mail and asking the same thing
 
-This time, connect mail first. Press "Connect tools" under the message box, check what the AI will be allowed to do, and send the same request.
+This time, connect mail first. Press "Connect tools" under the message box and start the work.
 
 <Figure index={3} title="Connecting mail and asking the same thing" align="stretch">
   <ChatSimulator scenario={connectToolsAfterEn} />
 </Figure>
 
-This time I pasted nothing. The AI found yesterday's twelve mails in the inbox, read them, and picked out three. All twelve mails in the list on the right got a green mark. The meeting mail that was missing in Figure 1 is among them.
+This time the AI opens the inbox by itself. The AI checked every mail in the inbox, and with no mail left out, it does the whole job I wanted.
 
-Connecting is done once. After that, when a request needs mail, the AI looks for the mail by itself <Cite to={refs.gmail} />. Connecting does not let the AI see what I could not see. It sees only the mail my account can see <Cite to={refs.gmail} /><Cite to={refs.chatgptApps} />.
+Connecting a tool is done once. After that, when a request needs mail, the AI uses the tool and finds the mail by itself.
 
-It did not ask when it read the mail, but before sending the reply it asked first whether it could. A sent mail cannot be taken back. Claude asks for approval before sending mail by default <Cite to={refs.workspace} />, and Codex and ChatGPT have the same approval step <Cite to={refs.codexApprovals} /><Cite to={refs.chatgptPermissions} />. It is the approval covered in [Why Leave Approvals to Auto Mode](/auto-mode).
+It did not ask when it read the mail, but before sending the reply it asked first whether it could. With tools too, the AI separates what it can decide by itself from what it cannot, and gets a person's approval.
 
-Here is the first request again, drawn the same way.
+Let's draw this flow as well.
 
 <Figure index={4} title="What went on when mail was connected" align="stretch">
   <AgentLoop data={connectToolsLoopEn} />
 </Figure>
 
-This time step 2 is different. When the app passes the request, it passes the list of tools the AI can use along with it. Mail is connected, so the mail tool is on this list. In step 3 the AI asked for the mail search tool, and in step 4 the app went to the mail service. What I did in step 6 of Figure 2, the app did for me.
+This time step 2 is different. When the app passes the request to the AI, it passes the list of tools along with it. Mail is connected, so the AI asked for the mail search tool, and in step 4 the app reaches the mail and brings back the information.
 
 ## How a tool works
 
-The difference between the two figures is the list of tools. The AI can ask only for the tools on this list. In Figure 2 the AI could not read mail because there was no mail tool on the list. Connecting a tool means adding a tool to this list.
+The difference between the two runs is the list of tools. The AI uses only the tools I connected.
 
-The AI does not connect to the mail service itself. In Figure 4 too, no arrow goes from the AI to the mail service. The AI only asks the app to use a tool, and the app is the one that goes to the mail service. Anthropic's developer docs say that the AI runs nothing by itself. The AI makes a request, and the app runs it and returns the result <Cite to={refs.howToolUse} />. OpenAI's docs describe the same order <Cite to={refs.functionCalling} />.
-
-A desktop app reading and editing files was also a tool that works this way.
+The AI does not connect to the mail service itself. In Figure 4 too, no arrow goes from the AI to the mail service. The AI only asks the app to use a tool, and the app connects to the mail service and brings back the information. Anthropic's developer docs say that the AI runs nothing by itself. The AI makes a request, and the app runs it and returns the result <Cite to={refs.howToolUse} />. OpenAI's docs describe the same order <Cite to={refs.functionCalling} />.
 
 ## Tools already connected and tools I connect
 
-But I never connected files. The same goes for web search. The app put these tools on the list from the start.
+An AI looking things up through web search is also a kind of tool. When the AI needs to search, it uses a tool that can search the web.
+I never registered web search, so how does the AI use it by itself?
+
+The answer is that some tools are already put in.
 
 | | Tools the app ships with | Tools I connect |
 |---|---|---|
@@ -158,19 +131,19 @@ But I never connected files. The same goes for web search. The app put these too
 | Why | They work the same for everyone | They need my sign-in to show what is mine |
 | Who connects them | An app such as Claude or ChatGPT | I sign in and allow it |
 
-There are several ways to draw the line, but apps ship with most of the tools that most people use and that need no sign-in. Web search, reading web pages, and reading and editing files are like that. Web search finds the same web whoever asks. An inbox is different for each person, and it opens only with my sign-in. So the app cannot put it there for me, and I connect it.
+There are several ways to draw the line, but apps ship with most of the tools that need no sign-in. Web search and file access are examples.
+Web search works the same way whoever does it, so it can be put in ahead of time.
+But an inbox can be reached only after signing in to the account, so I connect the tool myself, and I have to sign in while connecting before the AI can reach it.
 
-If you thought an AI could see the internet all along, that is a tool too. Put a chat that searches the web next to a chat that searches mail, and it looks like this.
+Looked at closely, searching the web and searching mail work on the same principle.
 
 <Figure index={5} title="Web search and mail search are both tools" align="stretch">
   <ToolPair data={connectToolsPairEn} />
 </Figure>
 
-The two chats have the same shape. The AI takes a request, uses a tool, and answers with what it brought back. The only difference is who put that tool on the list. ChatGPT searches the web by itself when a question needs current information <Cite to={refs.chatgptSearch} />. Claude's developer docs introduce web search as a tool that lets Claude see what is on the web <Cite to={refs.webSearchTool} />.
+The AI takes a request, uses a tool, and answers with what it brought back. ChatGPT searches the web by itself when a question needs current information <Cite to={refs.chatgptSearch} />. Claude's developer docs introduce web search as a tool that lets Claude see what is on the web <Cite to={refs.webSearchTool} />.
 
-Whether it is the web or mail, information outside the app and my computer comes in only through a tool.
-
-There are many tools I can connect besides mail. Claude can connect Google Calendar and Google Drive along with Gmail <Cite to={refs.workspace} />, and ChatGPT connects services such as Google Drive or Slack <Cite to={refs.chatgptApps} />. Once connected, the work I used to carry over can be asked for like this.
+There are many tools I can connect besides mail. Whichever AI you use, you can connect services such as Gmail, Google Calendar, Google Drive, and Slack.
 
 | What I connect | What I did before connecting | What I ask after connecting |
 |---|---|---|
@@ -181,21 +154,21 @@ There are many tools I can connect besides mail. Claude can connect Google Calen
 
 Whichever it is, the flow is the same as Figure 4. A calendar or a drive just takes the place of the mail service.
 
-If you have heard of MCP, it is the name of an open standard for connecting AI apps to outside services <Cite to={refs.mcp} />.
+If you have heard of MCP, you can think of it as a way of connecting tools <Cite to={refs.mcp} />.
 
-Connecting a tool gives the AI more it can do. How far it may go without asking can be set for each tool. Claude lets me choose among always allow, needs approval, and blocked <Cite to={refs.connectors} />, and ChatGPT also has choices such as always ask and allow reading only <Cite to={refs.chatgptApps} />. Connect only the tools you need, and leave anything that changes the outside, like sending, to ask for approval.
+Connecting a tool gives the AI more it can do. Even with the same tool, you can limit which features the AI may use. Connect only the tools you need, and for things you feel safer doing yourself, like sending mail, you can keep the AI from using them.
 
 ## Summary
 
-- An AI sees outside the app and my computer only through tools. That goes for web search and for mail. What no tool reaches, I have to tell it.
-- The AI does not use a tool directly. It asks the app for a tool on the list, and the app runs it.
-- Files and web search are tools the app ships with. I connect what needs my sign-in, such as mail, a calendar, or a shared drive.
+- An AI brings in information from the outside world only through tools. That goes for web search and for mail.
+- You connect a tool to the AI, but the AI does not fetch the information itself. The app that uses the AI fetches it.
+- Files and web search come built into the AI app, and what needs my sign-in, such as mail, a calendar, or a shared drive, I have to connect myself.
 
-When an AI says it cannot do something, check whether a tool could make it possible.
+When an AI says it cannot do something, check whether connecting a tool would let it carry on with the work.
 
 :::tip[Answer]
 
-An AI can do only what is on its list of tools. Reading files is a tool the app ships with, so it works right away. Mail opens only with my sign-in, so it gets on the list only after I connect it.
+Tools are how an AI connects to the outside world. Some tools, like reading files or web search, are registered ahead of time, but services such as mail and a shared drive become usable after I connect them myself.
 
 :::
 
