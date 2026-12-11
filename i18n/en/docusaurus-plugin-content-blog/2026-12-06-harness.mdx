@@ -48,23 +48,15 @@ export const refs = {
     url: 'https://learn.chatgpt.com/guides/best-practices',
     note: 'Codex docs',
   },
-  chatgptBrowser: {
-    title: 'Browser',
-    url: 'https://learn.chatgpt.com/docs/browser?surface=app',
-    note: 'ChatGPT docs',
-  },
-  claudeInChrome: {
-    title: 'Get started with Claude in Chrome',
-    url: 'https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome',
-    note: 'Claude help',
-  },
 }
 
 ## Introduction
 
-I asked an AI to make a simple web page. The AI said it was done, but when I tried the page, it did not work. I tell it so and it says it is fixed. I press again, and this time something else does not work.
+Let's make a simple web page with an AI. The AI said it was done, but in fact the page does not work. I push the AI to fix it, saying it does not work, but when I press again, this time something else does not work.
 
-Unless I press everything and tell it what does not work, the AI does not fix it by itself. You might think you could have made it yourself, or that an AI cannot make anything that really works.
+Unless I press everything one by one and point out the problems, the AI does not fix them by itself. You might think you could have made it yourself, or that an AI cannot make anything that really works.
+
+This happens because the AI cannot check its own work.
 
 Have you heard of harness engineering? OpenAI defined it like this.
 
@@ -74,7 +66,7 @@ Have you heard of harness engineering? OpenAI defined it like this.
 
 It sounds difficult, but put simply, it means letting the AI check its own result and fix it by itself.
 
-For example, you add one line to the end of a request, "when it is done, press the buttons yourself and check", or you connect a browser so the AI opens the page it made.
+For example, you add one line to the end of a request, "when it is done, press the buttons yourself and check", or you connect a browser so the AI opens the page it made. Once it checks the result this way, the AI starts acting by itself.
 
 :::note[Question]
 
@@ -101,15 +93,13 @@ I found every problem by pressing the page myself. Each time the AI said it was 
 
 ## Letting it check
 
-This time, change two things. First, connect a browser with "Connect tools" under the message box. Then add "When it is done, press the buttons in the browser yourself and check that it works" to the end of the same request. After you send it, watch the AI press the page on the right.
+This time, let's make the AI check for itself. First, connect a browser with "Connect tools" under the message box. Then add "When it is done, press the buttons in the browser yourself and check that it works" to the end of the same request. After you send it, watch the AI press the page on the right.
 
 <Figure index={2} title="Connecting a browser and letting it check" align="stretch">
   <ChatSimulator scenario={harnessAfterEn} />
 </Figure>
 
-The AI now checks and fixes what I checked myself before. It opened the page and pressed "Going", saw that the count did not change, and fixed the file. While pressing again to check, it also found that "Not going" was counted as Going, and fixed that. I reported a problem zero times.
-
-The AI's last answer says what it pressed to check, and the two problems it found and fixed on the way. I only pressed Going and Not going once each at the end, and both worked right away.
+The AI now checks and fixes what I checked myself before. It opened the page and pressed "Going", saw that the count did not change, and starts fixing. It then goes on to check the fixed version, and in the end the AI finishes the page by itself.
 
 With a browser tool, an AI opens pages, presses buttons, and reads the screen and the error messages <Cite to={refs.chrome} />. OpenAI also wrote that it connected Chrome to Codex, so the AI could reproduce a problem itself and confirm its fix <Cite to={refs.harnessEngineering} />.
 
@@ -121,7 +111,7 @@ Here are the two scenes side by side.
   <LoopCompare data={harnessCompareEn} />
 </Figure>
 
-Inside the dashed line is the work that repeated until the page worked. On the left, each time the AI fixed something, I had to press the page and tell it what did not work. On the right, the AI does the pressing and the fixing. I only ask at the start and check once at the end.
+On the left, each time the AI fixed something, I had to press the page and tell it what did not work. On the right, the AI presses the page itself and starts fixing as it goes. I only ask at the start and check once at the end.
 
 With no way to check, an AI assumes it made the page right and stops. The Claude Code docs also recommend giving the AI a way to check its own result <Cite to={refs.bestPractices} />.
 
@@ -137,11 +127,11 @@ Look at steps 7 and 8. The result "Going still 0" goes back to the AI. The AI re
 
 ## How to let it check
 
-In Figure 2, I connected a tool and asked the AI to check. Those two things are the whole method.
+In Figure 2, I connected a tool and asked the AI to check. This is the heart of this topic.
 
-**Give it a tool to check with.** Without a tool, the AI has no way to try what it made. Connect a tool that shows the result directly, such as a browser, [to the app](/connect-tools). The ChatGPT desktop app has a browser built in, where the AI opens a page and presses it to check the result <Cite to={refs.chatgptBrowser} />, and Claude reads and presses web pages through a Chrome extension <Cite to={refs.claudeInChrome} />.
+**Give it a tool to check with.** Without a tool, the AI cannot see the result. If you are building a web page, connect a browser as a tool so the AI checks by itself.
 
-**Tell it what to check.** Add one line to the end of the request that says what to check and how. For example, "When it is done, press it in the browser and check" or "Add up the total again and check that it matches". Claude's developer docs show how to add a check to the end of a request <Cite to={refs.prompting} />, and the Codex docs also recommend not stopping at asking for a change, but having it check and see the result <Cite to={refs.codexBestPractices} />.
+**Tell it what to check.** At the end of the request, tell it to check the result. For example, "When it is done, press it in the browser and check" or "Add up the total again and check that it matches". Claude's developer docs show how to add a check to the end of a request <Cite to={refs.prompting} />, and the Codex docs also recommend not stopping at asking for a change, but having it check and see the result <Cite to={refs.codexBestPractices} />.
 
 How the AI checks depends on the task.
 
