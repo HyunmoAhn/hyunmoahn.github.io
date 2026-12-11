@@ -132,13 +132,9 @@ An LLM API bills input in three ways, so the price list also has several input p
 | Cache write | 1.25x (kept 5 minutes), 2x (kept 1 hour) | 1.25x (kept 30 minutes), 2.5x (kept 12 hours) |
 | Cache hit | 0.1x, 0.025x to 0.05x on the latest models | 0.1x, 0.05x on the latest models |
 
-Writing to the cache is billed too, and it costs more than regular input. So request 1 in Figure 4 has all of its input billed at the write price and costs more than it would without the cache. But once a part is stored, later requests are billed for that part at the hit price, so the cost goes down a lot.
+Writing to the cache costs extra, but in general using the cache is more efficient. In theory the first request costs more with the cache than without it, but later requests have most of their context billed at the cache hit price, so the cost goes down a lot.
 
-How long the cache is kept is up to whoever sends the request. With the Claude API, you choose by writing `ttl` in the request's `cache_control`. Without it the cache is kept for 5 minutes, and with `"1h"` for 1 hour. Each cache hit starts the count over, so the cache stays as long as the next request comes within 5 minutes<Cite to={refs.claudeCaching} />. With OpenAI, on models from GPT-5.6 on, you choose with `prompt_cache_options.ttl`. The default is 30 minutes, and `"12h"` keeps it for 12 hours<Cite to={refs.openaiCaching} />.
-
-When you use Claude Code or Codex, the app chooses for you. Claude Code requests 1 hour for the main conversation on a subscription and 5 minutes with an API key, and the `promptCacheTtl` setting changes it<Cite to={refs.claudeCodeCaching} />.
-
-A request that is too short is not stored in the cache. The minimum is 512 to 4,096 tokens on Claude, depending on the model, and 1,024 tokens on OpenAI.
+You can also set how long the cache is kept. Claude can be set from 5 minutes to 1 hour, and OpenAI keeps it for 30 minutes by default and can extend it to 12 hours. The longer the cache is kept, the more it costs to write once.
 
 You can see how much was a cache hit in the `usage` of the response. If request 2 of Figure 4 were sent to the Claude API, values like these would come back. The numbers are examples made to match the figure.
 
@@ -153,7 +149,7 @@ You can see how much was a cache hit in the `usage` of the response. If request 
 }
 ```
 
-`cache_read_input_tokens` is the amount that was a cache hit, and `cache_creation_input_tokens` is the amount written to the cache. `input_tokens` holds only the tokens billed as regular input, without the cache. On OpenAI, `input_tokens` is the whole input, and `input_tokens_details` says how much of it was a cache hit and how much was written.
+`cache_read_input_tokens` is the amount that was a cache hit, and `cache_creation_input_tokens` is the amount written to the cache. `input_tokens` holds only the tokens billed as regular input, without the cache. On OpenAI, `input_tokens` is the whole input, and `input_tokens_details` shows separately how much of it was a cache hit and how much was written.
 
 ```json {5-6}
 {
@@ -170,7 +166,7 @@ You can see how much was a cache hit in the `usage` of the response. If request 
 
 ## Why Cached Input Is Cheap
 
-When an LLM processes a token of the input, it looks only at the tokens before it. The result computed for a token depends on what came before it, and has nothing to do with what comes after. So two requests with the same front part have the same computed result for that stretch.
+An LLM runs computations when it processes tokens, and results it has already computed are reused instead of being computed again, so they can be used at a low price.
 
 According to ngrok's post, the model is said to build K (key) and V (value) matrices for each token while computing attention, and the cache is said to store these K and V<Cite to={refs.ngrok} />. So when the next request has the same front part, the stored K and V are said to be loaded and only the newly added tokens computed.
 
@@ -190,9 +186,7 @@ Let's see how much a short session costs, one that finds why payments fail and f
   <SessionLedger data={cacheSessionEn} />
 </Figure>
 
-Far more requests went out than messages were sent, but most of the input those requests sent was a cache hit. A session that would have cost $2.24 without the cache ends at $0.65.
-
-Once the first request has stored the 25k tokens the app adds, later requests store only the new tool results and answers. If one request at the start of a session looks unusually expensive, this first write is why.
+The tokens add up and are sent with every request, but most of the input was a cache hit. A session that would have cost $2.24 without the cache comes to $0.65.
 
 ## When the Cache Is Invalidated
 
@@ -218,9 +212,11 @@ It seems the cost would go down if the analysis ran on an expensive model and li
   <SwitchCost data={cacheSwitchEn} />
 </Figure>
 
-If you ask for a commit message in a conversation of 100k tokens, the request costs $0.06 when you stay on Fable 5.2. Switch to Sonnet 5.5 and ask for the same thing, and it costs $0.26. Sonnet 5.5's input price is a quarter of Fable 5.2's, but the first request after the switch is billed for the 100k tokens of conversation at the write price, so it costs more than four times as much.
+We continue the work in a conversation of 100k tokens. When we stay on Fable 5.2, most of it is cached, so it costs only $0.06.
+But when we switch to Sonnet 5.5 and ask for the same thing, the cache is invalidated, so the same work is billed at $0.26.
+Sonnet 5.5 is a cheaper model than Fable 5.2, but because of the difference in the cache we ended up paying more.
 
-If requests keep going out after the switch, the cost on Sonnet 5.5 is $0.02 per request from then on, and the totals of the two sides meet at the 6th request. So if you will write one commit message and stop, staying is cheaper, and switching to a cheaper model pays off only when a fair amount of work is left.
+Of course, if you keep working after the switch, Sonnet 5.5 costs less, so at some point you start spending less. So if you will do a simple task and stop, staying on the model can actually be cheaper, and switching to a cheaper model may pay off only when a fair amount of work is left.
 
 The team that built Claude Code recommends not switching models in the middle of a session and handing light work to a subagent instead<Cite to={refs.cachingIsEverything} />. A subagent uses a cache of its own, so it does not affect the cache of the main conversation<Cite to={refs.claudeCodeCaching} />.
 
@@ -228,8 +224,9 @@ The team that built Claude Code recommends not switching models in the middle of
 
 compact replaces the conversation so far with a summary. The content of the conversation part changes, so the cache for that part is invalidated, and the system prompt in front of it is still a cache hit<Cite to={refs.claudeCodeCaching} />.
 
-Throwing away the cache looks like a loss, but much less is written again. When a conversation of 125k tokens shrinks to a summary of 4k tokens, only the instructions and the summary, 9k tokens together, are written again. Requests after that send 29k tokens instead of 150k.
+Throwing away the cache looks like a loss, but the total amount of input itself goes down.
 
+For example, when a conversation of 125k tokens shrinks to a summary of 4k tokens, later requests send only a small number of tokens instead of 150k, so it can be more efficient.
 Let's compare two requests sent after compact with the same conversation carried on as it was.
 
 <Figure index={9} title="Carrying on as is, and carrying on after compact" align="stretch">
@@ -237,8 +234,6 @@ Let's compare two requests sent after compact with the same conversation carried
 </Figure>
 
 The first request costs more on the compact side because the summary has to be written again. But from the next request on, the summary is a hit too and less is sent, so the compact side is much cheaper.
-
-compact also has the cost of the request that makes the summary ($0.19), but if the session will send more than 12 more requests, compact is the cheaper side.
 
 Before you step away, compact pays off right away. If you come back after the cache has expired, everything has to be written again, and writing 150k tokens again costs $1.50 while writing the compacted 29k tokens again costs $0.29. Claude also recommends running compact while the cache is still there<Cite to={refs.sessions} />.
 
