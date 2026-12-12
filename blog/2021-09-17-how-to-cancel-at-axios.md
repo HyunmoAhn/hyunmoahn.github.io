@@ -8,7 +8,6 @@ keywords:
   - HTTP
   - cancel
   - abort
-authors: HyunmoAhn
 tags: [axios, library, how-to-work, javascript, web, blog]
 ---
 

@@ -8,7 +8,6 @@ keywords:
   - standalone
   - custom-server
   - web
-authors: HyunmoAhn
 tags: [nextjs, docker, standalone, custom-server, web, blog]
 ---
 

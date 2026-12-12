@@ -93,7 +93,6 @@ description: React에서 nested component를 피해야 하는 이유를 설명�
 keywords:
   - react
   - nested component
-authors: HyunmoAhn
 tags: [react, web, nested-component, re-render, trouble-shooting, issue]
 ---
 ```
@@ -102,6 +101,5 @@ tags: [react, web, nested-component, re-render, trouble-shooting, issue]
 - 파일 이름: `YYYY-MM-DD-<slug>.md(x)`. React 컴포넌트를 쓰면 `.mdx`.
 - `description`: 검색 결과와 링크 미리보기에 나오는 문장이다. 글이 답하는 내용을 한 문장으로 쓴다.
 - `tags`: `blog`가 있으면 상단 Blog 메뉴(`/tags/blog`)에, `trouble-shooting`이 있으면 Trouble Shooting 메뉴에 나온다. 둘 다 없으면 메인 목록에만 나온다.
-- `authors: HyunmoAhn`: `blog/` 글에 쓴다. `game/` 글은 작성자를 표시하지 않아서 넣지 않는다.
 - `image`: 링크 미리보기 이미지. 필요할 때만 넣는다.
 - 공개 전 글은 `draft: true`로 둔다. `draft`와 `unlisted`는 같이 쓸 수 없다.

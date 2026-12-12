@@ -28,7 +28,6 @@ slug: web-chat-vs-desktop-app
 title: "AI에게 일 잘 시키기: 웹 채팅 대신 왜 데스크톱 앱을 쓸까"
 description: (본문을 쓴 뒤 한 문장으로)
 keywords: [ai, ai agent, desktop app]
-authors: HyunmoAhn
 tags: [ai, blog]
 draft: false (2026-12-05 공개)
 ```

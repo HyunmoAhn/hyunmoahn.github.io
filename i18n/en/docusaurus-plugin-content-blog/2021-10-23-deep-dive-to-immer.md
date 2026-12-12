@@ -11,7 +11,6 @@ keywords:
   - deep-dive
   - how-to-work
   - web
-authors: HyunmoAhn
 tags: [redux, redux-toolkit, immer, library, how-to-work, deep-dive, javascript, web, immutable, blog]
 ---
 

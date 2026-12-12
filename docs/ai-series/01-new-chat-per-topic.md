@@ -18,7 +18,6 @@ slug: new-chat-per-topic
 title: "AI에게 일 잘 시키기: 주제가 바뀌면 왜 새 채팅을 열까"
 description: (본문을 쓴 뒤 한 문장으로)
 keywords: [ai, ai agent, context]
-authors: HyunmoAhn
 tags: [ai, blog]
 draft: true
 ```

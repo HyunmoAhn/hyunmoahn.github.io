@@ -12,7 +12,6 @@ keywords:
   - TCP
   - HTTP
   - TLS
-authors: HyunmoAhn
 tags: [k8s, LB, gatewayAPI, L4, L7, OSI 7 Layer, TCP, HTTP, TLS, web, blog]
 ---
 

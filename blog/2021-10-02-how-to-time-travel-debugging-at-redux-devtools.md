@@ -7,7 +7,6 @@ keywords:
   - redux-devtools
   - time-travel
   - javascript
-authors: HyunmoAhn
 tags: [redux, redux-devtools, time-travel, library, how-to-work, javascript, web, blog]
 ---
 
