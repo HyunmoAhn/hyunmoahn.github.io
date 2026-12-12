@@ -1,7 +1,4 @@
 {
-  "aiChatSimulator.compact.title": {
-    "message": "Summarizing the conversation above to continue (compact)"
-  },
   "aiChatSimulator.composer.attach": {
     "message": "Attach a file"
   },
@@ -268,5 +265,50 @@
   },
   "aiChatSimulator.loopCompare.loop": {
     "message": "Repeats"
+  },
+  "aiChatSimulator.summary.title.app": {
+    "message": "The context reached the line, so the app summarized the chat"
+  },
+  "aiChatSimulator.summary.title.me": {
+    "message": "Summarized the chat when you asked"
+  },
+  "aiChatSimulator.summary.by.app": {
+    "message": "Auto compact"
+  },
+  "aiChatSimulator.summary.by.me": {
+    "message": "My compact"
+  },
+  "aiChatSimulator.summary.during": {
+    "message": "Was in the middle of: {during}"
+  },
+  "aiChatSimulator.summary.kept": {
+    "message": "Kept"
+  },
+  "aiChatSimulator.summary.lost": {
+    "message": "Lost"
+  },
+  "aiChatSimulator.summary.dropped": {
+    "message": "Shortened"
+  },
+  "aiChatSimulator.messageList.summarizing": {
+    "message": "Summarizing the chat"
+  },
+  "aiChatSimulator.message.reread": {
+    "message": "Reread {tokens} tokens"
+  },
+  "aiChatSimulator.header.gauge.contextLabel": {
+    "message": "Context"
+  },
+  "aiChatSimulator.header.gauge.contextAriaLabel": {
+    "message": "Context in this chat"
+  },
+  "aiChatSimulator.header.gauge.autoCompact": {
+    "message": "Auto compact"
+  },
+  "aiChatSimulator.contextChart.column": {
+    "message": "{label}: reread {tokens} tokens"
+  },
+  "aiChatSimulator.messageList.summarizingBody": {
+    "message": "Rereading the chat so far and turning it into a summary."
   }
 }

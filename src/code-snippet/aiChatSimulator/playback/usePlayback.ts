@@ -31,6 +31,8 @@ export interface Playback {
   tokensOf: (tabId: string) => number;
   /** True while the AI writes a reply in the chat on screen. */
   typing: boolean;
+  /** True while the app summarizes the chat on screen. */
+  summarizing: boolean;
   action: ReaderAction | undefined;
   /** Chats that wait for an approval the reader has not answered. */
   waitingTabIds: string[];
@@ -220,6 +222,7 @@ export const usePlayback = ({ tabs, steps, inbox }: Scenario): Playback => {
     shownSteps,
     tokensOf: (tabId) => contextTokens(stepsIn(tabId)),
     typing: playing && next?.kind === 'assistant' && tabOf(next) === activeTabId,
+    summarizing: playing && next?.kind === 'summary' && tabOf(next) === activeTabId,
     action,
     waitingTabIds,
     workingTabIds,

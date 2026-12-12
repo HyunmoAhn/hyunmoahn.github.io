@@ -8,7 +8,17 @@ export const MAIL_READ_MS = 220;
 const AFTER_READING_MS = 900;
 /** How long the AI cursor takes to reach a button on the web page, click it and show the result. */
 const AI_PRESS_MS = 1300;
-const AUTO_DELAY_MS = { tool: 900, skip: 700, instructions: 600 } as const;
+/**
+ * A summary waits this long, with the app showing that it summarizes, before it shows up. It is
+ * longer than a reply on purpose: the reader should notice that the chat is being rewritten.
+ */
+export const SUMMARY_DELAY_MS = 3200;
+const AUTO_DELAY_MS = {
+  tool: 900,
+  skip: 700,
+  instructions: 600,
+  summary: SUMMARY_DELAY_MS,
+} as const;
 
 export type ApprovalToolStep = ToolStep & { approval: NonNullable<ToolStep['approval']> };
 
@@ -96,7 +106,10 @@ export const pastedItems = (step: Step) => {
 };
 
 /** What the message box holds before the reader sends a reader step. */
-export const commandText = (step: SendStep) => (step.kind === 'user' ? step.text : '/compact');
+export const commandText = (step: SendStep) => {
+  if (step.kind === 'user') return step.text;
+  return step.instruction ? `/compact ${step.instruction}` : '/compact';
+};
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -140,10 +153,10 @@ export const initialRevealedCount = (steps: Step[]) => {
   return needsApproval(first) && !isReaderStep(first) ? firstStop + 1 : firstStop;
 };
 
-/** Tokens the AI rereads in one chat. A compact replaces everything before it. */
+/** Tokens the AI rereads in one chat. A summary replaces everything before it. */
 export const contextTokens = (chatSteps: Step[]) => {
-  const lastCompact = chatSteps.map((step) => step.kind).lastIndexOf('compact');
-  return chatSteps.slice(Math.max(lastCompact, 0)).reduce((sum, step) => sum + step.tokens, 0);
+  const lastSummary = chatSteps.map((step) => step.kind).lastIndexOf('summary');
+  return chatSteps.slice(Math.max(lastSummary, 0)).reduce((sum, step) => sum + step.tokens, 0);
 };
 
 /**

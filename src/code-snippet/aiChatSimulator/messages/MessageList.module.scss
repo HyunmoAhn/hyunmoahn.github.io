@@ -13,6 +13,81 @@
   color: var(--chat-muted);
 }
 
+/*
+ * The app summarizing the chat before the summary card shows up. It spans the chat and fills a bar
+ * over the time it takes, so the wait reads as the app rewriting the chat, not as a slow reply.
+ */
+.summarizing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+  padding: 12px 14px;
+  border: 1px dashed var(--chat-amber);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--chat-amber) 8%, transparent);
+}
+
+.summarizingTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.summarizingBody {
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 13px;
+}
+
+.progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--chat-amber) 20%, transparent);
+
+  span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--chat-amber);
+    transform-origin: left;
+    animation: summary-progress var(--summary-ms, 3s) ease-out forwards;
+  }
+}
+
+.spinner {
+  flex: none;
+  color: var(--chat-amber);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes summary-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .progress span {
+    animation: none;
+  }
+}
+
 @container (max-width: 520px) {
   .list {
     height: 360px;

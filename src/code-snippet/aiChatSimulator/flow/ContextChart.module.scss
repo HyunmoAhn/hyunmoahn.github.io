@@ -1,0 +1,141 @@
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 26px;
+  font-size: 14px;
+}
+
+/* The top of the plot is the context limit. */
+.plot {
+  position: relative;
+  height: 130px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.bars {
+  display: grid;
+  align-items: end;
+  gap: 3px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  position: relative;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--ifm-font-color-base) 22%, transparent);
+}
+
+.app {
+  background: var(--chat-amber);
+}
+
+.me {
+  background: var(--chat-green);
+}
+
+.bad {
+  background: var(--chat-red);
+}
+
+/* The step that found no room left: filled to the limit and hatched. */
+.full {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--chat-red) 0 4px,
+    color-mix(in srgb, var(--chat-red) 25%, transparent) 4px 8px
+  );
+}
+
+.mark {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.markEnd {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.line {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.auto {
+  border-top: 2px dashed var(--chat-muted);
+}
+
+.limit {
+  border-top: 2px solid var(--chat-muted);
+}
+
+.lineLabel {
+  position: absolute;
+  top: -18px;
+  right: 0;
+  color: var(--chat-muted);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* The limit's name sits on the left, away from a full bar's tag at the right end. */
+.limit .lineLabel {
+  right: auto;
+  left: 0;
+}
+
+.groups {
+  display: grid;
+  gap: 3px;
+}
+
+.counts {
+  margin-top: 8px;
+}
+
+.usedSwatch {
+  background: color-mix(in srgb, var(--ifm-font-color-base) 22%, transparent);
+}
+
+.limitSwatch {
+  background: linear-gradient(var(--chat-muted), var(--chat-muted)) center / 100% 2px no-repeat;
+}
+
+.autoSwatch {
+  border: 2px dashed var(--chat-muted);
+  background: transparent;
+}
+
+@container (max-width: 480px) {
+  .plot {
+    height: 110px;
+  }
+
+  .bars {
+    gap: 2px;
+  }
+}

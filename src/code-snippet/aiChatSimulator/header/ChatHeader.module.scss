@@ -15,8 +15,17 @@
   white-space: nowrap;
 }
 
-.track {
+/* With an auto compact line, its name hangs under the track. */
+.withLine {
+  padding-bottom: 20px;
+}
+
+.trackWrap {
+  position: relative;
   flex: 1;
+}
+
+.track {
   height: 8px;
   border-radius: 4px;
   background: var(--ifm-color-emphasis-200);
@@ -47,4 +56,24 @@
   min-width: 72px;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Where the app compacts on its own. */
+.line {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ifm-font-color-base);
+  opacity: 0.7;
+}
+
+.lineLabel {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  white-space: nowrap;
 }

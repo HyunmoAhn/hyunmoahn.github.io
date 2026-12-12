@@ -129,14 +129,32 @@ export interface ToolStep extends BaseStep {
 }
 
 /**
- * The reader sends `/compact`, and the conversation so far is replaced by a summary.
- * `tokens` is the summary's size.
+ * The reader sends `/compact`. The message itself adds nothing to the context; the summary that
+ * follows it is a `SummaryStep`.
  */
 export interface CompactStep extends BaseStep {
   kind: 'compact';
+  /** What the reader asks the summary to keep, written after `/compact`. */
+  instruction?: string;
+}
+
+/**
+ * The app replaces the conversation so far with a summary, on its own once the context reaches
+ * `autoCompactAt` or after the reader's `/compact`. It plays without a click, after a short wait
+ * that shows the app summarizing. `tokens` is the summary's size, and the context counts from here.
+ */
+export interface SummaryStep extends BaseStep {
+  kind: 'summary';
+  /** app: the app compacted on its own. me: the reader asked for it with `/compact`. */
+  by: 'app' | 'me';
+  /** What the summary keeps. */
   kept: string[];
-  /** Details the summary dropped, shown struck through. */
-  lost: string[];
+  /** Things the summary dropped that the work still needed, struck through in red. */
+  lost?: string[];
+  /** Things the summary shortened that the work no longer needs, struck through in gray. */
+  dropped?: string[];
+  /** What the AI was in the middle of when the app compacted, one line. */
+  during?: string;
 }
 
 /** An instruction file (AGENTS.md, CLAUDE.md, custom instructions) read at the start of a chat. */
@@ -244,6 +262,7 @@ export type Step =
   | SkipStep
   | ToolStep
   | CompactStep
+  | SummaryStep
   | InstructionsStep
   | CopyStep
   | PasteStep
@@ -258,6 +277,19 @@ export interface Scenario {
   steps: Step[];
   /** Tokens at which the context gauge is full. */
   contextLimit: number;
+  /**
+   * Share of `contextLimit` at which the app compacts on its own, drawn as a line on the context
+   * gauge. The scenario still places the `SummaryStep` itself; the line only shows where it falls.
+   */
+  autoCompactAt?: number;
+  /**
+   * Names the gauge "컨텍스트" instead of "대화 분량", for a post that has explained the word.
+   */
+  gaugeLabel?: 'context';
+  /**
+   * reread: each reply also shows how much the AI reread before writing it, next to its latency.
+   */
+  replyMeta?: 'reread';
   /**
    * What the bar over the chat counts. Defaults to the context gauge. With approvals it counts the
    * approvals the reader pressed and the actions that ran without one, and the chat list shows which
@@ -515,4 +547,87 @@ export interface TaskBriefData {
   chats: { label: string; task: string | string[] }[];
   /** One line under the cards. */
   note?: string;
+}
+
+/** One thing the AI did in ContextChart: a tool call, a reply or a summary. */
+export interface ContextColumn {
+  /** Tokens the AI reread right before doing it. */
+  used: number;
+  /** What it was, for the tooltip and screen readers, e.g. "1번 읽기". */
+  label: string;
+  /** A summary: by the app on its own, or after the reader's `/compact`. */
+  compact?: 'app' | 'me';
+  /** A reply that went against what was agreed earlier. */
+  bad?: boolean;
+  /** The context had no room left for what this step read, so the work stopped here. */
+  full?: boolean;
+}
+
+/** One chat in ContextChart. */
+export interface ContextChartRow {
+  title: string;
+  tone: 'good' | 'bad';
+  /** The outcome in a few words, tagged next to the title. */
+  verdict: string;
+  columns: ContextColumn[];
+  /** Brackets under the columns: a label over the columns from `first` to `last` (by index, inclusive). */
+  groups: { first: number; last: number; label: string }[];
+  counts: { label: string; value: string }[];
+}
+
+/**
+ * How much the AI reread before each thing it did in one or more chats, one column each. The top
+ * of the plot is the context limit.
+ */
+export interface ContextChartData {
+  contextLimit: number;
+  /** Draws the auto compact line at this share of the limit. Leave out to draw the limit instead. */
+  autoCompactAt?: number;
+  rows: ContextChartRow[];
+  legend: {
+    used: string;
+    /** The line: the limit, or the auto compact line. */
+    line: string;
+    app?: string;
+    me?: string;
+    /** Short tags over the summary bars, e.g. "자동" and "내가". */
+    appMark?: string;
+    meMark?: string;
+    bad?: string;
+    full?: string;
+  };
+  note?: string;
+}
+
+/** One thing in a WorkUnits column: a request from the reader, or something the AI did. */
+export interface WorkUnitStep {
+  by: 'me' | 'ai';
+  text: string;
+}
+
+/** A line across a WorkUnits column where the app compacted on its own. */
+export interface WorkUnitAutoCompact {
+  autoCompact: string;
+}
+
+/** One piece of work in WorkUnits, with what it leaves for the next one. */
+export interface WorkUnit {
+  title: string;
+  steps: (WorkUnitStep | WorkUnitAutoCompact)[];
+  /**
+   * Lists under the steps. keep: what the next piece of work needs, checked. drop: what it no
+   * longer needs, struck through. plain: anything else.
+   */
+  sections: { label: string; tone: 'keep' | 'drop' | 'plain'; items: string[] }[];
+}
+
+/**
+ * A long job split into two pieces of work, with the place between them where the reader compacts
+ * and, inside the second piece, the place where the app compacted on its own.
+ */
+export interface WorkUnitsData {
+  legend: { me: string; ai: string; gate: string; auto: string };
+  units: [WorkUnit, WorkUnit];
+  /** The place between the two pieces of work. */
+  gate: { title: string; note: string; command: string };
 }

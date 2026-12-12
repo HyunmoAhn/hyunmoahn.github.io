@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { AssistantStep, Segment } from '../types';
 import { Chip, CueButton } from '../ui';
+import { formatTokens } from '../shared/format';
 import motion from '../shared/motion.module.scss';
 import bubble from './Bubble.module.scss';
 import style from './AssistantMessage.module.scss';
@@ -40,10 +41,12 @@ interface AssistantMessageProps {
   step: AssistantStep;
   /** The code block the reader should copy next, by file name, and what copying does. */
   copy?: { block: string; onCopy: () => void };
+  /** Tokens the AI reread before writing the reply, shown next to its latency. */
+  reread?: number;
 }
 
 /** An AI reply, with what went wrong marked in the text and summed up in badges under it. */
-export const AssistantMessage = ({ step, copy }: AssistantMessageProps) => (
+export const AssistantMessage = ({ step, copy, reread }: AssistantMessageProps) => (
   <div className={clsx(style.group, motion.enter)}>
     <div className={clsx(bubble.bubble, bubble.assistant)}>
       {step.content.map((segment, i) => (
@@ -82,13 +85,22 @@ export const AssistantMessage = ({ step, copy }: AssistantMessageProps) => (
         );
       })}
     </div>
-    {(step.latency !== undefined || step.checks || step.issues) && (
+    {(step.latency !== undefined || reread !== undefined || step.checks || step.issues) && (
       <div className={style.meta}>
         {step.latency !== undefined && (
           <span className={clsx(style.latency, step.latency >= 5 && style.slow)}>
             {translate(
               { id: 'aiChatSimulator.message.latency', message: '응답 {seconds}초' },
               { seconds: step.latency.toFixed(1) },
+            )}
+          </span>
+        )}
+        {reread !== undefined && (
+          <span className={style.latency}>
+            {step.latency !== undefined && <span aria-hidden="true">· </span>}
+            {translate(
+              { id: 'aiChatSimulator.message.reread', message: '다시 읽은 양 {tokens} 토큰' },
+              { tokens: formatTokens(reread) },
             )}
           </span>
         )}

@@ -52,8 +52,10 @@ export const showcase: Scenario = {
       tokens: 20000,
       text: '보고서를 고치며 대화가 25번 더 오갔다',
     },
+    { kind: 'compact', tokens: 0 },
     {
-      kind: 'compact',
+      kind: 'summary',
+      by: 'me',
       tokens: 1500,
       kept: ['12월 1주 주간 보고 작성 중', '매출 3.1억, 전주 대비 4% 증가'],
       lost: ['표는 3열을 넘기지 않는다 (대화 중에 다시 강조한 내용)'],

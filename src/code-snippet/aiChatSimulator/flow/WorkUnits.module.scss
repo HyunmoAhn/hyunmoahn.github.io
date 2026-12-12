@@ -1,0 +1,168 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.55fr) minmax(0, 1.2fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* Where the app compacted on its own: a dashed line across the column with its name. */
+.autoCompact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &::before,
+  &::after {
+    flex: 1;
+    min-width: 12px;
+    border-top: 2px dashed var(--chat-amber);
+    content: '';
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--chat-border);
+  font-size: 12px;
+}
+
+.label {
+  color: var(--chat-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keep {
+  font-size: 12px;
+}
+
+.drop {
+  color: var(--chat-muted);
+  text-decoration: line-through;
+}
+
+.plain {
+  line-height: 1.45;
+}
+
+/* The place between the two pieces of work. */
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.arrow {
+  color: var(--chat-green);
+}
+
+.gateTitle {
+  color: var(--chat-green);
+  font-size: 13px;
+}
+
+.gateNote {
+  color: var(--chat-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.command {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--chat-surface);
+  font-size: 11px;
+  word-break: keep-all;
+}
+
+.meSwatch {
+  border: 1px solid var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+}
+
+.aiSwatch {
+  border: 1px solid var(--chat-border);
+  background: var(--chat-surface);
+}
+
+.gateSwatch {
+  border: 2px solid var(--chat-green);
+}
+
+.autoSwatch {
+  background: linear-gradient(var(--chat-amber), var(--chat-amber)) center / 100% 2px no-repeat;
+}
+
+@container (max-width: 560px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .arrow {
+    transform: rotate(90deg);
+  }
+}

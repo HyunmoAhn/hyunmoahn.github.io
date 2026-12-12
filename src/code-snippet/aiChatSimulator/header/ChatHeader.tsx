@@ -7,6 +7,10 @@ import style from './ChatHeader.module.scss';
 interface ChatHeaderProps {
   usedTokens: number;
   contextLimit: number;
+  /** Share of the limit at which the app compacts on its own, drawn as a line on the gauge. */
+  autoCompactAt?: number;
+  /** context names the gauge "컨텍스트", for a post that has explained the word. */
+  label?: 'context';
 }
 
 interface ApprovalHeaderProps {
@@ -55,31 +59,64 @@ const gaugeLevel = (ratio: number) => {
   return style.safe;
 };
 
+const gaugeLabel = (label: ChatHeaderProps['label']) =>
+  label === 'context'
+    ? translate({ id: 'aiChatSimulator.header.gauge.contextLabel', message: '컨텍스트' })
+    : translate({ id: 'aiChatSimulator.header.gauge.label', message: '대화 분량' });
+
+const gaugeAriaLabel = (label: ChatHeaderProps['label']) =>
+  label === 'context'
+    ? translate({
+        id: 'aiChatSimulator.header.gauge.contextAriaLabel',
+        message: '이 채팅의 컨텍스트',
+      })
+    : translate({
+        id: 'aiChatSimulator.header.gauge.ariaLabel',
+        message: '이 채팅에 쌓인 대화 분량',
+      });
+
 /** How much of the conversation the AI has to reread in the chat on screen. */
-export const ChatHeader = ({ usedTokens, contextLimit }: ChatHeaderProps) => {
+export const ChatHeader = ({ usedTokens, contextLimit, autoCompactAt, label }: ChatHeaderProps) => {
   const ratio = Math.min(usedTokens / contextLimit, 1);
+  const autoCompactLabel = translate({
+    id: 'aiChatSimulator.header.gauge.autoCompact',
+    message: '자동 compact',
+  });
 
   return (
-    <div className={style.header}>
+    <div className={clsx(style.header, autoCompactAt !== undefined && style.withLine)}>
       <div className={style.gauge}>
-        <span className={style.label}>
-          {translate({ id: 'aiChatSimulator.header.gauge.label', message: '대화 분량' })}
-        </span>
-        <div
-          className={style.track}
-          role="meter"
-          aria-label={translate({
-            id: 'aiChatSimulator.header.gauge.ariaLabel',
-            message: '이 채팅에 쌓인 대화 분량',
-          })}
-          aria-valuemin={0}
-          aria-valuemax={contextLimit}
-          aria-valuenow={usedTokens}
-        >
+        <span className={style.label}>{gaugeLabel(label)}</span>
+        <div className={style.trackWrap}>
           <div
-            className={clsx(style.fill, gaugeLevel(ratio))}
-            style={{ width: `${ratio * 100}%` }}
-          />
+            className={style.track}
+            role="meter"
+            aria-label={gaugeAriaLabel(label)}
+            aria-valuemin={0}
+            aria-valuemax={contextLimit}
+            aria-valuenow={Math.min(usedTokens, contextLimit)}
+          >
+            <div
+              className={clsx(style.fill, gaugeLevel(ratio))}
+              style={{ width: `${ratio * 100}%` }}
+            />
+          </div>
+          {autoCompactAt !== undefined && (
+            <>
+              <span
+                className={style.line}
+                style={{ left: `${autoCompactAt * 100}%` }}
+                aria-hidden="true"
+              />
+              <span
+                className={style.lineLabel}
+                style={{ left: `${autoCompactAt * 100}%` }}
+                aria-hidden="true"
+              >
+                {autoCompactLabel}
+              </span>
+            </>
+          )}
         </div>
         <span className={style.value}>
           {translate(

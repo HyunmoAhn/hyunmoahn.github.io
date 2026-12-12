@@ -9,6 +9,7 @@ import { MessageList } from './messages/MessageList';
 import { PagePane } from './page/PagePane';
 import {
   connectedServices,
+  contextTokens,
   currentMode,
   isFileStep,
   pageProgress,
@@ -87,6 +88,8 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
       <ChatHeader
         usedTokens={playback.tokensOf(activeTab.id)}
         contextLimit={scenario.contextLimit}
+        autoCompactAt={scenario.autoCompactAt}
+        label={scenario.gaugeLabel}
       />
     );
   };
@@ -104,6 +107,16 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
   const copy =
     copyBlock && copyFrom
       ? { index: copyFrom.index, block: copyBlock, onCopy: playback.send }
+      : undefined;
+
+  // What the AI reread before each reply in the chat on screen, when the scenario shows it.
+  const rereadOf =
+    scenario.replyMeta === 'reread'
+      ? (index: number) => {
+          const position = playback.activeSteps.findIndex((shown) => shown.index === index);
+          if (position === -1) return undefined;
+          return contextTokens(playback.activeSteps.slice(0, position).map(({ step }) => step));
+        }
       : undefined;
 
   const titleBar = (
@@ -125,6 +138,8 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
           playback.typing || (countsApprovals && playback.workingTabIds.includes(activeTab.id))
         }
         copy={copy}
+        summarizing={playback.summarizing}
+        rereadOf={rereadOf}
       />
       <Composer
         action={action}

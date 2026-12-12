@@ -6,7 +6,7 @@ import { Step } from '../types';
 import motion from '../shared/motion.module.scss';
 import { AssistantMessage } from './AssistantMessage';
 import bubble from './Bubble.module.scss';
-import { CompactCard } from './cards/CompactCard';
+import { CompactCommand, SummaryCard } from './cards/CompactCard';
 import { ConnectCard } from './cards/ConnectCard';
 import { InstructionsCard } from './cards/InstructionsCard';
 import { ToolCard } from './cards/ToolCard';
@@ -16,10 +16,12 @@ interface MessageProps {
   step: Step;
   approval?: ShownStep['approval'];
   copy?: { block: string; onCopy: () => void };
+  /** Tokens the AI reread before a reply, shown under it. */
+  reread?: number;
 }
 
 /** Renders one scenario step the way the chat shows it. */
-export const Message = ({ step, approval, copy }: MessageProps) => {
+export const Message = ({ step, approval, copy, reread }: MessageProps) => {
   switch (step.kind) {
     case 'user':
       return (
@@ -34,13 +36,15 @@ export const Message = ({ step, approval, copy }: MessageProps) => {
         </div>
       );
     case 'assistant':
-      return <AssistantMessage step={step} copy={copy} />;
+      return <AssistantMessage step={step} copy={copy} reread={reread} />;
     case 'skip':
       return <div className={clsx(style.skip, motion.enter)}>… {step.text} …</div>;
     case 'tool':
       return <ToolCard step={step} approval={approval} />;
     case 'compact':
-      return <CompactCard step={step} />;
+      return <CompactCommand step={step} />;
+    case 'summary':
+      return <SummaryCard step={step} />;
     case 'instructions':
       return <InstructionsCard step={step} />;
     case 'connect':

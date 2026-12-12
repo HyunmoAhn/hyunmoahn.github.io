@@ -1,5 +1,22 @@
-/* A detail the summary dropped. */
+/* The name over each list in the summary card. */
+.label {
+  margin-top: 8px;
+  color: var(--chat-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.label + ul {
+  margin-top: 2px;
+}
+
+/* Something the summary dropped that the work still needed. */
 .lost {
   color: var(--chat-red);
+  text-decoration: line-through;
+}
+
+/* Something the summary shortened that the work no longer needs. */
+.dropped {
   text-decoration: line-through;
 }
