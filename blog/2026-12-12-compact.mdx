@@ -1,0 +1,224 @@
+---
+slug: compact
+title: '앱이 알아서 요약하는데 왜 compact를 내가 직접 할까'
+title_meta: '앱이 알아서 요약하는데 왜 compact를 내가 직접 할까 - AI에게 일 잘 시키기'
+description: 한 채팅에서 긴 일을 이어 가면 답이 늦어지고, 앞에서 정한 것을 놓치기도 합니다. 컨텍스트가 차면 무슨 일이 생기는지, 자동 compact에 맡길 때와 일이 일단락될 때 내가 compact를 할 때 무엇이 달라지는지 비교합니다.
+keywords:
+  - ai
+  - ai agent
+  - compact
+  - context
+date: 2026-12-12T13:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+draft: true
+---
+
+import {
+  ChatSimulator,
+  ContextChart,
+  SeriesList,
+  TaskBrief,
+  WorkUnits,
+  compactAuto,
+  compactBrief,
+  compactChart,
+  compactFill,
+  compactManual,
+  compactUnits,
+} from '@site/src/code-snippet/aiChatSimulator/index.tsx';
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx';
+import { Figure } from '@site/src/components/common/Figure/index.tsx';
+
+export const refs = {
+  contextWindows: {
+    title: 'Context windows',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows',
+    note: 'Claude 개발자 문서',
+  },
+  bestPractices: {
+    title: 'Best practices for Claude Code',
+    url: 'https://code.claude.com/docs/en/best-practices',
+    note: 'Claude Code 문서',
+  },
+  usageLimits: {
+    title: 'How do usage and length limits work?',
+    url: 'https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work',
+    note: 'Claude 도움말',
+  },
+  latency: {
+    title: 'Latency optimization',
+    url: 'https://developers.openai.com/api/docs/guides/latency-optimization',
+    note: 'OpenAI API 문서',
+  },
+  contextEngineering: {
+    title: 'Effective context engineering for AI agents',
+    url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents',
+    note: 'Anthropic',
+  },
+  contextWindowFull: {
+    title: 'Why does ChatGPT say “Context window full” or “Chat memory full”?',
+    url: 'https://help.openai.com/en/articles/20001639',
+    note: 'OpenAI 도움말',
+  },
+  paidContext: {
+    title: 'How large is the context window on paid Claude plans?',
+    url: 'https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans',
+    note: 'Claude 도움말',
+  },
+  promptCaching: {
+    title: 'How Claude Code uses prompt caching',
+    url: 'https://code.claude.com/docs/en/prompt-caching',
+    note: 'Claude Code 문서',
+  },
+  howItWorks: {
+    title: 'How Claude Code works',
+    url: 'https://code.claude.com/docs/en/how-claude-code-works',
+    note: 'Claude Code 문서',
+  },
+  copilotContext: {
+    title: 'Managing context in GitHub Copilot CLI',
+    url: 'https://docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management',
+    note: 'GitHub 문서',
+  },
+  compactionFriendly: {
+    title: 'Benchmarks Are Surprisingly Compaction-Friendly',
+    url: 'https://arxiv.org/html/2610.31778v2',
+    note: 'arXiv 프리프린트, 동료 심사 전',
+  },
+  costs: {
+    title: 'Manage costs effectively',
+    url: 'https://code.claude.com/docs/en/costs',
+    note: 'Claude Code 문서',
+  },
+};
+
+## Introduction
+
+AI에게 일을 계속해서 시키다 보면, 점점 답이 늦어지고 어느 순간 멍청해진 것 같은 순간이 있습니다. 왜 갑자기 그런 걸까? 생각하면서도 새롭게 채팅을 치기엔 다시 알려줄 게 너무 많습니다.
+
+왜 이런 일이 일어나는가 하면, 대화가 길어질수록 AI가 읽어야 하는 양이 많아지는 게 대부분입니다.
+
+따라서, 작업 단위 단위마다 compact를 자주 수행하는 습관을 들이면 좋습니다.
+compact는 지금까지의 대화를 한번 요약하는 것입니다. 앱이 알아서 요약해 주기도 하는데, 왜 이 일을 내가 하라는 걸까요?
+
+:::note[Question]
+
+compact는 왜 해야 할까? 그리고 AI가 알아서 요약하는데, 내가 직접 compact를 해야 할까?
+
+:::
+
+<!--truncate-->
+
+{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts에 글을 더하면 위아래에 같이 나온다. */}
+
+<SeriesList boxed />
+
+## 컨텍스트가 차 가면
+
+AI가 읽는 정보들을 컨텍스트(context)라고 부릅니다. 내 메시지와 AI의 응답뿐 아니라 AI가 읽은 파일 내용도 들어가고<Cite to={refs.contextWindows} />, 그 양은 토큰(AI가 읽고 쓰는 글의 양을 세는 단위)으로 셉니다.
+
+이번에 AI에게 시킬 일은 10월 회의록 10개를 정리하는 일입니다. 먼저 1번 회의록에서 형식을 정하고, 나머지 9개에 같은 형식을 넣습니다.
+
+<TaskBrief data={compactBrief} />
+
+이 일을 compact 없이 한 채팅에서 이어 가면, AI가 한 번 일할 때마다 다시 읽는 양이 어떻게 바뀌는지 봅시다.
+
+<Figure index={1} title="compact 없이 이어 갈 때 AI가 다시 읽는 양" align="stretch">
+  <ContextChart data={compactFill} />
+</Figure>
+
+AI는 한 번 응답할 때마다 지금까지의 대화를 다시 읽습니다<Cite to={refs.bestPractices} />. 그래서 대화가 길어질수록 읽는 양이 늘어서 사용 한도를 더 쓰고<Cite to={refs.usageLimits} />, 답도 늦어질 수 있습니다<Cite to={refs.latency} />.
+다만 앱에 따라서는 AI가 이미 읽은 앞부분을 저장해 두었다가 꺼내 쓰기 때문에, 길어진 만큼 선형적으로 느려지는 건 아닙니다.
+
+속도나 비용뿐 아니라 읽는 양이 많아지면 AI가 정확하게 답을 할 확률도 떨어집니다. Anthropic은 컨텍스트가 길어질수록 모델의 정확도가 떨어진다고 합니다. 이는 다른 모델도 마찬가지입니다<Cite to={refs.contextEngineering} />.
+
+앱은 결국 컨텍스트가 가득 차서, 그 채팅에서는 일을 더 이어 갈 수 없습니다<Cite to={refs.contextWindowFull} />.
+
+## 자동 compact에 맡기면
+
+그러면 컨텍스트가 얼마나 찼는지 하나하나 신경 써야 할까요? 대부분 앱은 컨텍스트가 가득 차기 전에 대화를 알아서 요약해서 이어 갑니다<Cite to={refs.paidContext} />. 이것을 자동 compact라고 부릅니다.
+
+같은 일을 자동 compact가 있는 앱에서 해 봅시다. 빛나는 버튼을 따라 누르면서 채팅 위 막대가 어떻게 바뀌는지 같이 살펴봅시다.
+
+<Figure index={2} title="자동 compact에 맡기기" align="stretch">
+  <ChatSimulator scenario={compactAuto} />
+</Figure>
+
+컨텍스트가 자동 compact에 닿자, AI가 일하는 도중인데도 앱이 대화를 요약했습니다. 그래서 AI는 끝까지 일했지만 요약에 포함되지 않은 정보를 잃었고 정확한 답을 내지 못했습니다.
+그래서 내가 compact를 하는 게 중요할 때가 있습니다.
+
+## 일이 일단락될 때 내가 compact를 하면
+
+이번에는 형식을 정한 뒤, 나머지를 맡기기 전에 compact를 해 봅시다.
+
+<Figure index={3} title="일이 일단락될 때 compact를 하기" align="stretch">
+  <ChatSimulator scenario={compactManual} />
+</Figure>
+
+일이 일단락된 자리에서 compact를 했더니, 요약에 정한 것과 다음 할 일이 남았고 다 읽은 안내 문서처럼 더는 필요 없는 것만 줄었습니다. 그 뒤로 AI는 정한 대로 끝까지 했고, 컨텍스트는 선에 닿지 않았습니다.
+
+## 왜 달라질까
+
+두 시나리오를 비교해봅시다.
+
+<Figure index={4} title="자동 compact에 맡길 때와 내가 compact를 할 때의 컨텍스트" align="stretch">
+  <ContextChart data={compactChart} />
+</Figure>
+
+여기서 핵심은 compact가 일어난 때입니다. 앱마다 기준은 다르지만, 앱은 일이 어디까지 왔는지가 아니라 컨텍스트가 앱이 정해 둔 크기에 닿았는지를 보고 compact를 하기 때문에 한창 일하는 도중에도 compact가 일어날 수 있습니다<Cite to={refs.paidContext} />.
+
+또한 내가 compact를 한 쪽은 다음 일에 필요 없는 것을 덜어 내서, 다음 일을 하는 동안 AI가 다시 읽는 양이 줄었습니다.
+
+요약은 원래 정보를 잃는 작업이라 세부적인 건 빠질 수 있습니다. Claude Code 문서도 요청은 남지만 대화 초반의 자세한 지시는 빠질 수 있다고 합니다<Cite to={refs.howItWorks} />.
+Figure 2에서 작업이 잘못 진행된 것도 이런 원리라고 볼 수 있습니다.
+대화 중에 정한 것이 요약에서 빠지면, AI는 의도와 다른 방향으로 작업을 수행합니다<Cite to={refs.copilotContext} />.
+
+코딩 에이전트를 다룬 연구에서도 실제 대화에서 사용자가 말한 제약 일부가 요약에서 빠졌습니다<Cite to={refs.compactionFriendly} />. 늘 이런 일이 생기는 건 아니지만, 생기면 내가 같은 말을 다시 해야 합니다.
+
+## 언제 compact를 할까
+
+**일이 일단락됐을 때 합니다.** 다음 일이 앞에서 한 일의 결과를 이어받는다면, 단계가 끝났을 때 compact를 하는 게 좋습니다. 일의 단위는 결과물 하나가 끝나는 곳입니다. Claude Code 문서도 일과 일 사이에 compact를 하라고 권합니다<Cite to={refs.promptCaching} />.
+
+<Figure index={5} title="회의록 정리를 일의 단위로 나눈 것과 compact를 할 자리" align="stretch">
+  <WorkUnits data={compactUnits} />
+</Figure>
+
+1번 일이 끝나면 정한 형식과 규칙만 넘기면 되고, 안내 문서 원문이나 고친 과정은 더는 필요 없습니다.
+
+다음 일이 무엇이냐에 따라 할 일이 다릅니다.
+
+| 이럴 때                                          | 이렇게 합니다                        |
+| ------------------------------------------------ | ------------------------------------ |
+| 한 일이 끝났고, 다음 일이 그 결과를 이어받습니다 | compact를 합니다                     |
+| 다음 일이 앞의 일과 관계없습니다                 | compact를 하지 않고 새 채팅을 엽니다 |
+
+compact를 할 때도 AI가 요약할 대화를 한 번 다 읽기 때문에, 컨텍스트가 클수록 compact 자체에도 사용 한도를 많이 씁니다<Cite to={refs.costs} />.
+
+compact를 해도 요약에서 빠지는 게 있을 수 있으니, compact를 한 뒤 첫 응답에서 정한 것을 지키는지 한 번 확인해 보세요.
+
+## 정리
+
+- 컨텍스트에는 내 메시지뿐 아니라 AI가 읽은 파일도 쌓이고, 길어질수록 AI가 답할 때마다 다시 읽는 양이 늘어서 사용 한도를 더 쓰고 답이 늦어지거나 정확도가 떨어질 수 있습니다.
+- 자동 compact는 일하는 도중에도 일어나고, 그때 대화 중에 정한 것이 요약에서 빠질 수 있습니다.
+- 일이 일단락됐을 때 compact를 하면, 다음 일을 적은 컨텍스트에서 시작합니다.
+
+한 채팅에서 긴 일을 시킨다면, 일이 일단락될 때마다 compact를 해 보세요.
+
+:::tip[Answer]
+
+컨텍스트가 길어지면 AI가 답할 때마다 다시 읽는 양이 늘어서 사용 한도를 더 쓰고, 답이 늦어지거나 정확도가 떨어질 수 있습니다.
+
+앱이 가득 차기 전에 자동 compact를 하기도 하지만, 자동 compact는 일의 단위를 이해하고 수행하는 게 아니라 컨텍스트가 앱이 정해 둔 크기를 보고 수행합니다. 그래서 작업 도중에 갑자기 요약되면 작업 방향을 잃어버려서 AI가 그와 다른 방향으로 일할 수 있습니다.
+
+일이 일단락됐을 때 직접 compact를 하면, 일하는 도중에 요약되는 일을 피하고 다음 일을 하는 동안 AI가 다시 읽는 양도 줄어듭니다.
+
+:::
+
+## 시리즈 글
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />

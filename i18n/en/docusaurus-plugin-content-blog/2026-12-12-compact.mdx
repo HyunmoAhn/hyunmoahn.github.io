@@ -1,0 +1,212 @@
+---
+slug: compact
+title: "Why Compact the Chat Yourself When the App Does It for You"
+title_meta: "Why Compact the Chat Yourself When the App Does It for You - Putting AI to Work"
+description: When one chat carries a long piece of work, replies slow down and the AI can lose track of what was agreed earlier. This post shows what happens as the context fills, and compares leaving it to auto compact with compacting yourself between tasks.
+keywords:
+  - ai
+  - ai agent
+  - compact
+  - context
+date: 2026-12-12T13:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+draft: true
+---
+import { ChatSimulator, ContextChart, SeriesList, TaskBrief, WorkUnits, compactAutoEn, compactBriefEn, compactChartEn, compactFillEn, compactManualEn, compactUnitsEn } from '@site/src/code-snippet/aiChatSimulator/index.tsx'
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx'
+import { Figure } from '@site/src/components/common/Figure/index.tsx'
+
+export const refs = {
+  contextWindows: {
+    title: 'Context windows',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows',
+    note: 'Claude developer docs',
+  },
+  bestPractices: {
+    title: 'Best practices for Claude Code',
+    url: 'https://code.claude.com/docs/en/best-practices',
+    note: 'Claude Code docs',
+  },
+  usageLimits: {
+    title: 'How do usage and length limits work?',
+    url: 'https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work',
+    note: 'Claude Help Center',
+  },
+  latency: {
+    title: 'Latency optimization',
+    url: 'https://developers.openai.com/api/docs/guides/latency-optimization',
+    note: 'OpenAI API docs',
+  },
+  contextEngineering: {
+    title: 'Effective context engineering for AI agents',
+    url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents',
+    note: 'Anthropic',
+  },
+  contextWindowFull: {
+    title: 'Why does ChatGPT say “Context window full” or “Chat memory full”?',
+    url: 'https://help.openai.com/en/articles/20001639',
+    note: 'OpenAI Help Center',
+  },
+  paidContext: {
+    title: 'How large is the context window on paid Claude plans?',
+    url: 'https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans',
+    note: 'Claude Help Center',
+  },
+  promptCaching: {
+    title: 'How Claude Code uses prompt caching',
+    url: 'https://code.claude.com/docs/en/prompt-caching',
+    note: 'Claude Code docs',
+  },
+  howItWorks: {
+    title: 'How Claude Code works',
+    url: 'https://code.claude.com/docs/en/how-claude-code-works',
+    note: 'Claude Code docs',
+  },
+  copilotContext: {
+    title: 'Managing context in GitHub Copilot CLI',
+    url: 'https://docs.github.com/en/copilot/concepts/agents/copilot-cli/context-management',
+    note: 'GitHub docs',
+  },
+  compactionFriendly: {
+    title: 'Benchmarks Are Surprisingly Compaction-Friendly',
+    url: 'https://arxiv.org/html/2610.31778v2',
+    note: 'arXiv preprint, not peer reviewed',
+  },
+  costs: {
+    title: 'Manage costs effectively',
+    url: 'https://code.claude.com/docs/en/costs',
+    note: 'Claude Code docs',
+  },
+}
+
+## Introduction
+
+As you keep giving an AI work, replies get slower, and at some point the AI seems to have gotten dumber. You wonder why it suddenly happens, but starting a new chat means telling it too much all over again.
+
+Most of the time, this happens because the longer the chat, the more the AI has to read.
+
+So it is a good habit to compact often, at each unit of work.
+Compact means summarizing the chat so far. The app sometimes summarizes on its own, so why are you told to do it yourself?
+
+:::note[Question]
+
+Why should you compact? And when the AI summarizes on its own, should you compact yourself?
+
+:::
+
+<!--truncate-->
+
+{/* The list comes from src/code-snippet/aiChatSimulator/series/series.ts. */}
+
+<SeriesList boxed />
+
+## As the context fills
+
+The information the AI reads is called the context. It holds not only your messages and the AI's replies but also the content of the files the AI read<Cite to={refs.contextWindows} />, and it is counted in tokens (the unit for how much text an AI reads and writes).
+
+The work this time is tidying up 10 October meeting notes. First you set a format on note 1, then add the same format to the other 9.
+
+<TaskBrief data={compactBriefEn} />
+
+Let's see how much the AI rereads each time it does something when this work goes on in one chat without compacting.
+
+<Figure index={1} title="What the AI rereads when the work goes on without compacting" align="stretch">
+  <ContextChart data={compactFillEn} />
+</Figure>
+
+Every time the AI replies, it rereads the chat so far<Cite to={refs.bestPractices} />. So the longer the chat, the more it reads, which uses more of your usage limit<Cite to={refs.usageLimits} />, and replies can get slower too<Cite to={refs.latency} />.
+Some apps, though, save the part the AI already read and reuse it, so replies do not slow down in proportion to the length of the chat.
+
+Besides speed and cost, the more the AI reads, the less likely it is to answer accurately. Anthropic says a model gets less accurate as the context grows, and other models are no different<Cite to={refs.contextEngineering} />.
+
+In the end the context fills up, and you cannot go on with the work in that chat<Cite to={refs.contextWindowFull} />.
+
+## Leaving it to auto compact
+
+So do you have to keep an eye on how full the context is? Most apps summarize the chat on their own before the context fills up, and carry on<Cite to={refs.paidContext} />. This is called auto compact.
+
+Let's do the same work in an app with auto compact. Follow the glowing buttons and watch how the bar above the chat changes.
+
+<Figure index={2} title="Leaving it to auto compact" align="stretch">
+  <ChatSimulator scenario={compactAutoEn} />
+</Figure>
+
+When the context reached the auto compact line, the app summarized the chat even though the AI was in the middle of the work. So the AI finished the work, but lost what the summary did not include and did not get the answer right.
+That is why it sometimes matters that you compact yourself.
+
+## Compacting yourself when a piece of work is done
+
+This time, after setting the format and before handing over the rest, let's compact.
+
+<Figure index={3} title="Compacting when a piece of work is done" align="stretch">
+  <ChatSimulator scenario={compactManualEn} />
+</Figure>
+
+Compacting at the point where a piece of work was done left the agreed format and the next step in the summary, and only shortened what was no longer needed, such as the guide the AI had finished reading. After that the AI did everything as agreed, and the context never reached the line.
+
+## Why it changes
+
+Let's compare the two scenarios.
+
+<Figure index={4} title="The context when leaving it to auto compact and when compacting yourself" align="stretch">
+  <ContextChart data={compactChartEn} />
+</Figure>
+
+The key here is when the compact happened. It differs from app to app, but the app compacts when the context reaches a size the app has set, not when the work reaches a stopping point, so a compact can happen right in the middle of the work<Cite to={refs.paidContext} />.
+
+Also, the chat where I compacted myself dropped what the next task did not need, so the AI reread less while doing the next task.
+
+A summary loses information by nature, so details can drop out. The Claude Code docs also say that your requests stay but detailed instructions from early in the chat may be lost<Cite to={refs.howItWorks} />.
+The work going wrong in Figure 2 can be seen as the same thing.
+When something agreed in the chat drops out of the summary, the AI does the work in a direction you did not intend<Cite to={refs.copilotContext} />.
+
+A study of coding agents also found that some constraints users stated in real chats were lost from the summaries<Cite to={refs.compactionFriendly} />. It does not happen every time, but when it does, you have to say the same thing again.
+
+## When to compact
+
+**Do it when a piece of work is done.** If the next task builds on the result of the one before, compacting when that step is done works well. A task ends where one result is finished. The Claude Code docs also recommend compacting between tasks<Cite to={refs.promptCaching} />.
+
+<Figure index={5} title="The meeting notes work split into tasks, and where to compact" align="stretch">
+  <WorkUnits data={compactUnitsEn} />
+</Figure>
+
+Once task 1 is done, only the agreed format and rule need to be passed on; the full text of the guide and how note 1 was fixed are no longer needed.
+
+What to do depends on what comes next.
+
+| When                                                  | Do this                                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A task is done, and the next one builds on its result | Compact                                                                                 |
+| The next task has nothing to do with the last one     | Do not compact; start a new chat                                                        |
+| Your app has no `/compact`                            | Ask the AI to sum up what was agreed and what comes next, then paste it into a new chat |
+
+Compacting also has the AI read the whole chat it summarizes once, so the bigger the context, the more of your usage limit the compact itself uses<Cite to={refs.costs} />.
+
+Even after a compact, something can still be lost from the summary, so check once that the first reply after a compact keeps what was agreed.
+
+## Summary
+
+- The context piles up not only your messages but also the files the AI read, and the longer it gets, the more the AI rereads every time it replies, which uses more of your usage limit and can make replies slower or less accurate.
+- Auto compact can happen in the middle of the work, and then things agreed in the chat can be lost from the summary.
+- When you compact once a piece of work is done, the next task starts from a small context.
+
+If you give an AI a long piece of work in one chat, try compacting each time a piece of work is done.
+
+:::tip[Answer]
+
+As the context grows, the AI rereads more every time it replies, which uses more of your usage limit, and replies can get slower or less accurate.
+
+Apps may auto compact before the context fills up, but auto compact does not understand units of work; it goes by a size the app has set for the context. So if the chat is suddenly summarized in the middle of the work, the work loses its direction and the AI can go a different way.
+
+When you compact yourself once a piece of work is done, you avoid a summary in the middle of the work, and the AI rereads less while doing the next task.
+
+:::
+
+## Posts in this series
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />

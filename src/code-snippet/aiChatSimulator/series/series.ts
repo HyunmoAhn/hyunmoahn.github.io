@@ -66,6 +66,15 @@ export const aiSeriesPosts: SeriesPost[] = [
     },
     keywords: ['harness'],
   },
+  {
+    slug: 'compact',
+    title: {
+      ko: '앱이 알아서 요약하는데 왜 compact를 내가 직접 할까',
+      en: 'Why Compact the Chat Yourself When the App Does It for You',
+    },
+    keywords: ['compact', 'context window'],
+    draft: true,
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */

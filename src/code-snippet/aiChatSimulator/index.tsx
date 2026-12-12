@@ -2,11 +2,13 @@ export { ChatSimulator } from './ChatSimulator';
 export { ChatSnapshot } from './snapshot/ChatSnapshot';
 export { RereadDiagram } from './reread/RereadDiagram';
 export { AgentLoop } from './flow/AgentLoop';
+export { ContextChart } from './flow/ContextChart';
 export { GateDiagram } from './flow/GateDiagram';
 export { LoopCompare } from './flow/LoopCompare';
 export { TaskBrief } from './flow/TaskBrief';
 export { ToolPair } from './flow/ToolPair';
 export { WaitTimeline } from './flow/WaitTimeline';
+export { WorkUnits } from './flow/WorkUnits';
 export { TransferFlow } from './flow/TransferFlow';
 export {
   splitByTopicBad,
@@ -79,6 +81,22 @@ export {
   harnessCompareEn,
   harnessLoopEn,
 } from './scenarios/harness.en';
+export {
+  compactAuto,
+  compactBrief,
+  compactChart,
+  compactFill,
+  compactManual,
+  compactUnits,
+} from './scenarios/compact';
+export {
+  compactAutoEn,
+  compactBriefEn,
+  compactChartEn,
+  compactFillEn,
+  compactManualEn,
+  compactUnitsEn,
+} from './scenarios/compact.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';
