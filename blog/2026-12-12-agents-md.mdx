@@ -1,0 +1,168 @@
+---
+slug: agents-md
+title: '매번 하는 말을 왜 AGENTS.md에 적어 둘까'
+title_meta: '매번 하는 말을 왜 AGENTS.md에 적어 둘까 - AI에게 일 잘 시키기'
+description: 새 채팅을 열 때마다 같은 규칙을 다시 적게 됩니다. 같은 일을 지침 파일 없이 시킬 때와 AGENTS.md에 규칙을 적어 두고 시킬 때를 비교하고, 지침 파일의 내용이 AI에게 어떻게 전달되는지 살펴봅니다.
+keywords:
+  - ai
+  - ai agent
+  - agents.md
+  - claude.md
+  - instructions
+# 같은 날 쓴 시리즈 글 중 가장 위에 오도록 시각을 붙인다.
+date: 2026-12-12T14:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+---
+
+import {
+  ChatSimulator,
+  PromptCompare,
+  SeriesList,
+  TaskBrief,
+  instructionsAfter,
+  instructionsBefore,
+  instructionsBrief,
+  instructionsPrompt,
+} from '@site/src/code-snippet/aiChatSimulator/index.tsx';
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx';
+import { Figure } from '@site/src/components/common/Figure/index.tsx';
+
+export const refs = {
+  memory: {
+    title: 'How Claude remembers your project',
+    url: 'https://code.claude.com/docs/en/memory',
+    note: 'Claude Code 문서',
+  },
+  agentsMdGuide: {
+    title: 'Custom instructions with AGENTS.md',
+    url: 'https://learn.chatgpt.com/docs/agent-configuration/agents-md',
+    note: 'ChatGPT 문서',
+  },
+  codexLoop: {
+    title: 'Unrolling the Codex agent loop',
+    url: 'https://openai.com/index/unrolling-the-codex-agent-loop/',
+    note: 'OpenAI',
+  },
+  agentsMd: {
+    title: 'AGENTS.md',
+    url: 'https://agents.md/',
+    note: 'AGENTS.md 공식 사이트',
+  },
+};
+
+## Introduction
+
+AI에게 여러 번 일을 시키면 매번 같은 지침을 주고 있는 나를 발견합니다. 예를 들면 존댓말로 써 달라거나, 끝나고 결과를 정리해서 달라거나 여러 요청들이 있습니다.
+한 번이라도 빼먹으면 AI는 이를 까먹고 내가 원하는 대로 동작하지 않습니다.
+
+요즘에는 "메모리"라는 개념으로 여러 AI chat이나 AI Agent들에서 주요 지침들을 공유하긴 하지만, 이 글에서는 일반적인 경우를 다룹니다.
+
+따라서, 매번 해야 하는 말은 지침이라는 항목으로 AGENTS.md나 CLAUDE.md에 기록해둡니다.
+지침은 AI에게 일을 시킬 때 항상 먼저 읽는 파일로, 모든 작업 시에 들어가는 지침이라고 생각하면 됩니다.
+
+:::note[Question]
+
+새 채팅을 열 때마다 같은 말을 왜 다시 해야 할까? 그리고 지침 파일에 적어 두면 왜 다시 말하지 않아도 될까?
+
+:::
+
+<!--truncate-->
+
+{/* 목록은 src/code-snippet/aiChatSimulator/series/series.ts에 글을 더하면 위아래에 같이 나온다. */}
+
+<SeriesList boxed />
+
+## 지침 파일 없이 여러 일을 시키면
+
+이번에 AI에게 아래 3가지 일을 시켜봅니다.
+
+<TaskBrief data={instructionsBrief} />
+
+세 가지 일 모두 우리 팀이 문서를 쓸 때 지키는 규칙을 따라야 합니다.
+
+- 존댓말로 쓴다
+- 금액은 억 단위로 쓴다
+- 고객사 이름은 A사, B사로 바꿔 쓴다
+
+먼저 지침 파일 없이 일을 시켜봅니다. 빛나는 버튼을 따라 누르면서 채팅 위의 횟수가 어떻게 바뀌는지 같이 살펴봅시다.
+
+<Figure index={1} title="지침 파일 없이 여러 일을 시키기" align="stretch">
+  <ChatSimulator scenario={instructionsBefore} />
+</Figure>
+
+시킨 일은 매번 달랐지만 규칙은 같았고, 같은 규칙을 채팅마다 포함했습니다. 하지만 A사, B사로 정리해달라는 프롬프트를 빠뜨리니 AI는 회사 이름을 그대로 사용해서 결과물에 답합니다.
+매번 같은 프롬프트를 적는 것도 불편하고, 이를 누락시키지 않고 모두 적어내는 게 힘듭니다.
+그래서 매번 하는 말을 한 곳에 적어 두는 게 중요합니다.
+
+## AGENTS.md에 적어 두면
+
+이번에는 규칙을 AGENTS.md라는 지침 파일에 먼저 적어 두고 같은 일을 시켜봅시다. 파일은 내가 직접 쓰지 않고 AI에게 적어 달라고 합니다.
+
+<Figure index={2} title="AGENTS.md에 규칙을 적어 두고 시키기" align="stretch">
+  <ChatSimulator scenario={instructionsAfter} />
+</Figure>
+
+규칙은 처음에 한 번만 적었고, 그 뒤로는 요청만 보냈는데도 AI가 규칙을 지켜서 결과물을 만들었습니다. 새 채팅에서 첫 메시지를 보내면 앱이 AGENTS.md를 먼저 읽기 때문에, 내가 읽으라고 시키지 않아도 AI는 규칙을 아는 상태로 일을 시작합니다.
+
+Claude Code와 Codex 모두 채팅을 시작할 때 지침 파일을 먼저 읽는다고 합니다<Cite to={refs.memory} /><Cite to={refs.agentsMdGuide} />.
+
+## 왜 달라질까
+
+지침 파일이 있을 때와 없을 때 AI에게 무엇이 전달되는지 비교해봅시다. 채팅 버튼을 누르면 그 채팅에서 전달되는 내용으로 바뀝니다.
+
+<Figure index={3} title="지침 파일이 있을 때와 없을 때 AI가 받는 것" align="stretch">
+  <PromptCompare data={instructionsPrompt} />
+</Figure>
+
+여기서 핵심은 지침 파일이 없으면 내가 메시지에 적지 않은 규칙은 AI에게 전달되지 않는다는 겁니다.
+
+지침 파일을 만들었다고 AI가 규칙을 기억하게 된 게 아니라, 앱이 새 채팅을 시작할 때마다 지침 파일을 읽어서 내 메시지와 함께 AI에게 보내는 겁니다. Claude Code와 Codex 모두 지침 파일의 내용을 내 메시지 앞에 넣어서 AI에게 전달한다고 합니다<Cite to={refs.memory} /><Cite to={refs.codexLoop} />.
+
+내가 규칙을 직접 적으면 빼먹는 날이 생기지만, 앱은 매번 같은 파일을 읽기 때문에 규칙이 빠지지 않습니다.
+
+물론, 지침 파일에 적었다고 AI가 규칙을 항상 지키는 건 아닙니다. Claude Code 문서도 지침 파일은 강제되는 설정이 아니라 AI가 읽는 글이어서, 구체적으로 적을수록 AI가 잘 지킨다고 합니다<Cite to={refs.memory} />.
+
+## 지침 파일에 무엇을 적을까
+
+**내가 매번 시켜야 할 것들을 적습니다.** 새 채팅에서 저번에 했던 말을 또 적고 있다면, 그 말을 지침 파일에 적으면 됩니다. Claude Code 문서도 지침 파일을 다시 설명하게 될 것을 적어 두는 곳으로 쓰라고 합니다<Cite to={refs.memory} />.
+
+**짧게 씁니다.** 지침 파일은 모든 채팅에서 AI가 읽는 양에 더해지고, 길어질수록 AI가 규칙을 덜 지킬 수 있다고 합니다<Cite to={refs.memory} />. 그래서 이번 일에만 필요한 말은 지침 파일이 아니라 메시지에 적는 게 좋습니다.
+
+| 지침 파일에 적습니다                                       | 메시지에 적습니다                              |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| 모든 일에 똑같이 지킬 규칙 (말투, 금액 쓰는 법)            | 이번 일에만 필요한 조건 (이번 공지는 3줄로)    |
+| AI가 파일을 읽어도 알 수 없는 것 (고객사 이름은 바꿔 쓴다) | AI가 파일을 읽으면 아는 것 (이번 주 매출 숫자) |
+| 고쳐 달라고 두 번 넘게 말한 것                             | 한 번 말하고 더 이상 쓰지 않는 것              |
+
+**AI에게 적어 달라고 합니다.** AI의 결과물을 고쳐 달라고 한 뒤에 "방금 말한 것을 AGENTS.md에도 적어 줘"라고 한 줄을 붙이면, 다음 채팅부터는 같은 말을 다시 하지 않아도 됩니다.
+
+대화가 길어져서 앱이 대화를 요약하더라도 지침 파일에 적은 규칙은 남습니다. Claude Code 문서는 요약한 뒤에 지침 파일을 다시 읽어서 넣는다고 합니다<Cite to={refs.memory} />.
+
+지침을 적는 곳은 앱마다 다릅니다. AGENTS.md는 여러 AI 앱이 함께 쓰는 파일 이름이고<Cite to={refs.agentsMd} />, Claude Code는 CLAUDE.md라는 이름을 씁니다<Cite to={refs.memory} />. 어디에 적든 새 채팅마다 같은 지침이 적용됩니다.
+
+## 정리
+
+- AI는 새 채팅을 열면 이전 채팅의 대화를 모르는 상태로 시작해서, 규칙을 다시 적지 않으면 그 규칙 없이 일합니다.
+- 지침 파일에 규칙을 적어 두면 앱이 새 채팅을 시작할 때마다 읽어서 내 메시지와 함께 AI에게 보내고, 나는 요청만 보내면 됩니다.
+- 지침 파일은 모든 채팅에서 읽히기 때문에 매번 하는 말만 짧게 적고, 이번 일에만 필요한 말은 메시지에 적습니다.
+
+새 채팅에서 같은 말을 두 번 적었다면, AI에게 그 말을 지침 파일에 적어 달라고 해 보세요.
+
+:::tip[Answer]
+
+AI는 새 채팅을 열면 이전 채팅의 대화를 모르는 상태로 시작합니다. 그래서 규칙을 채팅마다 다시 적어야 하고, 빼먹으면 AI는 그 규칙 없이 일합니다.
+
+지침 파일에 규칙을 적어 두면 앱이 새 채팅을 시작할 때마다 그 파일을 읽어서 내 메시지와 함께 AI에게 보냅니다. 내가 매번 적던 규칙을 앱이 대신 붙여 주기 때문에 요청만 보내도 AI는 같은 규칙으로 일합니다.
+
+매번 하는 말이 있다면 지침 파일에 짧게 적어 두는 게 좋습니다.
+
+:::
+
+## 시리즈 글
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />

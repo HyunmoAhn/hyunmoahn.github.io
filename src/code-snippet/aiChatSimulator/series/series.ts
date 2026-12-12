@@ -74,6 +74,14 @@ export const aiSeriesPosts: SeriesPost[] = [
     },
     keywords: ['compact', 'context window'],
   },
+  {
+    slug: 'agents-md',
+    title: {
+      ko: '매번 하는 말을 왜 AGENTS.md에 적어 둘까',
+      en: 'Why Write What You Keep Repeating into AGENTS.md',
+    },
+    keywords: ['agents.md', 'claude.md', 'instructions'],
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */

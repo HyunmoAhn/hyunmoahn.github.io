@@ -5,6 +5,7 @@ export { AgentLoop } from './flow/AgentLoop';
 export { ContextChart } from './flow/ContextChart';
 export { GateDiagram } from './flow/GateDiagram';
 export { LoopCompare } from './flow/LoopCompare';
+export { PromptCompare } from './flow/PromptCompare';
 export { TaskBrief } from './flow/TaskBrief';
 export { ToolPair } from './flow/ToolPair';
 export { WaitTimeline } from './flow/WaitTimeline';
@@ -97,6 +98,18 @@ export {
   compactManualEn,
   compactUnitsEn,
 } from './scenarios/compact.en';
+export {
+  instructionsAfter,
+  instructionsBefore,
+  instructionsBrief,
+  instructionsPrompt,
+} from './scenarios/instructions';
+export {
+  instructionsAfterEn,
+  instructionsBeforeEn,
+  instructionsBriefEn,
+  instructionsPromptEn,
+} from './scenarios/instructions.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

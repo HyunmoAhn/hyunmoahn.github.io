@@ -1,0 +1,167 @@
+---
+slug: agents-md
+title: 'Why Write What You Keep Repeating into AGENTS.md'
+title_meta: 'Why Write What You Keep Repeating into AGENTS.md - Putting AI to Work'
+description: Every time you open a new chat, you end up typing the same rules again. This post compares giving the same tasks without an instruction file and with the rules written into AGENTS.md, and looks at how the content of an instruction file reaches the AI.
+keywords:
+  - ai
+  - ai agent
+  - agents.md
+  - claude.md
+  - instructions
+date: 2026-12-12T14:00:00+09:00
+authors: HyunmoAhn
+tags: [ai, blog]
+---
+
+import {
+  ChatSimulator,
+  PromptCompare,
+  SeriesList,
+  TaskBrief,
+  instructionsAfterEn,
+  instructionsBeforeEn,
+  instructionsBriefEn,
+  instructionsPromptEn,
+} from '@site/src/code-snippet/aiChatSimulator/index.tsx';
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx';
+import { Figure } from '@site/src/components/common/Figure/index.tsx';
+
+export const refs = {
+  memory: {
+    title: 'How Claude remembers your project',
+    url: 'https://code.claude.com/docs/en/memory',
+    note: 'Claude Code docs',
+  },
+  agentsMdGuide: {
+    title: 'Custom instructions with AGENTS.md',
+    url: 'https://learn.chatgpt.com/docs/agent-configuration/agents-md',
+    note: 'ChatGPT docs',
+  },
+  codexLoop: {
+    title: 'Unrolling the Codex agent loop',
+    url: 'https://openai.com/index/unrolling-the-codex-agent-loop/',
+    note: 'OpenAI',
+  },
+  agentsMd: {
+    title: 'AGENTS.md',
+    url: 'https://agents.md/',
+    note: 'AGENTS.md official site',
+  },
+};
+
+## Introduction
+
+Give an AI work again and again, and you find yourself giving it the same instructions every time. Write in a formal tone, sum up the result when you are done, and other requests like these.
+Leave one out even once, and the AI forgets it and does not work the way you want.
+
+These days many AI chat apps and AI agents share key instructions across chats through something called "memory", but this post covers the general case.
+
+So what you have to say every time goes into AGENTS.md or CLAUDE.md as instructions.
+Think of it as a file the AI always reads first when you give it work, holding the instructions that apply to every task.
+
+:::note[Question]
+
+Why do you have to say the same thing again every time you open a new chat? And why do you no longer have to once it is written in an instruction file?
+
+:::
+
+<!--truncate-->
+
+{/* The list comes from src/code-snippet/aiChatSimulator/series/series.ts. */}
+
+<SeriesList boxed />
+
+## Giving several tasks without an instruction file
+
+This time, let's give the AI the three tasks below.
+
+<TaskBrief data={instructionsBriefEn} />
+
+All three have to follow the rules our team keeps when writing documents.
+
+- Use a formal tone
+- Write amounts in millions
+- Call clients Client A and Client B instead of their names
+
+First, let's give the tasks without an instruction file. Follow the glowing buttons and watch how the counts above the chat change.
+
+<Figure index={1} title="Giving several tasks without an instruction file" align="stretch">
+  <ChatSimulator scenario={instructionsBeforeEn} />
+</Figure>
+
+The task was different each time, but the rules were the same, and every chat included the same rules. But once the prompt asking for Client A and Client B was left out, the AI used the company names as they were in its result.
+Typing the same prompt every time is a chore, and typing all of it without leaving anything out is hard.
+That is why it matters to write what you say every time in one place.
+
+## Writing it into AGENTS.md
+
+This time, let's first write the rules into an instruction file called AGENTS.md and give the same tasks. You do not write the file yourself; you ask the AI to write it.
+
+<Figure index={2} title="Giving the tasks with the rules written into AGENTS.md" align="stretch">
+  <ChatSimulator scenario={instructionsAfterEn} />
+</Figure>
+
+I typed the rules only once at the start, and after that I sent only the request, yet the AI kept the rules in its results. When you send the first message in a new chat, the app reads AGENTS.md first, so the AI starts the work knowing the rules even though you never told it to read the file.
+
+Both Claude Code and Codex say they read the instruction file first when a chat starts<Cite to={refs.memory} /><Cite to={refs.agentsMdGuide} />.
+
+## Why it changes
+
+Let's compare what is passed to the AI with and without an instruction file. Press a chat button to see what is passed on in that chat.
+
+<Figure index={3} title="What the AI gets with and without an instruction file" align="stretch">
+  <PromptCompare data={instructionsPromptEn} />
+</Figure>
+
+The key here is that without an instruction file, a rule you did not type into the message never reaches the AI.
+
+Making an instruction file does not make the AI remember the rules; the app reads the file every time a new chat starts and sends it to the AI along with your message. Both Claude Code and Codex say they put the content of the instruction file in front of your message when they pass it to the AI<Cite to={refs.memory} /><Cite to={refs.codexLoop} />.
+
+When you type the rules yourself, there are days you leave one out, but the app reads the same file every time, so no rule goes missing.
+
+Of course, writing a rule into the instruction file does not mean the AI always keeps it. The Claude Code docs also say the instruction file is not an enforced setting but text the AI reads, so the more concretely you write it, the better the AI follows it<Cite to={refs.memory} />.
+
+## What to write in the instruction file
+
+**Write what you have to ask for every time.** If you are typing in a new chat what you already said last time, that is what goes into the instruction file. The Claude Code docs also say to use the instruction file as the place to write down what you would otherwise explain again<Cite to={refs.memory} />.
+
+**Keep it short.** The instruction file adds to what the AI reads in every chat, and the longer it gets, the less the AI may follow the rules<Cite to={refs.memory} />. So what only this task needs is better written in the message than in the instruction file.
+
+| Write in the instruction file                                                 | Write in the message                                          |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Rules to keep in every task (tone, how to write amounts)                      | Conditions only this task needs (keep this notice to 3 lines) |
+| What the AI cannot know even by reading the files (client names are replaced) | What the AI learns by reading the files (this week's sales)   |
+| What you have asked it to fix more than twice                                 | What you say once and never use again                         |
+
+**Ask the AI to write it.** After asking the AI to fix its result, add one line, "Write what I just said into AGENTS.md too," and from the next chat on you do not have to say it again.
+
+Even when the chat gets long and the app summarizes it, the rules in the instruction file stay. The Claude Code docs say it reads the instruction file again after summarizing and puts it back in<Cite to={refs.memory} />.
+
+Where you write instructions differs from app to app. AGENTS.md is a file name that many AI apps share<Cite to={refs.agentsMd} />, and Claude Code uses the name CLAUDE.md<Cite to={refs.memory} />. Wherever you write them, the same instructions apply to every new chat.
+
+## Summary
+
+- When you open a new chat, the AI starts without knowing what was said in earlier chats, so unless you type the rules again it works without them.
+- With the rules in an instruction file, the app reads it every time a new chat starts and sends it to the AI along with your message, so you only send the request.
+- The instruction file is read in every chat, so write only what you say every time and keep it short; what only this task needs goes in the message.
+
+If you have typed the same thing twice in new chats, try asking the AI to write it into the instruction file.
+
+:::tip[Answer]
+
+When you open a new chat, the AI starts without knowing what was said in earlier chats. So you have to type the rules again in every chat, and if you leave one out, the AI works without it.
+
+With the rules in an instruction file, the app reads that file every time a new chat starts and sends it to the AI along with your message. The app adds the rules you used to type every time, so the AI works by the same rules even when you send only the request.
+
+If there is something you say every time, it is worth writing it briefly into an instruction file.
+
+:::
+
+## Posts in this series
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />
