@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { TimelineGroup, TimelineSpan, WaitTimelineData } from '../types';
-import { FigurePanel, Legend } from '../ui';
+import { Bracket, FigurePanel, Legend } from '../ui';
 import style from './WaitTimeline.module.scss';
 
 interface WaitTimelineProps {
@@ -35,7 +35,7 @@ const Group = ({ group }: { group: TimelineGroup }) => {
           <Span key={index} span={span} />
         ))}
       </div>
-      <span className={style.groupLabel}>{group.label}</span>
+      <Bracket>{group.label}</Bracket>
     </div>
   );
 };

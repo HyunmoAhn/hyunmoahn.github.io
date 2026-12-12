@@ -49,20 +49,6 @@
   gap: 2px;
 }
 
-/* A bracket under the group's spans with its name. */
-.groupLabel {
-  margin-top: 4px;
-  padding-top: 2px;
-  overflow: hidden;
-  border-top: 2px solid var(--ifm-color-emphasis-300);
-  color: var(--chat-muted);
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .span {
   flex-basis: 0;
   min-width: 0;

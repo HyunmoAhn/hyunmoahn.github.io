@@ -74,6 +74,7 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 | 앱 창 테두리 | `Window` (제목줄은 `titlebar/TitleBar`, 채팅 옆 다른 앱은 `titlebar/SideWindow`) |
 | 아이콘 + 짧은 이름: 칸 이름, 창 제목 | `IconLabel` |
 | 순서 번호 원 | `StepNumber` (`tone`만 고른다) |
+| 막대·구간 아래 묶음 괄호와 이름 | `Bracket` |
 | 색 견본 범례 | `Legend` |
 | "라벨 + 숫자" 카운터 | `Counter`, `Counters` |
 | 장면 속 버튼(다음에 누를 것만 빛나고 눌림) | `CueButton` |

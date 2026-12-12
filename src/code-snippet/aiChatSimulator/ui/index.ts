@@ -2,6 +2,7 @@
  * UI components every figure and chat part is built from. Look here before drawing a box, a tag, a
  * button or a number by hand; see "Figure 컴포넌트 만들기" in AGENTS.md.
  */
+export { Bracket } from './Bracket';
 export { Card, CardBody, CardList, CardStatus } from './Card';
 export type { CardTone } from './Card';
 export { Chip } from './Chip';
