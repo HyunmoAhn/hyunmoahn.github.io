@@ -73,7 +73,6 @@ export const aiSeriesPosts: SeriesPost[] = [
       en: 'Why Compact the Chat Yourself When the App Does It for You',
     },
     keywords: ['compact', 'context window'],
-    draft: true,
   },
 ];
 
