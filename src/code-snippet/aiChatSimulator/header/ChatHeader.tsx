@@ -53,6 +53,32 @@ export const PasteHeader = ({ pasted }: { pasted: number }) => (
   </div>
 );
 
+interface RulesHeaderProps {
+  /** Messages in which the reader spelled out the rules. */
+  typed: number;
+  /** Messages in which the reader asked the AI to redo a reply that broke a rule. */
+  corrected: number;
+}
+
+/** How often the reader typed the rules, and how often a reply had to be fixed for breaking one. */
+export const RulesHeader = ({ typed, corrected }: RulesHeaderProps) => (
+  <div className={style.header}>
+    <Counters>
+      <Counter
+        label={translate({ id: 'aiChatSimulator.header.rules.typed', message: '규칙을 적은 횟수' })}
+        value={typed}
+      />
+      <Counter
+        label={translate({
+          id: 'aiChatSimulator.header.rules.corrected',
+          message: '고쳐 달라고 한 횟수',
+        })}
+        value={corrected}
+      />
+    </Counters>
+  </div>
+);
+
 const gaugeLevel = (ratio: number) => {
   if (ratio >= 0.75) return style.danger;
   if (ratio >= 0.4) return style.warning;

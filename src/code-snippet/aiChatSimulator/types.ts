@@ -62,6 +62,14 @@ export interface UserStep extends BaseStep {
   pasted?: string | string[];
   /** The message tells the AI that the page does not work. The page pane counts these. */
   reports?: boolean;
+  /**
+   * The part of the message that spells out the reader's standing rules, e.g. "존댓말로 써 줘".
+   * It comes after `text` and is tinted, so the same lines show up as the same block in every chat.
+   * The rules header counts the messages that have it.
+   */
+  rules?: string;
+  /** The message asks the AI to redo a reply that broke a rule. The rules header counts these. */
+  corrects?: boolean;
 }
 
 /** Code the reader copies out of a reply, one block per file. */
@@ -294,8 +302,10 @@ export interface Scenario {
    * What the bar over the chat counts. Defaults to the context gauge. With approvals it counts the
    * approvals the reader pressed and the actions that ran without one, and the chat list shows which
    * chats wait for an approval. With pastes it counts what the reader copied into the chat by hand.
+   * With rules it counts the messages that spelled out the reader's rules and the ones that asked
+   * for a fix.
    */
-  header?: 'context' | 'approvals' | 'pastes';
+  header?: 'context' | 'approvals' | 'pastes' | 'rules';
   /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
   mode?: string;
   model?: string;
@@ -597,6 +607,46 @@ export interface ContextChartData {
     full?: string;
   };
   note?: string;
+}
+
+/** One chat in PromptCompare: the request the reader sends in it. */
+export interface PromptCompareChat {
+  /** The button that picks it, e.g. "채팅 1". */
+  label: string;
+  request: string;
+}
+
+/** One side of PromptCompare: a chat with or without an instruction file. */
+export interface PromptCompareSide {
+  title: string;
+  /** The verdict in a few words, tagged next to the title. */
+  verdict: string;
+  /** What the app does between the reader's message and what the AI gets, one line. */
+  pass: string;
+}
+
+/**
+ * What the AI gets for the same request with and without an instruction file. Without one the AI
+ * gets the request alone, so no rule reaches it; with one the app adds the file's rules in front of
+ * the message. The reader picks a chat, and both sides show that chat's request.
+ */
+export interface PromptCompareData {
+  /** The instruction file, e.g. "AGENTS.md". */
+  fileName: string;
+  /** The rules, as the file lists them. */
+  rules: string[];
+  chats: PromptCompareChat[];
+  /** What the app puts first in every request whatever the reader does, e.g. its tool list. */
+  base: string;
+  /**
+   * none: there is no instruction file. `empty` names the place where the rules would be, e.g.
+   * "전달되는 규칙 없음". file: the app reads the rules from the file.
+   */
+  sides: {
+    none: PromptCompareSide & { empty: string };
+    file: PromptCompareSide;
+  };
+  legend: { me: string; app: string; base: string };
 }
 
 /** One thing in a WorkUnits column: a request from the reader, or something the AI did. */

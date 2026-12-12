@@ -310,5 +310,29 @@
   },
   "aiChatSimulator.messageList.summarizingBody": {
     "message": "Rereading the chat so far and turning it into a summary."
+  },
+  "aiChatSimulator.header.rules.typed": {
+    "message": "Times I typed the rules"
+  },
+  "aiChatSimulator.header.rules.corrected": {
+    "message": "Times I asked for a fix"
+  },
+  "aiChatSimulator.promptCompare.pick": {
+    "message": "Chat to send"
+  },
+  "aiChatSimulator.promptCompare.typed": {
+    "message": "What I typed"
+  },
+  "aiChatSimulator.promptCompare.received": {
+    "message": "What the AI gets"
+  },
+  "aiChatSimulator.promptCompare.message": {
+    "message": "My message"
+  },
+  "aiChatSimulator.promptCompare.byMe": {
+    "message": "Typed by me"
+  },
+  "aiChatSimulator.promptCompare.byApp": {
+    "message": "Added by the app"
   }
 }

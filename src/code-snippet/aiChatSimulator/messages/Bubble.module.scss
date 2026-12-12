@@ -71,3 +71,13 @@
   background: color-mix(in srgb, var(--chat-user-fg) 18%, transparent);
   font-size: 12px;
 }
+
+/* The part of a message that spells out the reader's standing rules: the same block in every chat. */
+.rules {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px dashed color-mix(in srgb, var(--chat-user-fg) 60%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chat-user-fg) 14%, transparent);
+}

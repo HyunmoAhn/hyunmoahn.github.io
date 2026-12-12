@@ -33,6 +33,7 @@ export const Message = ({ step, approval, copy, reread }: MessageProps) => {
             </span>
           ))}
           {step.text}
+          {step.rules && <span className={bubble.rules}>{step.rules}</span>}
         </div>
       );
     case 'assistant':

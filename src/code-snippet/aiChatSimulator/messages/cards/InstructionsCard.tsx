@@ -8,7 +8,7 @@ export const InstructionsCard = ({ step }: { step: InstructionsStep }) => (
   <Card
     icon={FileText}
     title={translate(
-      { id: 'aiChatSimulator.instructions.title', message: '{fileName}을 읽었습니다' },
+      { id: 'aiChatSimulator.instructions.title', message: '{fileName}를 읽었습니다' },
       { fileName: step.fileName },
     )}
     tone="primary"

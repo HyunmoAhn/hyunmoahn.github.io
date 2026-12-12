@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Composer } from './composer/Composer';
 import { getFilePaneState } from './files/fileState';
 import { FilePane } from './files/FilePane';
-import { ApprovalHeader, ChatHeader, PasteHeader } from './header/ChatHeader';
+import { ApprovalHeader, ChatHeader, PasteHeader, RulesHeader } from './header/ChatHeader';
 import { InboxPane } from './inbox/InboxPane';
 import { MessageList } from './messages/MessageList';
 import { PagePane } from './page/PagePane';
@@ -15,6 +15,7 @@ import {
   pageProgress,
   pastedItems,
   readMailIds,
+  ruleProgress,
 } from './playback/steps';
 import { ReaderAction } from './playback/readerAction';
 import { usePlayback } from './playback/usePlayback';
@@ -83,6 +84,9 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
           pasted={playback.shownSteps.reduce((sum, { step }) => sum + pastedItems(step).length, 0)}
         />
       );
+    }
+    if (scenario.header === 'rules') {
+      return <RulesHeader {...ruleProgress(playback.shownSteps)} />;
     }
     return (
       <ChatHeader

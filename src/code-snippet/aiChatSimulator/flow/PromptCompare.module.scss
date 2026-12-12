@@ -1,0 +1,183 @@
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The buttons that pick which chat both sides show. */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pickLabel {
+  margin-right: 4px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.pick {
+  padding: 3px 12px;
+  border: 1px solid var(--chat-border);
+  border-radius: 999px;
+  background: var(--chat-surface);
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--ifm-color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.picked {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/*
+ * Two columns that share their rows, so "what the AI gets" starts at the same height on both sides
+ * even though one side's message is longer.
+ */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  align-content: start;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  color: var(--chat-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.partHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.request {
+  word-break: keep-all;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-height: 22px;
+    word-break: keep-all;
+  }
+
+  li::before {
+    content: '·';
+    color: var(--chat-muted);
+  }
+}
+
+/*
+ * Where the rules would be when there is no instruction file. It grows to the height of the rules
+ * on the other side, so the message under it sits at the same height on both sides.
+ */
+.empty {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.pass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--chat-muted);
+  font-size: 12px;
+  text-align: center;
+  word-break: keep-all;
+
+  svg {
+    flex: none;
+  }
+}
+
+/* The same colors as the boxes they stand for. */
+.meSwatch {
+  border: 1px solid var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+}
+
+.appSwatch {
+  border: 1px solid var(--chat-purple);
+  background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
+}
+
+.baseSwatch {
+  background: var(--ifm-color-emphasis-200);
+}
+
+@container (max-width: 520px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .side + .side {
+    margin-top: 12px;
+  }
+}

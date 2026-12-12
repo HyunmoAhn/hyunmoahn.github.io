@@ -107,8 +107,20 @@ export const pastedItems = (step: Step) => {
 
 /** What the message box holds before the reader sends a reader step. */
 export const commandText = (step: SendStep) => {
-  if (step.kind === 'user') return step.text;
+  if (step.kind === 'user') return step.rules ? `${step.text} ${step.rules}` : step.text;
   return step.instruction ? `/compact ${step.instruction}` : '/compact';
+};
+
+/**
+ * How much of the rule-keeping the reader did by hand in the steps on screen: messages that spelled
+ * out the rules, and messages that asked the AI to redo a reply that broke one.
+ */
+export const ruleProgress = (shown: { step: Step }[]) => {
+  const sent = shown.flatMap(({ step }) => (step.kind === 'user' ? [step] : []));
+  return {
+    typed: sent.filter((step) => step.rules !== undefined).length,
+    corrected: sent.filter((step) => step.corrects).length,
+  };
 };
 
 const prefersReducedMotion = () =>
