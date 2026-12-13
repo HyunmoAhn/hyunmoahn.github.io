@@ -68,3 +68,10 @@
 .radix-themes {
   color: var(--ifm-font-color-base);
 }
+
+// A post that opens with a heading stacked the heading's own top margin on the
+// date line's bottom margin, leaving a wide gap under the post header. The
+// header already separates the two, so the first heading keeps only a little.
+article header + .markdown > :is(h2, h3):first-child {
+  margin-top: 0.5rem;
+}
