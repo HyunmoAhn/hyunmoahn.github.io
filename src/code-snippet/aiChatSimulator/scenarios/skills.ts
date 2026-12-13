@@ -64,7 +64,7 @@ const readOrders = (tabId: string): ToolStep => ({
 /** The skill's code goes through the order list, and the AI gets the totals. */
 const runCode = (tabId: string, period: string, orders: number): ToolStep =>
   tool(tabId, {
-    tool: '코드 실행',
+    tool: '스크립트 실행',
     action: `${CODE} ${period}`,
     result: `${ROWS_TEXT}행 중 ${orders}건 · 고객사 5곳의 합계`,
     load: { rows: 0, note: 'AI는 결과 5줄만 읽음' },
@@ -249,9 +249,9 @@ export const skillsAfter: Scenario = {
       kind: 'user',
       tabId: MAKE.id,
       tokens: 80,
-      text: `방금 한 순서를 ${SKILL} 스킬로 만들어 줘. 합계는 매번 같게 나오도록 코드로 계산하게 해 줘.`,
+      text: `방금 한 순서를 ${SKILL} 스킬로 만들어 줘. 합계는 매번 같게 나오도록 스크립트로 계산하게 해 줘.`,
     },
-    wrote(MAKE.id, { name: CODE, kind: '코드' }, [
+    wrote(MAKE.id, { name: CODE, kind: '스크립트' }, [
       `${ORDERS}에서 기간에 맞는 주문을 고른다`,
       '취소된 주문은 뺀다',
       '고객사별로 더해서 합계를 돌려준다',
@@ -324,12 +324,12 @@ export const skillsCode: ChatPairData = {
     },
     {
       title: '스킬로',
-      chip: { text: '코드가 더함', tone: 'good' },
+      chip: { text: '스크립트가 더함', tone: 'good' },
       steps: [runCode(DEC2.id, '12월 2주', 196), still(dec2Reply)],
       counts: [{ label: LOAD.label, value: `0${LOAD.unit}`, tone: 'good' }],
     },
   ],
-  note: '코드는 같은 파일을 넣으면 같은 합계를 내고, AI는 그 결과만 받아 보고를 씁니다.',
+  note: '스크립트는 같은 파일을 넣으면 같은 합계를 내고, AI는 그 결과만 받아 보고를 씁니다.',
 };
 
 /** Figure 5: the reader names the skill, or the AI picks it. */
@@ -350,7 +350,7 @@ const shared = (request: string): PromptLayer[] => [
   { from: 'base', title: 'AGENTS.md · 규칙 3줄', tag: ALWAYS },
   {
     from: 'list',
-    title: '스킬 목록 · 이름과 설명',
+    title: '스킬 리스트 · 이름과 설명',
     tag: ALWAYS,
     lines: [`${SKILL}: ${DESCRIPTION}`],
   },
@@ -382,6 +382,6 @@ export const skillsPrompt: PromptLayersData = {
     base: '앱이 늘 넣는 것',
     me: '내가 적은 것',
     skill: '스킬에서 온 것',
-    code: '코드가 돌려준 것',
+    code: '스크립트가 돌려준 것',
   },
 };

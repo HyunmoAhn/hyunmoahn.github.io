@@ -66,7 +66,7 @@ const readOrders = (tabId: string): ToolStep => ({
 /** The skill's code goes through the order list, and the AI gets the totals. */
 const runCode = (tabId: string, period: string, orders: number): ToolStep =>
   tool(tabId, {
-    tool: 'Run code',
+    tool: 'Run script',
     action: `${CODE} ${period}`,
     result: `${orders} of ${ROWS_TEXT} rows · totals for 5 clients`,
     load: { rows: 0, note: 'The AI read only the 5 lines of the result' },
@@ -260,9 +260,9 @@ export const skillsAfterEn: Scenario = {
       kind: 'user',
       tabId: MAKE.id,
       tokens: 80,
-      text: `Turn the steps you just did into a ${SKILL} skill. Have code work out the totals, so they come out the same every time.`,
+      text: `Turn the steps you just did into a ${SKILL} skill. Have a script work out the totals, so they come out the same every time.`,
     },
-    wrote(MAKE.id, { name: CODE, kind: 'Code' }, [
+    wrote(MAKE.id, { name: CODE, kind: 'Script' }, [
       `Pick the orders in ${ORDERS} that fall in the period`,
       'Leave out cancelled orders',
       'Add them up by client and return the totals',
@@ -335,12 +335,12 @@ export const skillsCodeEn: ChatPairData = {
     },
     {
       title: 'With the skill',
-      chip: { text: 'Code adds them up', tone: 'good' },
+      chip: { text: 'A script adds them up', tone: 'good' },
       steps: [runCode(DEC2.id, 'Dec week 2', 196), still(dec2Reply)],
       counts: [{ label: LOAD.label, value: '0', tone: 'good' }],
     },
   ],
-  note: 'Code gives the same totals for the same file, and the AI writes the report from that result alone.',
+  note: 'A script gives the same totals for the same file, and the AI writes the report from that result alone.',
 };
 
 /** Figure 5: the reader names the skill, or the AI picks it. */
@@ -393,6 +393,6 @@ export const skillsPromptEn: PromptLayersData = {
     base: 'Always put in by the app',
     me: 'Typed by me',
     skill: 'From the skill',
-    code: 'Returned by code',
+    code: 'Returned by the script',
   },
 };
