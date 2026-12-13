@@ -1,0 +1,260 @@
+---
+slug: skills
+title: 'Why Turn Work You Keep Repeating into a Skill'
+title_meta: 'Why Turn Work You Keep Repeating into a Skill - Putting AI to Work'
+description: With work you do every week, you end up explaining the steps again in every new chat. This post compares asking for the same work without a skill and with the work turned into a skill, and looks at what a skill is and when to use one.
+keywords:
+  - ai
+  - ai agent
+  - skills
+  - agent skills
+  - skill.md
+date: 2026-12-13T12:00:00+09:00
+tags: [ai, blog]
+---
+
+import {
+  ChatPair,
+  ChatSimulator,
+  PromptLayers,
+  SeriesList,
+  skillsAfterEn,
+  skillsBeforeEn,
+  skillsCodeEn,
+  skillsInvokeEn,
+  skillsPromptEn,
+  skillsStepsEn,
+} from '@site/src/code-snippet/aiChatSimulator/index.tsx';
+import { Cite, References } from '@site/src/components/common/Cite/index.tsx';
+import { Figure } from '@site/src/components/common/Figure/index.tsx';
+
+export const refs = {
+  whatAreSkills: {
+    title: 'What are skills?',
+    url: 'https://support.claude.com/en/articles/12512176-what-are-skills',
+    note: 'Claude Help Center',
+  },
+  extend: {
+    title: 'Extend Claude Code',
+    url: 'https://code.claude.com/docs/en/features-overview',
+    note: 'Claude Code docs',
+  },
+  equipping: {
+    title: 'Equipping agents for the real world with Agent Skills',
+    url: 'https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills',
+    note: 'Anthropic',
+  },
+  agentSkills: {
+    title: 'Agent Skills',
+    url: 'https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview',
+    note: 'Claude developer docs',
+  },
+  claudeSkills: {
+    title: 'Extend Claude with skills',
+    url: 'https://code.claude.com/docs/en/skills',
+    note: 'Claude Code docs',
+  },
+  buildSkills: {
+    title: 'Build skills',
+    url: 'https://learn.chatgpt.com/docs/build-skills',
+    note: 'ChatGPT docs',
+  },
+  agentSkillsHome: {
+    title: 'Agent Skills Overview',
+    url: 'https://agentskills.io/home',
+    note: 'Agent Skills official site',
+  },
+  bestPractices: {
+    title: 'Skill authoring best practices',
+    url: 'https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices',
+    note: 'Claude developer docs',
+  },
+  skillsBench: {
+    title: 'SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks',
+    url: 'https://arxiv.org/abs/2602.12670',
+    note: 'arXiv preprint, not peer reviewed',
+  },
+  vscodeSkills: {
+    title: 'Use Agent Skills in VS Code',
+    url: 'https://code.visualstudio.com/docs/copilot/customization/agent-skills',
+    note: 'VS Code docs',
+  },
+  useSkills: {
+    title: 'Use skills in Claude',
+    url: 'https://support.claude.com/en/articles/12512180-use-skills-in-claude',
+    note: 'Claude Help Center',
+  },
+};
+
+## Introduction
+
+Keep giving an AI repeated work like a weekly report, and you end up explaining how the work should be done again every time.
+
+Couldn't you just write it into the instruction file? But an instruction file goes into every task, so filling it with what only the weekly report needs can be awkward.
+
+This is when it helps to turn what repeats into a skill. A skill does more than let you reuse instructions, but for now let's start with this much: you use it to hand off repeated work with less effort.
+
+:::note[Question]
+
+What is a skill? And when should you use one?
+
+:::
+
+<!--truncate-->
+
+{/* The list comes from src/code-snippet/aiChatSimulator/series/series.ts. */}
+
+<SeriesList boxed />
+
+## Repeating the same work without a skill
+
+Let's have the AI write the weekly report we write every week. The steps for writing it are the same every week.
+
+- Add up that week's orders in `orders.csv` by client (leave out cancelled orders)
+- Compare with last week's report
+- Write it to fit `report-template.md`
+- Save it in the `reports` folder
+
+First, let's ask for two weeks of reports without a skill. Follow the glowing buttons and watch how the numbers above the chat change.
+
+<Figure index={1} title="Repeating the weekly report without a skill" align="stretch">
+  <ChatSimulator scenario={skillsBeforeEn} />
+</Figure>
+
+The purpose of the work has not changed, yet the chat messages differ a little each time. That leads to mistakes, and leaves more for a person to keep track of.
+So for repeated work it is better to put the steps in one place.
+
+## Turning it into a skill
+
+This time, let's turn the work we just did into a skill and ask for the same thing. You do not make the skill yourself; you ask the AI to make it.
+
+<Figure
+  index={2}
+  title="Asking for the weekly report with the work turned into a skill"
+  align="stretch"
+>
+  <ChatSimulator scenario={skillsAfterEn} />
+</Figure>
+
+Once you make a skill and use it, the AI writes the report in the same order every time.
+
+A skill is saved as a kind of file, and inside it are a guide file describing how to write the report and the code that works out the totals (a small program that does a fixed calculation exactly as written). Claude also describes a skill as a folder of instructions, code and resources<Cite to={refs.whatAreSkills} />.
+
+Let's look at what the skill did on this screen in three parts.
+
+## Three things the skill did
+
+### It carries out the set steps in one go
+
+Let's compare calling the same skill for one week and for one month.
+
+<Figure index={3} title="Calling the same skill for a week and for a month" align="stretch">
+  <ChatPair data={skillsStepsEn} />
+</Figure>
+
+All I typed was the skill's name and the period, yet the AI carried the set steps through to the end. And when I asked for a whole month, the AI changed the period and the report to compare with on its own.
+
+A skill is not a feature that behaves the same way every time; it is a set of instructions the AI reads and follows, so the same skill can work differently to fit the request. As it did here, it can write the report for a given week or for a whole month.
+That is a strength, but since it is the AI doing the work, the result may not come out the same every time, which is also a weakness.
+The Claude Code docs also say that with a skill the AI interprets the instructions, so the outcome can vary<Cite to={refs.extend} />.
+
+### Code does the math, not the AI
+
+What we need from orders.csv is fixed.
+The AI can read the whole csv file and find what it needs, but a fixed script can do that too, without the AI.
+
+The AI is slow and can get the answer wrong, whereas a script is fast and accurate. A script is at its best doing a fixed job on a fixed format.
+Of course, the AI writes the script, and it is included in the skill. When you use the skill, the script is used along with it. Anthropic also says that a job like sorting is far cheaper to do by running code than by having the AI do it, and that work needing the same result every time needs code<Cite to={refs.equipping} />.
+
+<Figure index={4} title="The AI working out the totals, and code working them out" align="stretch">
+  <ChatPair data={skillsCodeEn} />
+</Figure>
+
+Without the skill, the AI read the whole order list and added it up itself; with the skill, code added up the orders and the AI got only the result.
+The AI is also said to get only the output, without reading the code or the whole order list<Cite to={refs.agentSkills} />. So even as the order list grows, the amount the AI reads does not.
+The AI reading less means higher accuracy and a lower cost of using AI.
+
+### The AI picks the skill even when you don't call it
+
+Let's compare invoking a skill directly and sending only a request.
+
+<Figure index={5} title="Invoking a skill directly, and sending only a request" align="stretch">
+  <ChatPair data={skillsInvokeEn} />
+</Figure>
+
+I sent only a request, without the skill's name, yet the AI read the same skill and worked through the same steps. You can invoke a skill directly, and the AI also uses one on its own after looking at the request<Cite to={refs.claudeSkills} /><Cite to={refs.buildSkills} />. How you invoke one directly depends on the app.
+
+So how did the AI know about, and pick, a skill I never mentioned?
+
+## How it differs from an instruction file
+
+Let's compare what reaches the AI when you send a request the skill has nothing to do with and when you send one that fits it.
+
+<Figure
+  index={6}
+  title="What the AI gets for a request unrelated to the skill and for one that fits it"
+  align="stretch"
+>
+  <PromptLayers data={skillsPromptEn} />
+</Figure>
+
+The key point here is that the list of skills is included with every request, like the instruction file. But the list is not big enough to pollute the context the AI reads.
+
+While it works, if the skill list has a skill that suits the job, the AI uses it then, and only then starts reading what the skill says<Cite to={refs.agentSkillsHome} />.
+In the Figure 6 example above, no skill fits writing a year-end party notice, so the AI does not read the skill's content.
+
+That is why the Claude Code docs also say to write what the AI should always know into the instruction file, and to turn the steps of work you do now and then into a skill<Cite to={refs.extend} />.
+
+## How to make a skill
+
+**Turn work you have done once into a skill.** After finishing a piece of work with the AI, just say "turn the steps you just did into a skill"<Cite to={refs.bestPractices} />.
+If you are doing the same work several times, it is time to make it a skill<Cite to={refs.claudeSkills} />.
+You can ask the AI to make the skill, or write it yourself. Try the skill in a new chat, then fix what falls short as you go. One study also found that skills the AI made on its own did worse than skills people had refined<Cite to={refs.skillsBench} />.
+
+**Write in the description when the skill is for.** The AI picks a skill by its description, so write what the skill does and when to use it, in the words you normally use to ask<Cite to={refs.bestPractices} />.
+Of course, having made a skill does not mean the AI always picks it<Cite to={refs.vscodeSkills} />. If the AI does not use the skill, fix the description or invoke it directly.
+
+**Ask for code where the result has to be the same every time.** Work that can be done without the AI, like working out totals or converting files, gets made into code.
+If you are not sure, ask the AI when you make the skill.
+The Claude docs also say that code kept in a skill is more reliable and gives more consistent results than code the AI generates on the spot<Cite to={refs.bestPractices} />.
+Of course, not every skill needs code, so for work where writing the steps is enough, write only the steps<Cite to={refs.buildSkills} />.
+
+**Use only skills you can trust when someone else made them.** A skill can run code on your computer, so it is like installing a program.
+Claude also says to review a skill before using it, even one a colleague gave you<Cite to={refs.useSkills} />.
+
+In short, what goes into the instruction file, what becomes a skill, and what you just ask in chat comes down to the table below.
+
+| Write into the instruction file                                   | Make into a skill                                                      | Write in the message                                               |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Rules to keep the same in every task (tone, how to write amounts) | Work you do now and then with set steps (weekly report, meeting notes) | Conditions only this task needs (this report covers Client A only) |
+| What fits in a few sentences                                      | Work with several steps, or that needs code or a template              | What you say once and never use again                              |
+
+Many AI apps use skills in the same format<Cite to={refs.agentSkillsHome} />. So a skill made in one app can be moved to another and used there.
+
+## Summary
+
+- A skill is a folder holding the code and instructions you reuse to hand off repeated work again; make it once, and you can ask for the work in the same order in a new chat too.
+- An instruction file goes into every chat, whereas only a skill's name and description go into every chat; the AI starts reading the details only when it comes to use the skill.
+- The skill's code does the calculation that has to be the same every time, and the AI gets only the result, so the work goes faster and more efficiently.
+- You can invoke a skill directly, and the AI also picks and invokes one on its own from its description.
+
+If you have explained the same steps to an AI twice, try asking it to turn what you just did into a skill.
+
+:::tip[Answer]
+
+A skill is a folder holding code and instructions for repeated work.
+Make it once, and in a new chat the AI works in the same order without you explaining the steps again, and code takes over the calculation that has to be the same every time.
+
+Rules to keep in every task go into the instruction file, and what only certain cases need becomes a skill. That is because only a skill's name and description go into every chat, and the AI reads the steps only when it uses that skill.
+
+If you keep explaining the same steps, it is worth turning them into a skill.
+
+:::
+
+## Posts in this series
+
+<SeriesList />
+
+## Reference
+
+<References refs={refs} />

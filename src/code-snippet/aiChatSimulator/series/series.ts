@@ -82,6 +82,14 @@ export const aiSeriesPosts: SeriesPost[] = [
     },
     keywords: ['agents.md', 'claude.md', 'instructions'],
   },
+  {
+    slug: 'skills',
+    title: {
+      ko: '매번 하는 일을 왜 스킬로 만들어 둘까',
+      en: 'Why Turn Work You Keep Repeating into a Skill',
+    },
+    keywords: ['skills', 'skill.md'],
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */
