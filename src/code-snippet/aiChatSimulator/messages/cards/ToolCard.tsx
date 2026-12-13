@@ -86,6 +86,11 @@ export const ToolCard = ({ step, approval }: ToolCardProps) => {
           </Chip>
         </CardStatus>
       )}
+      {step.load && (
+        <CardStatus>
+          <Chip tone={step.load.rows > 0 ? 'bad' : 'good'}>{step.load.note}</Chip>
+        </CardStatus>
+      )}
       {step.page?.note?.tone === 'bad' && !waiting && (
         <CardStatus>
           <Chip tone="bad" icon>

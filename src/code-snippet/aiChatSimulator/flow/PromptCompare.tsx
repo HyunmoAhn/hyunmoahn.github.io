@@ -3,7 +3,8 @@ import clsx from 'clsx';
 import { ArrowDown, FileText, MessageSquare, Settings2 } from 'lucide-react';
 import { translate } from '@docusaurus/Translate';
 import { PromptCompareData } from '../types';
-import { Chip, FigurePanel, IconLabel, Legend, Surface } from '../ui';
+import { Chip, FigurePanel, Legend } from '../ui';
+import { PromptLines, PromptPart, PromptStack } from './PromptStack';
 import style from './PromptCompare.module.scss';
 
 interface PromptCompareProps {
@@ -34,35 +35,30 @@ export const PromptCompare = ({ data }: PromptCompareProps) => {
 
   /** What the reader typed: the request alone, on both sides. */
   const typed = (
-    <div className={style.block}>
-      <span className={style.label}>{typedLabel}</span>
-      <Surface tone="primary" border="solid" className={style.part}>
+    <PromptStack label={typedLabel}>
+      <PromptPart tone="primary" border="solid">
         <strong className={style.request}>{chat.request}</strong>
-      </Surface>
-    </div>
+      </PromptPart>
+    </PromptStack>
   );
 
-  const base = (
-    <Surface className={style.part}>
-      <IconLabel icon={Settings2} size="sm" muted>
-        {data.base}
-      </IconLabel>
-    </Surface>
-  );
+  const base = <PromptPart icon={Settings2} title={data.base} />;
 
   /** The reader's message as the AI gets it. */
   const message = (
-    <Surface tone="primary" border="solid" className={style.part}>
-      <span className={style.partHead}>
-        <IconLabel icon={MessageSquare} size="sm" muted>
-          {translate({ id: 'aiChatSimulator.promptCompare.message', message: '내 메시지' })}
-        </IconLabel>
+    <PromptPart
+      tone="primary"
+      border="solid"
+      icon={MessageSquare}
+      title={translate({ id: 'aiChatSimulator.promptCompare.message', message: '내 메시지' })}
+      tag={
         <Chip tone="neutral" size="sm">
           {translate({ id: 'aiChatSimulator.promptCompare.byMe', message: '내가 적음' })}
         </Chip>
-      </span>
+      }
+    >
       <strong className={style.request}>{chat.request}</strong>
-    </Surface>
+    </PromptPart>
   );
 
   const pass = (text: string) => (
@@ -98,14 +94,13 @@ export const PromptCompare = ({ data }: PromptCompareProps) => {
           </header>
           {typed}
           {pass(none.pass)}
-          <div className={style.block}>
-            <span className={style.label}>{receivedLabel}</span>
+          <PromptStack label={receivedLabel}>
             {base}
-            <Surface border="dashed" className={clsx(style.part, style.empty)}>
+            <PromptPart border="dashed" empty>
               {none.empty}
-            </Surface>
+            </PromptPart>
             {message}
-          </div>
+          </PromptStack>
         </section>
         <section className={style.side} aria-label={file.title}>
           <header className={style.header}>
@@ -116,26 +111,23 @@ export const PromptCompare = ({ data }: PromptCompareProps) => {
           </header>
           {typed}
           {pass(file.pass)}
-          <div className={style.block}>
-            <span className={style.label}>{receivedLabel}</span>
+          <PromptStack label={receivedLabel}>
             {base}
-            <Surface tone="tool" border="solid" className={style.part}>
-              <span className={style.partHead}>
-                <IconLabel icon={FileText} size="sm" muted>
-                  {data.fileName}
-                </IconLabel>
+            <PromptPart
+              tone="tool"
+              border="solid"
+              icon={FileText}
+              title={data.fileName}
+              tag={
                 <Chip tone="tool" size="sm">
                   {translate({ id: 'aiChatSimulator.promptCompare.byApp', message: '앱이 붙임' })}
                 </Chip>
-              </span>
-              <ul className={style.rules}>
-                {data.rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
-            </Surface>
+              }
+            >
+              <PromptLines lines={data.rules} />
+            </PromptPart>
             {message}
-          </div>
+          </PromptStack>
         </section>
       </div>
       <Legend

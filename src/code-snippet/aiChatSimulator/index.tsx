@@ -5,7 +5,9 @@ export { AgentLoop } from './flow/AgentLoop';
 export { ContextChart } from './flow/ContextChart';
 export { GateDiagram } from './flow/GateDiagram';
 export { LoopCompare } from './flow/LoopCompare';
+export { ChatPairFigure as ChatPair } from './flow/ChatPair';
 export { PromptCompare } from './flow/PromptCompare';
+export { PromptLayers } from './flow/PromptLayers';
 export { TaskBrief } from './flow/TaskBrief';
 export { ToolPair } from './flow/ToolPair';
 export { WaitTimeline } from './flow/WaitTimeline';
@@ -110,6 +112,22 @@ export {
   instructionsBriefEn,
   instructionsPromptEn,
 } from './scenarios/instructions.en';
+export {
+  skillsAfter,
+  skillsBefore,
+  skillsCode,
+  skillsInvoke,
+  skillsPrompt,
+  skillsSteps,
+} from './scenarios/skills';
+export {
+  skillsAfterEn,
+  skillsBeforeEn,
+  skillsCodeEn,
+  skillsInvokeEn,
+  skillsPromptEn,
+  skillsStepsEn,
+} from './scenarios/skills.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

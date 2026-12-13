@@ -18,13 +18,23 @@
   border-bottom: 1px solid var(--chat-border);
 }
 
+.title {
+  font-size: 13px;
+}
+
 .chat {
   flex: 1;
   gap: 8px;
   padding: 12px;
 }
 
-/* What the two panes have in common, in the tool color like their tool calls. */
+/* What a pane adds up to, under its chat. */
+.counts {
+  padding: 8px 12px;
+  border-top: 1px solid var(--chat-border);
+}
+
+/* What to take from the two panes, in the tool color like their tool calls. */
 .note {
   display: flex;
   align-items: center;

@@ -52,7 +52,8 @@ export const CardStatus = ({ children }: { children: ReactNode }) => (
   <div className={style.status}>{children}</div>
 );
 
-/** Details as a list under the title. */
-export const CardList = ({ children }: { children: ReactNode }) => (
-  <ul className={style.list}>{children}</ul>
-);
+/** Details as a list under the title. ordered numbers them, for steps done in that order. */
+export const CardList = ({ children, ordered }: { children: ReactNode; ordered?: boolean }) => {
+  const Tag = ordered ? 'ol' : 'ul';
+  return <Tag className={style.list}>{children}</Tag>;
+};

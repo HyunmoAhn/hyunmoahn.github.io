@@ -9,6 +9,7 @@ import bubble from './Bubble.module.scss';
 import { CompactCommand, SummaryCard } from './cards/CompactCard';
 import { ConnectCard } from './cards/ConnectCard';
 import { InstructionsCard } from './cards/InstructionsCard';
+import { SkillCard } from './cards/SkillCard';
 import { ToolCard } from './cards/ToolCard';
 import style from './Message.module.scss';
 
@@ -48,6 +49,8 @@ export const Message = ({ step, approval, copy, reread }: MessageProps) => {
       return <SummaryCard step={step} />;
     case 'instructions':
       return <InstructionsCard step={step} />;
+    case 'skill':
+      return <SkillCard step={step} />;
     case 'connect':
       return <ConnectCard step={step} approval={approval} />;
     // These happen in the file pane or on the web page, not in the chat.

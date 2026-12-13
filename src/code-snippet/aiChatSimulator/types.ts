@@ -65,7 +65,8 @@ export interface UserStep extends BaseStep {
   /**
    * The part of the message that spells out the reader's standing rules, e.g. "존댓말로 써 줘".
    * It comes after `text` and is tinted, so the same lines show up as the same block in every chat.
-   * The rules header counts the messages that have it.
+   * A procedure scenario puts the steps of the work here instead. The rules header and the
+   * procedure header count the messages that have it.
    */
   rules?: string;
   /** The message asks the AI to redo a reply that broke a rule. The rules header counts these. */
@@ -134,6 +135,12 @@ export interface ToolStep extends BaseStep {
   edits?: FileContent[];
   /** Draws the card in the tool color across the chat, for a figure about the tool itself. */
   highlight?: boolean;
+  /**
+   * How much of a big file the step put in front of the AI. `rows` is what the AI read itself: all
+   * of the file when it opened it, 0 when code went through the file and handed back a result.
+   * `note` says which on the card, and the procedure header adds up the rows.
+   */
+  load?: { rows: number; note: string };
 }
 
 /**
@@ -169,6 +176,34 @@ export interface SummaryStep extends BaseStep {
 export interface InstructionsStep extends BaseStep {
   kind: 'instructions';
   fileName: string;
+  lines: string[];
+}
+
+/**
+ * A skill: a folder with the steps for one kind of work, and the code and templates the work uses.
+ * Unlike an instruction file, the AI reads it only in a chat that needs it.
+ */
+export interface SkillStep extends BaseStep {
+  kind: 'skill';
+  /** The skill's name, e.g. "weekly-report". */
+  name: string;
+  /**
+   * wrote: the AI put one file into the skill's folder, as one of the steps of making the skill.
+   * called: the reader named the skill in the message. picked: the reader did not name it, and the
+   * AI chose it from its list of skills.
+   */
+  how: 'wrote' | 'called' | 'picked';
+  /** For wrote: the file, and what kind of thing it is in a word, e.g. "코드". */
+  file?: { name: string; kind: string };
+  /**
+   * When to use the skill, as its instructions say. Set on the step that writes the instructions;
+   * its `lines` are then the steps the skill lists.
+   */
+  when?: string;
+  /**
+   * For a file that was written, what is in it. For a skill that was read, and for the file with
+   * its instructions, the steps it lists, in order.
+   */
   lines: string[];
 }
 
@@ -272,6 +307,7 @@ export type Step =
   | CompactStep
   | SummaryStep
   | InstructionsStep
+  | SkillStep
   | CopyStep
   | PasteStep
   | CheckStep
@@ -303,9 +339,15 @@ export interface Scenario {
    * approvals the reader pressed and the actions that ran without one, and the chat list shows which
    * chats wait for an approval. With pastes it counts what the reader copied into the chat by hand.
    * With rules it counts the messages that spelled out the reader's rules and the ones that asked
-   * for a fix.
+   * for a fix. With procedure it counts the messages that spelled out the steps of the work, and
+   * how much of the scenario's big file the AI read itself.
    */
-  header?: 'context' | 'approvals' | 'pastes' | 'rules';
+  header?: 'context' | 'approvals' | 'pastes' | 'rules' | 'procedure';
+  /**
+   * The big file of a procedure scenario, as the header counts it: what it is called, e.g.
+   * "AI가 읽은 주문 내역", and the unit after the number, e.g. "행".
+   */
+  load?: { label: string; unit: string };
   /** Labels under the message box, like the desktop apps show. Their space stays when left out. */
   mode?: string;
   model?: string;
@@ -499,6 +541,62 @@ export interface ToolPairData {
   panes: [ToolPairPane, ToolPairPane];
   /** What the two have in common, under both panes. */
   note: string;
+}
+
+/** One chat in ChatPair: a piece of a chat cut out of a scenario, with what to notice about it. */
+export interface ChatPairPane {
+  title: string;
+  /** The verdict in a few words, tagged next to the title. */
+  chip?: { text: string; tone: 'good' | 'bad' | 'neutral' };
+  steps: Step[];
+  /** What the pane adds up to, counted under its chat. */
+  counts?: { label: string; value: string; tone: 'good' | 'bad' }[];
+}
+
+/** Two pieces of chat side by side, to compare one thing between them. */
+export interface ChatPairData {
+  panes: [ChatPairPane, ChatPairPane];
+  /** What to take from the two, under both panes. */
+  note: string;
+}
+
+/**
+ * One thing the AI gets in PromptLayers.
+ * - base: the app puts it in every chat, e.g. its tool list or an instruction file
+ * - list: the app puts it in every chat too, but only as a name and a line each: the skill list
+ * - me: the reader's message
+ * - skill: read from a skill's folder because this request needed it
+ * - code: what code handed back after running
+ * - empty: a place where the other side has something and this side does not
+ */
+export interface PromptLayer {
+  from: 'base' | 'list' | 'me' | 'skill' | 'code' | 'empty';
+  title: string;
+  /** When it gets there, tagged on the right, e.g. "늘" or "이 요청에만". */
+  tag?: string;
+  /** What it says, for a layer that is one piece of text, such as the reader's message. */
+  text?: string;
+  lines?: string[];
+}
+
+/** One request in PromptLayers, with everything the AI gets for it from top to bottom. */
+export interface PromptLayersSide {
+  title: string;
+  /** The verdict in a few words, tagged next to the title. */
+  verdict: string;
+  /** True on the side where the AI read the skill. */
+  loaded?: boolean;
+  layers: PromptLayer[];
+}
+
+/**
+ * What the AI gets for a request that has nothing to do with a skill and for one that fits it. The
+ * skill's name and description are there both times; its steps and its code's result only when the
+ * AI uses the skill.
+ */
+export interface PromptLayersData {
+  sides: [PromptLayersSide, PromptLayersSide];
+  legend: { base: string; me: string; skill: string; code: string };
 }
 
 /** A stretch of time in one chat in WaitTimeline. */

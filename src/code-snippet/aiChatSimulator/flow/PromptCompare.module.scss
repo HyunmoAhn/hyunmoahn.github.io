@@ -72,72 +72,8 @@
   line-height: 1.4;
 }
 
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.label {
-  color: var(--chat-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.part {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.partHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
-}
-
 .request {
   word-break: keep-all;
-}
-
-.rules {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 8px;
-    min-height: 22px;
-    word-break: keep-all;
-  }
-
-  li::before {
-    content: '·';
-    color: var(--chat-muted);
-  }
-}
-
-/*
- * Where the rules would be when there is no instruction file. It grows to the height of the rules
- * on the other side, so the message under it sits at the same height on both sides.
- */
-.empty {
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
 }
 
 .pass {

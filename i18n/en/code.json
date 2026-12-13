@@ -334,5 +334,23 @@
   },
   "aiChatSimulator.promptCompare.byApp": {
     "message": "Added by the app"
+  },
+  "aiChatSimulator.header.procedure.typed": {
+    "message": "Times I typed the steps"
+  },
+  "aiChatSimulator.skill.wrote": {
+    "message": "Wrote {file}"
+  },
+  "aiChatSimulator.skill.when": {
+    "message": "When to use it"
+  },
+  "aiChatSimulator.skill.used": {
+    "message": "Using the {name} skill"
+  },
+  "aiChatSimulator.skill.called": {
+    "message": "I invoked it myself"
+  },
+  "aiChatSimulator.skill.picked": {
+    "message": "The AI picked it"
   }
 }

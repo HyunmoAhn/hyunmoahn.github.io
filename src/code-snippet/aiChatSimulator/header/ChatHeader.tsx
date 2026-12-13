@@ -53,6 +53,35 @@ export const PasteHeader = ({ pasted }: { pasted: number }) => (
   </div>
 );
 
+interface ProcedureHeaderProps {
+  /** Messages in which the reader spelled out the steps of the work. */
+  typed: number;
+  /** Rows of the scenario's big file the AI read itself. */
+  rows: number;
+  /** What the file is called in the header, and the unit after the number. */
+  load: { label: string; unit: string };
+}
+
+/** How often the reader typed the steps of the work, and how much of the big file the AI read. */
+export const ProcedureHeader = ({ typed, rows, load }: ProcedureHeaderProps) => (
+  <div className={style.header}>
+    <Counters>
+      <Counter
+        label={translate({
+          id: 'aiChatSimulator.header.procedure.typed',
+          message: '순서를 적은 횟수',
+        })}
+        value={typed}
+      />
+      <Counter
+        label={load.label}
+        value={`${rows.toLocaleString('en-US')}${load.unit}`}
+        counted={rows > 0}
+      />
+    </Counters>
+  </div>
+);
+
 interface RulesHeaderProps {
   /** Messages in which the reader spelled out the rules. */
   typed: number;

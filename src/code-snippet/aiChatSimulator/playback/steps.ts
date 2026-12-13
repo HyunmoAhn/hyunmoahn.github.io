@@ -13,10 +13,13 @@ const AI_PRESS_MS = 1300;
  * longer than a reply on purpose: the reader should notice that the chat is being rewritten.
  */
 export const SUMMARY_DELAY_MS = 3200;
+/** The AI writes one file of a skill. Longer than reading one, so the files arrive one by one. */
+const SKILL_WRITE_MS = 1100;
 const AUTO_DELAY_MS = {
   tool: 900,
   skip: 700,
   instructions: 600,
+  skill: 600,
   summary: SUMMARY_DELAY_MS,
 } as const;
 
@@ -123,6 +126,18 @@ export const ruleProgress = (shown: { step: Step }[]) => {
   };
 };
 
+/**
+ * How much of a repeated piece of work went through the reader and the AI in the steps on screen:
+ * messages that spelled out its steps, and rows of the scenario's big file the AI read itself.
+ */
+export const procedureProgress = (shown: { step: Step }[]) => ({
+  typed: ruleProgress(shown).typed,
+  rows: shown.reduce(
+    (sum, { step }) => sum + (step.kind === 'tool' ? (step.load?.rows ?? 0) : 0),
+    0,
+  ),
+});
+
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -150,6 +165,7 @@ export const autoDelay = (step: Exclude<Step, ReaderStep>, previous?: Step, inbo
   const reading = readingTime(previous, inbox) + pressingTime(previous);
   if (step.kind === 'assistant')
     return Math.min((step.latency ?? 0) * 250, MAX_TYPING_MS) + reading;
+  if (step.kind === 'skill' && step.how === 'wrote') return SKILL_WRITE_MS + reading;
   return AUTO_DELAY_MS[step.kind] + reading;
 };
 

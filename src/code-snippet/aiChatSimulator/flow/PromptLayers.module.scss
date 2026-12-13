@@ -1,0 +1,66 @@
+.layers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/*
+ * Two columns that share their rows, so the layers start and end at the same height on both sides.
+ */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  align-content: start;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.text {
+  word-break: keep-all;
+}
+
+/* The same colors as the layers they stand for. */
+.baseSwatch {
+  background: var(--ifm-color-emphasis-200);
+}
+
+.meSwatch {
+  border: 1px solid var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, var(--chat-surface));
+}
+
+.skillSwatch {
+  border: 1px solid var(--chat-purple);
+  background: color-mix(in srgb, var(--chat-purple) 8%, transparent);
+}
+
+.codeSwatch {
+  border: 1px solid var(--chat-green);
+  background: color-mix(in srgb, var(--chat-green) 8%, transparent);
+}
+
+@container (max-width: 520px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .side + .side {
+    margin-top: 12px;
+  }
+}

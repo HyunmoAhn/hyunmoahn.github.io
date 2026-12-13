@@ -1,0 +1,67 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  color: var(--chat-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    word-break: keep-all;
+  }
+
+  /* The dot stays beside the first line when a long line wraps. */
+  li::before {
+    content: '·';
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 22px;
+    color: var(--chat-muted);
+  }
+}
+
+/*
+ * A place where the other side has something and this side does not. It grows to the height of
+ * what is there on the other side, so the boxes around it sit at the same height on both sides.
+ */
+.empty {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
