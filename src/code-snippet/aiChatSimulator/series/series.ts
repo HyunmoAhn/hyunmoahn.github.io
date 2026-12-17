@@ -90,6 +90,15 @@ export const aiSeriesPosts: SeriesPost[] = [
     },
     keywords: ['skills', 'skill.md'],
   },
+  {
+    slug: 'subagents',
+    title: {
+      ko: '자료 조사를 왜 subagent에게 맡길까',
+      en: 'Why Hand Research to a Subagent',
+    },
+    keywords: ['subagent', 'context window'],
+    draft: true,
+  },
 ];
 
 /** The first post introduces the series. The series label on every other post links to it. */
