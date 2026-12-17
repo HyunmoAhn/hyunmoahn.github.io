@@ -28,7 +28,6 @@ const MODE = '자동 모드';
 const MODEL = '기본 모델';
 const FOLDER = '~/문서/영업팀';
 const SEATS = 12;
-const REPORT = '화상회의 서비스 비교.md';
 
 const REQUEST =
   '우리 팀이 쓸 화상회의 서비스를 고르려고 해. 가온미트, 나루콜, 다솜룸 요금제를 조사해서 비교표를 만들어 줘.';
@@ -42,12 +41,14 @@ interface Service {
   /** Won per person a month when paid by the month. */
   monthly: number;
   recording: string;
+  /** Seconds on screen a subagent takes over it. They differ, so the results come back one by one. */
+  seconds: number;
 }
 
 const SERVICES: Service[] = [
-  { name: '가온미트', yearly: 8000, monthly: 9500, recording: '무제한' },
-  { name: '나루콜', yearly: 6500, monthly: 8000, recording: '월 10시간' },
-  { name: '다솜룸', yearly: 7500, monthly: 9000, recording: '무제한' },
+  { name: '가온미트', yearly: 8000, monthly: 9500, recording: '무제한', seconds: 3.2 },
+  { name: '나루콜', yearly: 6500, monthly: 8000, recording: '월 10시간', seconds: 2.2 },
+  { name: '다솜룸', yearly: 7500, monthly: 9000, recording: '무제한', seconds: 4 },
 ];
 const LAST = SERVICES[SERVICES.length - 1];
 
@@ -104,6 +105,9 @@ const ask = (text: string, tokens: number, rules?: string): UserStep => ({
   tokens,
 });
 
+/** What the reader asks after the table, in both figures. */
+const CHECK = `${LAST.name}은 연간 결제 가격이 맞아?`;
+
 // Figure 1: the AI does the research in the chat.
 
 const directSteps: Step[] = [
@@ -119,7 +123,7 @@ const directSteps: Step[] = [
     },
     issues: [`${LAST.name}만 월간 결제 가격`],
   }),
-  ask(`${LAST.name}은 연간 결제 가격이 맞아?`, 60),
+  ask(CHECK, 60),
   {
     kind: 'tool',
     tool: '웹',
@@ -169,6 +173,7 @@ const task = (service: Service): SubagentTask => ({
     '요금 페이지 링크',
   ],
   resultTokens: RESULT_TOKENS,
+  seconds: service.seconds,
 });
 
 const delegatedSteps: Step[] = [
@@ -185,22 +190,17 @@ const delegatedSteps: Step[] = [
     table: { head: TABLE_HEAD, rows: SERVICES.map((service) => tableRow(service)) },
     checks: ['연간 결제 가격', '녹화가 되는 요금제'],
   }),
-  ask('추천안을 팀장님께 보낼 보고로 써 줘.', 60),
-  {
-    kind: 'tool',
-    tool: '파일',
-    action: `'${REPORT}' 만들기`,
-    result: '비교표와 추천안을 저장함',
-    tokens: 200,
-  },
+  // The same question as in Figure 1. The answer is in the result, so nothing is read again.
+  ask(CHECK, 60),
   reply({
     tokens: 400,
     latency: 2.2,
     content: [
       {
-        text: `보고를 만들었습니다. 가격이 가장 낮은 것은 나루콜이지만 녹화가 월 10시간까지라서, 녹화가 무제한인 ${LAST.name}을 추천안으로 적었습니다.`,
+        text: `네, 연간 결제 가격입니다. subagent가 돌려준 결과에 1인 월 ${won(LAST.yearly)}(연간 결제)으로 적혀 있고, ${SEATS}명 1년에 ${yearTotal(LAST.yearly)}입니다.`,
       },
     ],
+    checks: ['웹 페이지를 다시 읽지 않음'],
   }),
 ];
 
@@ -297,7 +297,7 @@ const PARALLEL = HAND_OVER + RESEARCH + TABLE;
 export const subagentsTimeline: WaitTimelineData = {
   rows: [
     {
-      label: '직접 조사',
+      label: '직접 조사할 때',
       spans: [
         { kind: 'ask', size: 0 },
         ...SERVICES.map((service) => ({
@@ -327,7 +327,7 @@ export const subagentsTimeline: WaitTimelineData = {
     })),
   ],
   legend: {
-    ask: '내가 채팅을 보냄',
+    ask: '내가 메시지를 보냄',
     work: 'AI가 일함',
     wait: '메인 채팅이 subagent를 기다림',
   },

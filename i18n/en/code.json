@@ -359,17 +359,20 @@
   "aiChatSimulator.header.subagents.read": {
     "message": "Read by subagents on their own"
   },
-  "aiChatSimulator.subagent.title": {
-    "message": "subagent · {name}"
-  },
   "aiChatSimulator.subagent.together": {
-    "message": "Handed to {count} subagents at the same time"
+    "message": "{count} subagents sent back their results"
   },
   "aiChatSimulator.subagent.brief": {
-    "message": "Task"
+    "message": "Handed over by the main chat"
+  },
+  "aiChatSimulator.subagent.waiting": {
+    "message": "Handed to {count} subagents, waiting for results · {done}/{count}"
+  },
+  "aiChatSimulator.subagent.working": {
+    "message": "Reading · {read}/{count}"
   },
   "aiChatSimulator.subagent.reads": {
-    "message": "Read by the subagent on its own: {count} · {tokens}"
+    "message": "Read on its own: {count} · {tokens}"
   },
   "aiChatSimulator.subagent.result": {
     "message": "Result sent back to the main chat · {tokens}"

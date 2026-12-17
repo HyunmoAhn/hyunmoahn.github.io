@@ -1,8 +1,12 @@
-/* Subagents that ran at the same time sit side by side, and stack when the chat is narrow. */
+/*
+ * One column per subagent from the start, so a card takes its place without moving the ones already
+ * there. They stack when the chat is too narrow for that.
+ */
 .tasks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(var(--subagents), minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
 }
 
 .group {
@@ -15,20 +19,94 @@
   font-size: 12px;
 }
 
+/* A third of the chat is narrow: keep words whole, and give the lists less of an indent. */
 .task {
   min-width: 0;
+  padding: 8px;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+
+  ul {
+    padding-left: 16px;
+  }
 }
 
-/* What the subagent read on its own: folded, since none of it reaches the chat. */
-.reads {
+/* What the AI of the main chat told the subagent: all it knows about the chat. */
+.brief {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--chat-assistant-bg);
+  font-size: 12px;
+}
+
+.from {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  svg {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  margin-bottom: 2px;
+  color: var(--chat-muted);
+  font-weight: 600;
+}
+
+/* The few lines that go back to the main chat. */
+.result {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.back {
+  margin-bottom: 0;
+  color: var(--chat-green);
+}
+
+/* What the subagent read on its own: none of it reaches the chat, so it folds once it is done. */
+.reads,
+.working {
   margin-top: 6px;
   padding: 4px 8px;
   border: 1px dashed var(--chat-border);
   border-radius: 6px;
   color: var(--chat-muted);
   font-size: 12px;
+}
 
-  summary {
-    cursor: pointer;
+.reads summary {
+  cursor: pointer;
+}
+
+.workingTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.spinner {
+  flex: none;
+  color: var(--chat-amber);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+@container (max-width: 520px) {
+  .tasks {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

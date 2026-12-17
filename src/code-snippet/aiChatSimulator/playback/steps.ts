@@ -1,4 +1,13 @@
-import { ConnectStep, Inbox, PageState, ReaderStep, SendStep, Step, ToolStep } from '../types';
+import {
+  ConnectStep,
+  Inbox,
+  PageState,
+  ReaderStep,
+  SendStep,
+  Step,
+  SubagentStep,
+  ToolStep,
+} from '../types';
 
 const MAX_TYPING_MS = 2400;
 const REDUCED_MOTION_MS = 200;
@@ -15,8 +24,14 @@ const AI_PRESS_MS = 1300;
 export const SUMMARY_DELAY_MS = 3200;
 /** The AI writes one file of a skill. Longer than reading one, so the files arrive one by one. */
 const SKILL_WRITE_MS = 1100;
-/** Subagents take longer than one tool call: each does several of its own before it reports back. */
-const SUBAGENT_MS = 2400;
+/** The AI decides to hand the work over, before the first subagent shows up. */
+const SUBAGENT_MS = 900;
+/** The AI briefs one subagent after another, this far apart. */
+const SUBAGENT_BRIEF_MS = 800;
+/** A subagent reads its brief this long before it starts working. */
+const SUBAGENT_START_MS = 700;
+/** The pause after the last result comes back, before the AI goes on. */
+const AFTER_SUBAGENTS_MS = 700;
 const AUTO_DELAY_MS = {
   tool: 900,
   skip: 700,
@@ -141,7 +156,7 @@ export const procedureProgress = (shown: { step: Step }[]) => ({
   ),
 });
 
-const prefersReducedMotion = () =>
+export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -159,13 +174,30 @@ const pressingTime = (step: Step | undefined) =>
   step?.page?.pressed?.by === 'ai' ? AI_PRESS_MS : 0;
 
 /**
+ * When each subagent of a step is briefed, starts working and reports back, in ms after the step
+ * shows up. The card plays these, and the next step waits until the last one has reported.
+ */
+export const subagentSchedule = (step: SubagentStep) =>
+  step.tasks.map((task, index) => {
+    const briefed = index * SUBAGENT_BRIEF_MS;
+    const started = briefed + SUBAGENT_START_MS;
+    return { briefed, started, done: started + task.seconds * 1000 };
+  });
+
+/** Time for the subagents of the step before to report back, before the next step. */
+const subagentTime = (step: Step | undefined) =>
+  step?.kind === 'subagent'
+    ? Math.max(...subagentSchedule(step).map(({ done }) => done)) + AFTER_SUBAGENTS_MS
+    : 0;
+
+/**
  * How long an AI-side step takes to show up. A reply waits longer the slower it was, and a step
  * after one that reads mail waits until the inbox has checked off every mail. A step after the AI
  * presses a button on the web page waits until its cursor has got there.
  */
 export const autoDelay = (step: Exclude<Step, ReaderStep>, previous?: Step, inbox?: Inbox) => {
   if (prefersReducedMotion()) return REDUCED_MOTION_MS + readingTime(previous, inbox);
-  const reading = readingTime(previous, inbox) + pressingTime(previous);
+  const reading = readingTime(previous, inbox) + pressingTime(previous) + subagentTime(previous);
   if (step.kind === 'assistant')
     return Math.min((step.latency ?? 0) * 250, MAX_TYPING_MS) + reading;
   if (step.kind === 'skill' && step.how === 'wrote') return SKILL_WRITE_MS + reading;

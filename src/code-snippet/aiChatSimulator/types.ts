@@ -221,11 +221,17 @@ export interface SubagentTask {
   result: string[];
   /** How big the result is, in tokens. */
   resultTokens: number;
+  /**
+   * Seconds on screen the subagent works before its result comes back. Tasks of one step differ, so
+   * the results arrive one by one.
+   */
+  seconds: number;
 }
 
 /**
  * The AI hands work to subagents: chats of their own that it opens for one piece of work each. The
- * tasks of one step run at the same time. `tokens` is what the step adds to the chat: the briefs
+ * AI briefs them one after another, they work at the same time, and each reports back when it is
+ * done. The next step waits for the last result. `tokens` is what the step adds to the chat: the briefs
  * the AI wrote and the results that came back, not what the subagents read.
  */
 export interface SubagentStep extends BaseStep {
