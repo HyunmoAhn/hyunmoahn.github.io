@@ -9,8 +9,13 @@ interface ChatHeaderProps {
   contextLimit: number;
   /** Share of the limit at which the app compacts on its own, drawn as a line on the gauge. */
   autoCompactAt?: number;
-  /** context names the gauge "컨텍스트", for a post that has explained the word. */
-  label?: 'context';
+  /**
+   * context names the gauge "컨텍스트", for a post that has explained the word. main names it
+   * "메인 채팅의 컨텍스트", for a chat that hands work to subagents.
+   */
+  label?: 'context' | 'main';
+  /** Tokens subagents read in their own contexts, counted next to the gauge. */
+  subagentTokens?: number;
 }
 
 interface ApprovalHeaderProps {
@@ -114,13 +119,19 @@ const gaugeLevel = (ratio: number) => {
   return style.safe;
 };
 
-const gaugeLabel = (label: ChatHeaderProps['label']) =>
-  label === 'context'
+const gaugeLabel = (label: ChatHeaderProps['label']) => {
+  if (label === 'main')
+    return translate({
+      id: 'aiChatSimulator.header.gauge.mainLabel',
+      message: '메인 채팅의 컨텍스트',
+    });
+  return label === 'context'
     ? translate({ id: 'aiChatSimulator.header.gauge.contextLabel', message: '컨텍스트' })
     : translate({ id: 'aiChatSimulator.header.gauge.label', message: '대화 분량' });
+};
 
 const gaugeAriaLabel = (label: ChatHeaderProps['label']) =>
-  label === 'context'
+  label === 'context' || label === 'main'
     ? translate({
         id: 'aiChatSimulator.header.gauge.contextAriaLabel',
         message: '이 채팅의 컨텍스트',
@@ -131,7 +142,13 @@ const gaugeAriaLabel = (label: ChatHeaderProps['label']) =>
       });
 
 /** How much of the conversation the AI has to reread in the chat on screen. */
-export const ChatHeader = ({ usedTokens, contextLimit, autoCompactAt, label }: ChatHeaderProps) => {
+export const ChatHeader = ({
+  usedTokens,
+  contextLimit,
+  autoCompactAt,
+  label,
+  subagentTokens,
+}: ChatHeaderProps) => {
   const ratio = Math.min(usedTokens / contextLimit, 1);
   const autoCompactLabel = translate({
     id: 'aiChatSimulator.header.gauge.autoCompact',
@@ -180,6 +197,22 @@ export const ChatHeader = ({ usedTokens, contextLimit, autoCompactAt, label }: C
           )}
         </span>
       </div>
+      {subagentTokens !== undefined && (
+        <Counters className={style.aside}>
+          <Counter
+            label={translate({
+              id: 'aiChatSimulator.header.subagents.read',
+              message: 'subagent가 따로 읽은 양',
+            })}
+            value={translate(
+              { id: 'aiChatSimulator.header.gauge.value', message: '{tokens} 토큰' },
+              { tokens: formatTokens(subagentTokens) },
+            )}
+            tone="good"
+            counted={subagentTokens > 0}
+          />
+        </Counters>
+      )}
     </div>
   );
 };

@@ -352,5 +352,26 @@
   },
   "aiChatSimulator.skill.picked": {
     "message": "The AI picked it"
+  },
+  "aiChatSimulator.header.gauge.mainLabel": {
+    "message": "Main chat context"
+  },
+  "aiChatSimulator.header.subagents.read": {
+    "message": "Read by subagents on their own"
+  },
+  "aiChatSimulator.subagent.title": {
+    "message": "subagent · {name}"
+  },
+  "aiChatSimulator.subagent.together": {
+    "message": "Handed to {count} subagents at the same time"
+  },
+  "aiChatSimulator.subagent.brief": {
+    "message": "Task"
+  },
+  "aiChatSimulator.subagent.reads": {
+    "message": "Read by the subagent on its own: {count} · {tokens}"
+  },
+  "aiChatSimulator.subagent.result": {
+    "message": "Result sent back to the main chat · {tokens}"
   }
 }

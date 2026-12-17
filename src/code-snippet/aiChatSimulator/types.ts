@@ -97,6 +97,8 @@ export interface AssistantStep extends BaseStep {
   issues?: string[];
   /** Things the reply got right, shown as green badges under it. */
   checks?: string[];
+  /** A table under the text, e.g. the options the AI compared. A cell in pieces can be marked. */
+  table?: { head: string[]; rows: (string | Segment[])[][] };
 }
 
 /** Collapses a stretch of conversation that the reader does not need to see. */
@@ -207,6 +209,30 @@ export interface SkillStep extends BaseStep {
   lines: string[];
 }
 
+/** One piece of work the AI hands to a subagent, and what comes back from it. */
+export interface SubagentTask {
+  /** What the subagent is for, e.g. "가온미트 조사". */
+  name: string;
+  /** What the AI told it to do. The subagent knows nothing else about the chat. */
+  brief: string;
+  /** What the subagent read in its own context. None of it reaches the chat. */
+  reads: { tool: string; action: string; tokens: number }[];
+  /** What it sent back, one line each. */
+  result: string[];
+  /** How big the result is, in tokens. */
+  resultTokens: number;
+}
+
+/**
+ * The AI hands work to subagents: chats of their own that it opens for one piece of work each. The
+ * tasks of one step run at the same time. `tokens` is what the step adds to the chat: the briefs
+ * the AI wrote and the results that came back, not what the subagents read.
+ */
+export interface SubagentStep extends BaseStep {
+  kind: 'subagent';
+  tasks: SubagentTask[];
+}
+
 /**
  * A file in the file pane, as its whole text. A path with a folder in it, like
  * "회의록/11-10 주간회의.docx", is listed under that folder.
@@ -308,6 +334,7 @@ export type Step =
   | SummaryStep
   | InstructionsStep
   | SkillStep
+  | SubagentStep
   | CopyStep
   | PasteStep
   | CheckStep
@@ -328,8 +355,9 @@ export interface Scenario {
   autoCompactAt?: number;
   /**
    * Names the gauge "컨텍스트" instead of "대화 분량", for a post that has explained the word.
+   * main names it "메인 채팅의 컨텍스트", for a chat that hands work to subagents.
    */
-  gaugeLabel?: 'context';
+  gaugeLabel?: 'context' | 'main';
   /**
    * reread: each reply also shows how much the AI reread before writing it, next to its latency.
    */
@@ -778,4 +806,36 @@ export interface WorkUnitsData {
   units: [WorkUnit, WorkUnit];
   /** The place between the two pieces of work. */
   gate: { title: string; note: string; command: string };
+}
+
+/** One context in ContextSplit: the chat's own, or a subagent's. */
+export interface ContextBar {
+  /** Whose context it is, under the bar, e.g. "메인 채팅". */
+  label: string;
+  /** What is in it, from the bottom up. */
+  parts: { from: 'me' | 'read' | 'result'; tokens: number; text?: string }[];
+  /** For a subagent: what it sent back to the chat, under its label. */
+  returns?: string;
+}
+
+/** One way of doing the research in ContextSplit. */
+export interface ContextSplitSide {
+  title: string;
+  tone: 'good' | 'bad';
+  /** The outcome in a few words, tagged next to the title. */
+  verdict: string;
+  bars: ContextBar[];
+}
+
+/**
+ * Where what the AI read ends up when it does the research itself and when it hands it to
+ * subagents, as one bar per context. The top of the plot is the context limit.
+ */
+export interface ContextSplitData {
+  contextLimit: number;
+  /** The name of the line at the top. */
+  limit: string;
+  sides: [ContextSplitSide, ContextSplitSide];
+  legend: { me: string; read: string; result: string };
+  note?: string;
 }

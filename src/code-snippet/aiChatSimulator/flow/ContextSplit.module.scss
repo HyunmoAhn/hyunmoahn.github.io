@@ -1,0 +1,137 @@
+.split {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 26px;
+  font-size: 14px;
+}
+
+/* The top of the plot is the context limit. */
+.plot {
+  position: relative;
+  height: 180px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.limit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--chat-muted);
+}
+
+.limitLabel {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  color: var(--chat-muted);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.bars,
+.labels {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars {
+  align-items: end;
+  height: 100%;
+}
+
+/* A context, filled from the bottom up in the order things got into it. */
+.bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+
+.part {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 2px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.me {
+  background: var(--ifm-color-primary);
+}
+
+.read {
+  background: color-mix(in srgb, var(--ifm-font-color-base) 22%, transparent);
+}
+
+.result {
+  background: var(--chat-green);
+}
+
+.labels {
+  margin-top: 6px;
+  font-size: 12px;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    color: var(--chat-muted);
+    text-align: center;
+  }
+
+  strong {
+    color: var(--ifm-font-color-base);
+    white-space: nowrap;
+  }
+}
+
+.returns {
+  color: var(--chat-green);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@container (max-width: 560px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plot {
+    height: 150px;
+  }
+}

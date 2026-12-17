@@ -52,6 +52,32 @@ export const AssistantMessage = ({ step, copy, reread }: AssistantMessageProps) 
       {step.content.map((segment, i) => (
         <SegmentText key={i} segment={segment} />
       ))}
+      {step.table && (
+        <table className={style.table}>
+          <thead>
+            <tr>
+              {step.table.head.map((cell) => (
+                <th key={cell} scope="col">
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {step.table.rows.map((row, i) => (
+              <tr key={i}>
+                {row.map((cell, j) => (
+                  <td key={j}>
+                    {typeof cell === 'string'
+                      ? cell
+                      : cell.map((segment, k) => <SegmentText key={k} segment={segment} />)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {step.code?.map((block) => {
         const called = copy?.block === block.file;
         return (

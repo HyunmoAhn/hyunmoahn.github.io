@@ -1,0 +1,34 @@
+/* Subagents that ran at the same time sit side by side, and stack when the chat is narrow. */
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.group {
+  align-self: stretch;
+}
+
+.caption {
+  margin: 0 0 6px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+.task {
+  min-width: 0;
+}
+
+/* What the subagent read on its own: folded, since none of it reaches the chat. */
+.reads {
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px dashed var(--chat-border);
+  border-radius: 6px;
+  color: var(--chat-muted);
+  font-size: 12px;
+
+  summary {
+    cursor: pointer;
+  }
+}

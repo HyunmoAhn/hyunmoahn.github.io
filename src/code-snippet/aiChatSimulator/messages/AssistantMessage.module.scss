@@ -82,3 +82,31 @@
   color: var(--chat-muted);
   font-style: italic;
 }
+
+/* A table in a reply, e.g. options compared side by side. Docusaurus styles tables as blocks with
+   stripes; a reply's table is small and sits inside the bubble. */
+.table {
+  display: table;
+  width: 100%;
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 4px 8px;
+    border: 1px solid var(--chat-border);
+    background: transparent;
+    text-align: left;
+  }
+
+  tr {
+    border: 0;
+    background: transparent;
+  }
+
+  th {
+    color: var(--chat-muted);
+    font-weight: 600;
+  }
+}

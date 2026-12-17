@@ -15,11 +15,14 @@ const AI_PRESS_MS = 1300;
 export const SUMMARY_DELAY_MS = 3200;
 /** The AI writes one file of a skill. Longer than reading one, so the files arrive one by one. */
 const SKILL_WRITE_MS = 1100;
+/** Subagents take longer than one tool call: each does several of its own before it reports back. */
+const SUBAGENT_MS = 2400;
 const AUTO_DELAY_MS = {
   tool: 900,
   skip: 700,
   instructions: 600,
   skill: 600,
+  subagent: SUBAGENT_MS,
   summary: SUMMARY_DELAY_MS,
 } as const;
 
@@ -215,3 +218,17 @@ export const pageProgress = (shown: { step: Step }[]) => {
     reports: steps.filter((step) => step.kind === 'user' && step.reports).length,
   };
 };
+
+/** Tokens the subagents on screen read in their own contexts, which the chat never rereads. */
+export const subagentTokens = (shown: { step: Step }[]) =>
+  shown.reduce(
+    (sum, { step }) =>
+      sum +
+      (step.kind === 'subagent'
+        ? step.tasks.reduce(
+            (taskSum, task) => taskSum + task.reads.reduce((s, read) => s + read.tokens, 0),
+            0,
+          )
+        : 0),
+    0,
+  );

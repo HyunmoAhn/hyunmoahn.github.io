@@ -3,6 +3,7 @@ export { ChatSnapshot } from './snapshot/ChatSnapshot';
 export { RereadDiagram } from './reread/RereadDiagram';
 export { AgentLoop } from './flow/AgentLoop';
 export { ContextChart } from './flow/ContextChart';
+export { ContextSplit } from './flow/ContextSplit';
 export { GateDiagram } from './flow/GateDiagram';
 export { LoopCompare } from './flow/LoopCompare';
 export { ChatPairFigure as ChatPair } from './flow/ChatPair';
@@ -128,6 +129,13 @@ export {
   skillsPromptEn,
   skillsStepsEn,
 } from './scenarios/skills.en';
+export {
+  subagentsBrief,
+  subagentsContexts,
+  subagentsDelegated,
+  subagentsDirect,
+  subagentsTimeline,
+} from './scenarios/subagents';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';

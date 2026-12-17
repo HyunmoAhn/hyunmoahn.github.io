@@ -23,6 +23,7 @@ import {
   procedureProgress,
   readMailIds,
   ruleProgress,
+  subagentTokens,
 } from './playback/steps';
 import { ReaderAction } from './playback/readerAction';
 import { usePlayback } from './playback/usePlayback';
@@ -72,6 +73,7 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
       : playback.action;
   const { files, surface } = scenario;
   const countsApprovals = scenario.header === 'approvals';
+  const delegates = scenario.steps.some((step) => step.kind === 'subagent');
   const header = () => {
     if (countsApprovals) {
       return (
@@ -104,6 +106,7 @@ export const ChatSimulator = ({ scenario }: ChatSimulatorProps) => {
         contextLimit={scenario.contextLimit}
         autoCompactAt={scenario.autoCompactAt}
         label={scenario.gaugeLabel}
+        subagentTokens={delegates ? subagentTokens(playback.shownSteps) : undefined}
       />
     );
   };
