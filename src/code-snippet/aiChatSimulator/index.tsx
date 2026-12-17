@@ -136,6 +136,13 @@ export {
   subagentsDirect,
   subagentsTimeline,
 } from './scenarios/subagents';
+export {
+  subagentsBriefEn,
+  subagentsContextsEn,
+  subagentsDelegatedEn,
+  subagentsDirectEn,
+  subagentsTimelineEn,
+} from './scenarios/subagents.en';
 export { intro } from './scenarios/intro';
 export { introEn } from './scenarios/intro.en';
 export { showcase } from './scenarios/showcase';
