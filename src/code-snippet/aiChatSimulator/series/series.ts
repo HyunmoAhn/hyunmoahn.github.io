@@ -97,7 +97,6 @@ export const aiSeriesPosts: SeriesPost[] = [
       en: 'Why Hand Research to a Subagent',
     },
     keywords: ['subagent', 'context window'],
-    draft: true,
   },
 ];
 

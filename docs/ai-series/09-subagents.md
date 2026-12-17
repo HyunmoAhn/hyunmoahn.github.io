@@ -1,6 +1,6 @@
 # 9편 계획: subagent
 
-"AI에게 일 잘 시키기" 시리즈 9편의 계획이다. 2026-12-13에 구조안을 정리했다. 2026-12-14에 작성자가 구조안대로 초안을 쓰라고 해서, 권하는 쪽으로 컴포넌트, 시나리오(`scenarios/subagents.ts`), 한국어 초안(`blog/2026-12-14-subagents.mdx`, `draft: true`)을 만들었다. 영어판과 영어 시나리오는 아직 없다.
+"AI에게 일 잘 시키기" 시리즈 9편의 계획이다. 2026-12-13에 구조안을 정리했다. 2026-12-14에 작성자가 구조안대로 초안을 쓰라고 해서, 권하는 쪽으로 컴포넌트, 시나리오(`scenarios/subagents.ts`), 한국어 초안(`blog/2026-12-14-subagents.mdx`, `draft: true`)을 만들었다. 2026-12-17에 영어판(`i18n/en/docusaurus-plugin-content-blog/2026-12-14-subagents.mdx`)과 영어 시나리오(`scenarios/subagents.en.ts`)를 만들고 `draft`를 풀어 공개했다. 영어 시나리오의 가격은 달러로 바꿨다.
 
 초안에서 계획과 달라진 것: subagent 세 개는 step 하나(`SubagentStep.tasks`)로 두어 한 번에 나온다. 읽은 것은 `<details>`로 접어 두어서 펼치는 조작은 재생 단계가 아니다. Figure 1의 횟수 막대("AI가 읽은 웹 페이지")는 넣지 않았다. Figure 4는 `WaitTimeline`을 고치지 않고 줄 다섯 개로 그렸다.
 
