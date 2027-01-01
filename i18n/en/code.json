@@ -3,19 +3,19 @@
     "message": "Attach a file"
   },
   "aiChatSimulator.composer.hint.approve": {
-    "message": "Answer the approval request above"
+    "message": "Press a button on the approval request above"
   },
   "aiChatSimulator.composer.hint.check": {
     "message": "Press \"{button}\" in the file pane"
   },
   "aiChatSimulator.composer.hint.copyBlock": {
-    "message": "Press \"Copy\" on the {file} code in the reply"
+    "message": "Press \"Copy\" on \"{file}\" in the reply above"
   },
   "aiChatSimulator.composer.hint.copyFile": {
     "message": "Press \"Copy all\" in the file pane"
   },
   "aiChatSimulator.composer.hint.done": {
-    "message": "That's the end. Press ↺ at the top right to watch it again"
+    "message": "The scenario is finished. Press ↺ at the top right to start over"
   },
   "aiChatSimulator.composer.hint.mode": {
     "message": "Press \"{from}\" below to switch to \"{to}\""
@@ -77,7 +77,7 @@
     "message": "Approvals I pressed"
   },
   "aiChatSimulator.header.approvals.unasked": {
-    "message": "Done without asking"
+    "message": "Done by the AI without approval"
   },
   "aiChatSimulator.header.gauge.ariaLabel": {
     "message": "How much this chat has piled up"
@@ -114,7 +114,7 @@
     "message": "How can I help you?"
   },
   "aiChatSimulator.messageList.typing": {
-    "message": "Writing a reply"
+    "message": "Replying"
   },
   "aiChatSimulator.series.current": {
     "message": "(this post)",
@@ -156,13 +156,13 @@
     "message": "Allow"
   },
   "aiChatSimulator.tool.auto.allowed": {
-    "message": "Checked by auto mode, then ran"
+    "message": "Checked in auto mode, then ran"
   },
   "aiChatSimulator.tool.auto.blocked": {
-    "message": "Blocked by auto mode"
+    "message": "Blocked in auto mode"
   },
   "aiChatSimulator.tool.auto.free": {
-    "message": "Inside the working folder · ran without asking"
+    "message": "Inside the working folder · ran without approval"
   },
   "aiChatSimulator.tool.deny": {
     "message": "Deny"
@@ -171,7 +171,7 @@
     "message": "Waiting for approval…"
   },
   "aiGuide.description": {
-    "message": "A series on common advice about using AI agents and the patterns I picked up working with them, along with why they work."
+    "message": "A series for people new to AI that walks through core concepts and practical habits for working with AI agents, one scenario at a time."
   },
   "aiGuide.title": {
     "message": "Putting AI to Work"
@@ -195,7 +195,7 @@
     "message": "Sign in as {account}"
   },
   "aiChatSimulator.connect.question": {
-    "message": "Allow the AI to do this?"
+    "message": "Grant the AI the permissions above?"
   },
   "aiChatSimulator.connect.done": {
     "message": "Connected"
@@ -207,7 +207,7 @@
     "message": "Press \"Allow\" on the connection request above"
   },
   "aiChatSimulator.composer.hint.connect": {
-    "message": "Press \"Connect tools\" below to connect {service}"
+    "message": "Press \"Connect tools\" below to connect the {service} tool"
   },
   "aiChatSimulator.composer.connect": {
     "message": "Connect tools"
@@ -267,7 +267,7 @@
     "message": "Repeats"
   },
   "aiChatSimulator.summary.title.app": {
-    "message": "The context reached the line, so the app summarized the chat"
+    "message": "Context reached the auto-compact threshold, so the app summarized the chat"
   },
   "aiChatSimulator.summary.title.me": {
     "message": "Summarized the chat when you asked"
@@ -306,7 +306,7 @@
     "message": "Auto compact"
   },
   "aiChatSimulator.contextChart.column": {
-    "message": "{label}: reread {tokens} tokens"
+    "message": "{label}: {tokens} tokens read by the AI"
   },
   "aiChatSimulator.messageList.summarizingBody": {
     "message": "Rereading the chat so far and turning it into a summary."
@@ -318,7 +318,7 @@
     "message": "Times I asked for a fix"
   },
   "aiChatSimulator.promptCompare.pick": {
-    "message": "Chat to send"
+    "message": "Chat to inspect"
   },
   "aiChatSimulator.promptCompare.typed": {
     "message": "What I typed"
@@ -339,7 +339,7 @@
     "message": "Times I typed the steps"
   },
   "aiChatSimulator.skill.wrote": {
-    "message": "Wrote {file}"
+    "message": "Created {file}"
   },
   "aiChatSimulator.skill.when": {
     "message": "When to use it"
@@ -351,7 +351,7 @@
     "message": "I invoked it myself"
   },
   "aiChatSimulator.skill.picked": {
-    "message": "The AI picked it"
+    "message": "The AI picked it on its own"
   },
   "aiChatSimulator.header.gauge.mainLabel": {
     "message": "Main chat context"
@@ -366,7 +366,7 @@
     "message": "Handed over by the main chat"
   },
   "aiChatSimulator.subagent.waiting": {
-    "message": "Handed to {count} subagents, waiting for results · {done}/{count}"
+    "message": "Delegated work to {count} subagents, waiting for results · {done}/{count}"
   },
   "aiChatSimulator.subagent.working": {
     "message": "Reading · {read}/{count}"

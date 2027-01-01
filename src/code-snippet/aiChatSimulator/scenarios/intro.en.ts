@@ -31,7 +31,7 @@ export const introEn: Scenario = {
       latency: 2.6,
       content: [
         {
-          text: "Dec 5 weekly meeting summary\n\n- Training is set for Dec 18\n- Hiring posts go up in January\n- Everyone shares their year-end schedule before the next meeting\n\nI'll put it in the team shared folder.",
+          text: "Dec 5 weekly meeting summary\n\n- Training is set for Dec 18\n- Job postings scheduled for January\n- Everyone shares their year-end schedule before the next meeting\n\nI'll put it in the team shared folder.",
         },
       ],
     },
@@ -70,7 +70,7 @@ export const introEn: Scenario = {
       kind: 'tool',
       tokens: 200,
       tool: 'Google Calendar',
-      action: "Create 'Busan trip' event",
+      action: "Create 2 events including 'Busan trip'",
       result: 'Created the Dec 8 (Tue)–9 (Wed) trip and a 10:00 meeting on Dec 8',
       approval: { question: 'Can I create 2 new events on your calendar?', answer: 'allow' },
     },
@@ -128,7 +128,7 @@ export const introEn: Scenario = {
       latency: 2.2,
       content: [
         {
-          text: 'These two work for a 10 a.m. meeting.\n\n- Leaves Seoul 06:00, arrives Busan around 08:40\n- Leaves Seoul 06:30, arrives Busan around 09:10\n\nWith the ride from Busan Station to the meeting, the 06:00 train gives you more room.',
+          text: 'These two work for a 10 a.m. meeting.\n\n- Leaves Seoul 06:00, arrives Busan 08:40\n- Leaves Seoul 06:30, arrives Busan 09:10\n\nWith the ride from Busan Station to the meeting, the 06:00 train gives you more room.',
         },
       ],
     },

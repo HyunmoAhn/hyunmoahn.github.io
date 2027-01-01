@@ -72,9 +72,9 @@ const autoSummary: SummaryStep = {
   kind: 'summary',
   by: 'app',
   tokens: 1500,
-  during: 'Had done 4 of the other 9 and was moving on to note 6',
+  during: 'Finished through note 5 and was moving on to note 6',
   kept: ['Add two lines at the top of 10 meeting notes', 'Done up to note 5, note 6 is next'],
-  lost: ['Attendees by name only, without titles (agreed in the chat)'],
+  lost: ['List attendees by name only, without titles (rule agreed in chat)'],
   dropped: ['The full text of the meeting notes guide'],
 };
 
@@ -170,16 +170,16 @@ const rereadSum = (columns: ContextColumn[]) =>
   `about ${Math.round(columns.reduce((sum, { used }) => sum + used, 0) / 1000)}k tokens`;
 
 const LEGEND = {
-  used: 'What the AI reread',
+  used: 'Tokens read by the AI',
   app: 'Auto compact',
-  me: 'My compact',
+  me: 'Manual compact',
   appMark: 'Auto',
-  meMark: 'Me',
-  bad: 'Went against what was agreed',
+  meMark: 'Manual',
+  bad: 'Reply missed a rule',
   full: 'Full',
 };
-const SUM = 'Total the AI reread';
-const LABELS = { reply: 'Reply', summary: 'Summary' };
+const SUM = 'Total tokens read by the AI';
+const LABELS = { reply: 'AI reply', summary: 'Chat summary' };
 const FORMAT = 'Set the format';
 const REST_GROUP = 'The other 9';
 
@@ -204,9 +204,9 @@ export const compactFillEn: ContextChartData = {
   legend: { ...LEGEND, line: 'Context limit' },
   rows: [
     {
-      title: 'Going on without compacting',
+      title: 'Continuing work without compacting',
       tone: 'bad',
-      verdict: 'Filled up before the end',
+      verdict: 'Stopped when context filled up',
       columns: fillColumns,
       groups: [
         { first: 0, last: 5, label: FORMAT },
@@ -215,14 +215,14 @@ export const compactFillEn: ContextChartData = {
       counts: [
         { label: SUM, value: rereadSum(fillColumns) },
         {
-          label: 'Time per step',
+          label: 'Reply time',
           value: `${latencyFor(firstStep)}s → ${latencyFor(lastStep)}s`,
         },
         { label: 'Notes done', value: '7' },
       ],
     },
   ],
-  note: 'The total is what the AI reread each time it used a tool or replied, added up.',
+  note: 'Total tokens read by the AI sums up the context read every time the AI used a tool or replied.',
 };
 
 const autoColumns = contextColumns(compactAutoEn.steps, CONTEXT_LIMIT, LABELS);
@@ -231,7 +231,7 @@ const manualColumns = contextColumns(compactManualEn.steps, CONTEXT_LIMIT, LABEL
 const autoRow: ContextChartRow = {
   title: 'Leaving it to auto compact',
   tone: 'bad',
-  verdict: 'Went against what was agreed',
+  verdict: 'Missed an agreed rule',
   columns: autoColumns,
   groups: [
     { first: 0, last: 5, label: FORMAT },
@@ -245,9 +245,9 @@ const autoRow: ContextChartRow = {
 };
 
 const manualRow: ContextChartRow = {
-  title: 'Compacting myself between tasks',
+  title: 'Compacting manually once a task wraps up',
   tone: 'good',
-  verdict: 'Kept what was agreed',
+  verdict: 'Finished with every rule kept',
   columns: manualColumns,
   groups: [
     { first: 0, last: 5, label: FORMAT },
@@ -262,9 +262,9 @@ const manualRow: ContextChartRow = {
 export const compactChartEn: ContextChartData = {
   contextLimit: CONTEXT_LIMIT,
   autoCompactAt: AUTO_COMPACT_AT,
-  legend: { ...LEGEND, line: 'Auto compact line' },
+  legend: { ...LEGEND, line: 'Auto-compact threshold' },
   rows: [autoRow, manualRow],
-  note: 'The total is what the AI reread each time it used a tool, replied or summarized, added up.',
+  note: 'Total tokens read by the AI sums up the context read every time the AI used a tool, replied, or summarized.',
 };
 
 export const compactUnitsEn: WorkUnitsData = {

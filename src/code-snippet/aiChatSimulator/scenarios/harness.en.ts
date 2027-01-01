@@ -103,7 +103,7 @@ export const harnessBeforeEn: Scenario = {
       kind: 'press',
       tokens: 0,
       button: 'yes',
-      page: press('me', 'yes', 2, 1, 'good', 'Going 2. It works now'),
+      page: press('me', 'yes', 2, 1, 'good', 'Going 2 · Working properly'),
     },
   ],
 };
@@ -157,7 +157,7 @@ export const harnessAfterEn: Scenario = {
       ...browser,
       action: "Press 'Going'",
       result: 'Going 2, Not going 1',
-      page: press('ai', 'yes', 2, 1, 'good', 'Going 2. It works now'),
+      page: press('ai', 'yes', 2, 1, 'good', 'Going 2 · Working properly'),
     },
     {
       kind: 'assistant',
@@ -166,7 +166,7 @@ export const harnessAfterEn: Scenario = {
       page: fresh,
       content: [
         {
-          text: 'Done. I pressed the buttons in the browser to check.\n\n- Pressing Going adds 1 to Going only.\n- Pressing Not going adds 1 to Not going only.\n\nI found and fixed two problems on the way. Pressing Going did not change the count, and Not going was counted as Going.',
+          text: 'Done. I clicked through in the browser to check.\n\n- Pressing Going adds 1 to the Going count.\n- Pressing Not going adds 1 to the Not going count.\n\nWhile checking, I found and fixed two issues: pressing Going left the count unchanged, and pressing Not going added to the Going count.',
         },
       ],
       checks: ['Checked by pressing', 'Found and fixed 2 problems'],
@@ -186,9 +186,9 @@ export const harnessCompareEn: LoopCompareData = {
   legend: { me: 'Me', ai: 'AI' },
   sides: [
     {
-      title: 'With no way to check',
+      title: 'When the AI has no way to check',
       tone: 'bad',
-      verdict: 'Checking is left to me',
+      verdict: 'I check every step myself',
       note: 'I check every time it repeats',
       before: [{ who: 'me', text: 'Ask it to make the page' }],
       loop: {
@@ -208,9 +208,9 @@ export const harnessCompareEn: LoopCompareData = {
       ],
     },
     {
-      title: 'With a way to check',
+      title: 'When the AI has a way to check',
       tone: 'good',
-      verdict: 'The AI does the checking',
+      verdict: 'The AI checks on its own',
       note: 'The AI repeats checking and fixing',
       before: [{ who: 'me', text: 'Connect a browser, and ask it to make and check' }],
       loop: {
@@ -223,7 +223,7 @@ export const harnessCompareEn: LoopCompareData = {
         ],
       },
       after: [
-        { who: 'ai', text: '"I pressed to check" (it tried it)' },
+        { who: 'ai', text: '"I clicked to check" (verified directly)' },
         { who: 'me', text: 'Press once at the end' },
         { who: 'result', tone: 'good', text: 'Works' },
       ],
@@ -259,7 +259,7 @@ export const harnessLoopEn: AgentLoopData = {
     { from: 'service', to: 'app', kind: 'result', text: 'Going 1' },
     { from: 'app', to: 'model', kind: 'send', text: 'The count went up to 1' },
     { from: 'model', to: 'app', kind: 'answer', text: 'I pressed it to check.' },
-    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the reply in the chat' },
   ],
-  loop: { first: 2, last: 13, label: 'Repeats until pressing gives the right result' },
+  loop: { first: 2, last: 13, label: 'Repeats until it works properly' },
 };

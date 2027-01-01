@@ -20,7 +20,7 @@ const INBOX: Inbox = {
     { id: 'receipt', from: 'Cloud service', subject: 'Payment receipt' },
     { id: 'meeting', from: 'Doyun Lee', subject: 'Meeting time change', reply: true },
     { id: 'delivery', from: 'Online bookstore', subject: 'Your order has shipped' },
-    { id: 'security', from: 'Account team', subject: 'New device sign-in alert' },
+    { id: 'security', from: 'Account security team', subject: 'New device sign-in alert' },
     { id: 'party', from: 'Seoyeon Park', subject: 'Year-end party RSVP', reply: true },
     { id: 'report', from: 'Analytics tool', subject: 'Weekly report' },
     { id: 'webinar', from: 'Developer conference', subject: 'Webinar invitation' },
@@ -47,7 +47,7 @@ export const connectToolsBeforeEn: Scenario = {
       latency: 1.4,
       content: [
         {
-          text: "I can't see your inbox. No mail tool is connected.\n\nPaste the mails here and I'll pick from those.",
+          text: "No mail tool is connected, so I can't check your inbox directly.\n\nCopy and paste the mails here and I'll pick out the ones that need a reply.",
         },
       ],
     },
@@ -163,17 +163,22 @@ export const connectToolsLoopEn: AgentLoopData = {
     me: { name: 'Me' },
     app: { name: 'App', note: 'Runs tools for the AI' },
     model: { name: 'AI', note: 'Picks the tool to use' },
-    service: { name: 'Mail service', note: 'Opens with my sign-in' },
+    service: { name: 'Mail service', note: 'Accessed via connected account' },
   },
   steps: [
     { from: 'me', to: 'app', kind: 'ask', text: 'Pick out the mails I need to reply to' },
     { from: 'app', to: 'model', kind: 'send', text: 'The request and the list of tools' },
     { from: 'model', to: 'app', kind: 'request', text: "Use mail search to find yesterday's mail" },
-    { from: 'app', to: 'service', kind: 'call', text: "Search yesterday's mail with my sign-in" },
+    {
+      from: 'app',
+      to: 'service',
+      kind: 'call',
+      text: "Search yesterday's mail via connected account",
+    },
     { from: 'service', to: 'app', kind: 'result', text: '12 mails' },
     { from: 'app', to: 'model', kind: 'send', text: 'What the 12 mails say' },
     { from: 'model', to: 'app', kind: 'answer', text: '3 of them need a reply.' },
-    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the reply in the chat' },
   ],
   loop: { first: 2, last: 5, label: 'Repeats until the AI has nothing more to ask' },
 };
@@ -192,13 +197,13 @@ export const connectToolsBeforeLoopEn: AgentLoopData = {
   steps: [
     { from: 'me', to: 'app', kind: 'ask', text: 'Pick out the mails I need to reply to' },
     { from: 'app', to: 'model', kind: 'send', text: 'The request to pick out mails' },
-    { from: 'model', kind: 'miss', text: 'No way to reach the mail service' },
+    { from: 'model', kind: 'miss', text: 'No mail tool connected, cannot access inbox' },
     { from: 'model', to: 'app', kind: 'answer', text: "I can't see your inbox." },
-    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the reply in the chat' },
     { from: 'me', to: 'app', kind: 'ask', text: 'Copies and pastes 3 mails' },
     { from: 'app', to: 'model', kind: 'send', text: 'The 3 pasted mails' },
     { from: 'model', to: 'app', kind: 'answer', text: '2 of them need a reply.' },
-    { from: 'app', to: 'me', kind: 'show', text: 'Shows the answer in the chat' },
+    { from: 'app', to: 'me', kind: 'show', text: 'Shows the reply in the chat' },
   ],
 };
 
@@ -227,5 +232,5 @@ export const connectToolsPairEn: ToolPairData = {
       answer: '3 of the 12 mails from yesterday need a reply.',
     },
   ],
-  note: 'Both are tools. Anything outside the app and my computer comes in through a tool.',
+  note: 'Both web search and mail search work on the same principle, using tools to bring in information from external services.',
 };

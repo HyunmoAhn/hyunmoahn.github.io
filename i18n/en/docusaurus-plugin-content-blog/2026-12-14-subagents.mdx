@@ -2,7 +2,7 @@
 slug: subagents
 title: 'Why Hand Research to a Subagent'
 title_meta: 'Why Hand Research to a Subagent - Putting AI to Work'
-description: When you ask an AI to research something, every web page it reads piles up in the chat, and it can lose track of a condition you gave at the start. This post compares doing the same research in one chat and handing it to subagents, and looks at what a subagent is and when to use one.
+description: When you give work to a single AI session, context keeps piling up so earlier instructions are easy to miss, and tasks run only one at a time. This post compares asking an AI to research as usual with handing the research to subagents, and looks at when to use a subagent.
 keywords:
   - ai
   - ai agent
@@ -73,7 +73,7 @@ You may also want several things done at once, but although the AI says it is wo
 Give the work to a single AI session, and the context only keeps piling up while one thing gets done at a time.
 You could split the work across separate chats, but the tasks are so alike that splitting them feels awkward.
 
-This is where a subagent comes in. It is, quite literally, something like an assistant the AI itself can put to work.
+This is where a subagent comes in. As the name suggests, you can think of it as an assistant the AI can put to work.
 
 An AI agent has this notion of a subagent it can direct apart from itself, and a subagent can take care of the problems above.
 To tell it apart from a subagent, I will call the chat where you give the work the main chat.
@@ -114,7 +114,7 @@ So for research like this, or whenever you give the AI a lot of work, it is bett
 
 ## Handing the research to subagents
 
-This time, let's hand the same research to subagents. Only one sentence was added to the end of the request, asking to hand it to subagents. When the subagent cards show up, press "Read on its own" to see what each one read.
+This time, let's hand the same research to subagents. When the subagent cards show up, press "Read on its own" to see what each one read.
 
 <Figure index={2} title="Handing the research to subagents" align="stretch">
   <ChatSimulator scenario={subagentsDelegatedEn} />
@@ -139,7 +139,7 @@ The key point is that a subagent works in its own context, separate from the mai
 So when the AI in the main chat writes the result, it rereads only my request and the information the subagents passed on.
 When it researches directly, the web pages it read keep being reread along with everything else until the chat ends<Cite to={refs.bestPractices} />, but when it hands the research to subagents, only what is really needed stays in the main chat.
 
-Of course, handing work to a subagent does not make the AI any smarter. The context needed to search for the information was split off from the main chat, and you can see the difference as the main chat having no unnecessary context<Cite to={refs.bestPractices} />.
+Of course, handing work to a subagent doesn't make the AI any smarter; the difference is that the context needed to search for information stays separate, keeping unnecessary context out of the main chat<Cite to={refs.bestPractices} />.
 
 ## What subagents do for you
 
@@ -161,8 +161,7 @@ Of course, subagents can be hard to use when tasks depend on each other or have 
 ### You can hand over the review of a result
 
 After finishing the work in the main chat, you can also ask a subagent to review the result.
-When an AI reviews work it did itself, it sometimes misses what is wrong and reports that there is no problem. But a subagent starts without knowing the existing context, so it can review the result without being swayed by how the work was done.
-The Claude Code docs also say this kind of review helps<Cite to={refs.bestPractices} />.
+When an AI reviews work it did itself, it sometimes misses what is wrong and reports that there is no problem. Because a subagent starts without knowing the existing context, it can review the result without being swayed by how the work was done<Cite to={refs.bestPractices} />.
 Not knowing the main context can be a disadvantage, but it often works as an advantage instead.
 
 ## When to hand over and when to do it directly
@@ -195,7 +194,7 @@ How a subagent looks on screen differs from app to app, but the principle of rec
 - Work with no dependencies can be done by several subagents at once so the result arrives sooner, and after finishing the work in the main chat you can also ask for a review of the result.
 - A subagent starts without knowing the existing context, so you get the right result only when you give it all the conditions.
 
-When you ask an AI for research with a lot to read, try asking it to hand the research to subagents and bring back only the results.
+When a task involves a lot of reading or can be handled in parallel, try asking the AI to hand it to subagents.
 
 :::tip[Answer]
 

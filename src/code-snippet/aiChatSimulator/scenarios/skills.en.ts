@@ -37,9 +37,9 @@ const TYPED_STEPS = `Add up that week's orders in ${ORDERS} by client (leave out
 const TYPED_STEPS_SHORT = `Add up that week's orders in ${ORDERS} by client and compare with last week's report. Write it to fit ${TEMPLATE} and save it in the reports folder.`;
 /** The same steps as the skill lists them. */
 const SKILL_STEPS = [
-  `Add up the orders by client with ${CODE}`,
-  'Compare with the last report',
-  `Write it to fit ${TEMPLATE}`,
+  `Run ${CODE} to get order totals by client`,
+  'Compare sales with the previous report',
+  `Write the report following ${TEMPLATE}`,
   'Save it in the reports folder',
 ];
 const WHEN = 'Weekly or monthly sales reports';
@@ -321,26 +321,26 @@ export const skillsStepsEn: ChatPairData = {
     { title: DEC2.title, steps: [ask(DEC2_ASK), ...dec2Work] },
     { title: NOV.title, steps: [ask(NOV_ASK), ...novWork] },
   ],
-  note: 'The four steps are the same; the AI changes the period and the report to compare with to fit the request.',
+  note: 'All four steps stay the same, and the AI adjusts the period and the previous report to compare against on its own.',
 };
 
 /** Figure 4: who adds up the orders. */
 export const skillsCodeEn: ChatPairData = {
   panes: [
     {
-      title: 'Without a skill',
+      title: 'When not using a skill',
       chip: { text: 'The AI adds them up', tone: 'bad' },
       steps: [readOrders(DEC1.id), still(dec1Broken)],
       counts: [{ label: LOAD.label, value: ROWS_TEXT, tone: 'bad' }],
     },
     {
-      title: 'With the skill',
+      title: 'When using a skill',
       chip: { text: 'A script adds them up', tone: 'good' },
       steps: [runCode(DEC2.id, 'Dec week 2', 196), still(dec2Reply)],
       counts: [{ label: LOAD.label, value: '0', tone: 'good' }],
     },
   ],
-  note: 'A script gives the same totals for the same file, and the AI writes the report from that result alone.',
+  note: 'A script always produces the same totals for the same file, and the AI writes the report from that result alone.',
 };
 
 /** Figure 5: the reader names the skill, or the AI picks it. */
@@ -375,7 +375,7 @@ export const skillsPromptEn: PromptLayersData = {
       verdict: 'Skill not used',
       layers: [
         ...shared('Write a notice for the year-end party.'),
-        { from: 'empty', title: "The skill's steps do not go in" },
+        { from: 'empty', title: "The skill's contents are not included" },
       ],
     },
     {
@@ -392,7 +392,7 @@ export const skillsPromptEn: PromptLayersData = {
   legend: {
     base: 'Always put in by the app',
     me: 'Typed by me',
-    skill: 'From the skill',
+    skill: 'Skill details',
     code: 'Returned by the script',
   },
 };

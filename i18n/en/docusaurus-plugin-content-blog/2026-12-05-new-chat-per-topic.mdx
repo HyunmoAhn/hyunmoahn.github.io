@@ -2,7 +2,7 @@
 slug: new-chat-per-topic
 title: "Why Start a New Chat When the Topic Changes"
 title_meta: "Why Start a New Chat When the Topic Changes - Putting AI to Work"
-description: An AI rereads the whole chat before every reply. See on a chat screen what changes when other topics are mixed in, and why we give each topic its own chat.
+description: Compares how replies change when you mix several topics in one chat versus splitting them up, and looks at why you should start a new chat whenever the topic changes.
 keywords:
   - ai
   - ai agent
@@ -77,11 +77,11 @@ The first reply kept the 30 minutes and the training schedule. But in the last r
 
 ## Why does this happen?
 
-An AI does not remember the earlier conversation. Before every reply, it reads the whole conversation and then answers.
-Both the Claude and the OpenAI developer docs explain that each message is sent together with the whole conversation before it (<Cite to={refs.contextWindows}>Claude</Cite>, <Cite to={refs.conversationState}>OpenAI</Cite>).
-So as messages pile up, there is more to read before every reply, and the replies get less accurate.
+An AI doesn't remember the earlier conversation; every time it replies, it reads the entire chat from the beginning.
+Both the Claude and OpenAI developer docs state that every message is sent together with the entire conversation before it<Cite to={refs.contextWindows} /><Cite to={refs.conversationState} />.
+So as messages pile up, the AI has more to read before every reply, and its answers become less accurate.
 
-The figure below shows how the messages go in for the chat of Figure 1. By the last reply, other topics sit between the parts about the meeting.
+The diagram below shows how messages pile up in the chat from Figure 1.
 
 <Figure index={3} title="What the AI rereads from the start before each reply" align="stretch">
   <RereadDiagram data={splitByTopicRereadEn} />
@@ -90,7 +90,7 @@ The figure below shows how the messages go in for the chat of Figure 1. By the l
 When the messages get long, it is easy to miss the right message. In a paper called <Cite to={refs.nolima}>NoLiMa</Cite>, the researchers hid one sentence in text cut from books and asked a question about that sentence. For example, they hide "a character lives next to the Semper Opera House" and ask "Which character has been to Dresden?"
 To get it right, the AI has to understand the context and content of the sentence. It has to read the text and also know that the Semper Opera House is in Dresden.
 
-The score measures the share of correct answers. The researchers hid the same questions in short texts of up to 1K tokens and in long texts of 32K tokens, and tried both.
+The score measures the share of correct answers. The researchers hid the same questions in short texts of 1K tokens or fewer (a token is the unit for how much text an AI reads and writes) and in long texts of 32K tokens, and tested both.
 
 <Figure index={4} title="Correct answers in short and long texts (Modarressi et al., NoLiMa, ICML 2025)" align="center">
 
@@ -104,7 +104,7 @@ The score measures the share of correct answers. The researchers hid the same qu
 </Figure>
 
 On short texts most models answer well, but on long texts they miss more often. Of the 13 models in the study, 11 fell below half of their short-text score, and even the top-scoring model went from 99.3% to 69.7%.
-The questions stayed the same and the text holding the information got longer, so the length of the text can be seen as the cause.
+The questions stayed the same while the surrounding text grew longer, which points to text length as the cause.
 
 Answers also get worse when topics are mixed. The <Cite to={refs.distracted}>Shi et al.</Cite> paper studied this with 100 grade-school math problems. These were easy problems the models usually got right, but the researchers added one sentence that has nothing to do with the solution to each.
 In the example below, the answer to both problems is 24, yet the accuracy differs.
@@ -131,7 +131,7 @@ When the code-davinci-002 model solved the problems in three ways, the accuracy 
 
 Adding an unrelated sentence dropped the accuracy a lot. Sentences on the same topic as the problem, related to the people in it, were more confusing. These are 2023 models, but the study still shows that an AI is affected by unrelated content.
 
-We can assume this is how things went wrong in Figure 1. When we asked to update the meeting agenda, the AI read everything, including the sales report and the Jeju trip. The chat was not full, but there was a lot to read and it was mixed, so the AI could not find the answer.
+We can infer that the same principle is behind what happened in Figure 1. When asked to update the meeting agenda, the AI read the entire conversation, including the sales report and the Jeju trip, and missed the answer not because the chat hit its limit, but because too much mixed content had piled up.
 
 ## One chat per topic
 
@@ -149,7 +149,7 @@ A chat gets long again this time, but the meeting agenda chat holds just the fir
 
 The same AI gives different answers depending on how you use your chats.
 
-- An AI does not remember the earlier conversation. Every time, it reads the chat from the start.
+- An AI doesn't remember earlier turns, so it reads the chat from the beginning every time.
 - When the messages get long, it misses what was said earlier.
 - When unrelated topics are mixed in, the reply can be wrong.
 

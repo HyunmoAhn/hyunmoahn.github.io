@@ -2,7 +2,7 @@
 slug: compact
 title: "Why Compact the Chat Yourself When the App Does It for You"
 title_meta: "Why Compact the Chat Yourself When the App Does It for You - Putting AI to Work"
-description: When one chat carries a long piece of work, replies slow down and the AI can lose track of what was agreed earlier. This post shows what happens as the context fills, and compares leaving it to auto compact with compacting yourself between tasks.
+description: As you keep giving an AI work, the chat grows longer, replies slow down, and earlier instructions can get lost. This post compares leaving summaries to auto compact with compacting manually, and looks at when to compact.
 keywords:
   - ai
   - ai agent
@@ -85,7 +85,7 @@ As you keep giving an AI work, replies get slower, and at some point the AI seem
 Most of the time, this happens because the longer the chat, the more the AI has to read.
 
 So it is a good habit to compact often, at each unit of work.
-Compact means summarizing the chat so far. The app sometimes summarizes on its own, so why are you told to do it yourself?
+Compact means summarizing the chat so far.
 
 :::note[Question]
 
@@ -141,7 +141,7 @@ This time, after setting the format and before handing over the rest, let's comp
   <ChatSimulator scenario={compactManualEn} />
 </Figure>
 
-Compacting at the point where a piece of work was done left the agreed format and the next step in the summary, and only shortened what was no longer needed, such as the guide the AI had finished reading. After that the AI did everything as agreed, and the context never reached the line.
+Compacting right after a piece of work wrapped up kept the agreed rules and the next task in the summary while clearing out details that were no longer needed. As a result, the AI finished the remaining work as intended with plenty of context to spare.
 
 ## Why it changes
 
@@ -151,43 +151,42 @@ Let's compare the two scenarios.
   <ContextChart data={compactChartEn} />
 </Figure>
 
-The key here is when the compact happened. It differs from app to app, but the app compacts when the context reaches a size the app has set, not when the work reaches a stopping point, so a compact can happen right in the middle of the work<Cite to={refs.paidContext} />.
+The key here is when compact happens. Thresholds vary by app, but auto compact doesn't understand units of work; it simply runs when the context hits a preset size, so it can fire right in the middle of a task<Cite to={refs.paidContext} />.
 
-Also, the chat where I compacted myself dropped what the next task did not need, so the AI reread less while doing the next task.
+Compacting manually once a task wraps up also trims out details the next task doesn't need ahead of time, reducing how much the AI has to read during the next task.
 
 A summary loses information by nature, so details can drop out. The Claude Code docs also say that your requests stay but detailed instructions from early in the chat may be lost<Cite to={refs.howItWorks} />.
 The work going wrong in Figure 2 can be seen as the same thing.
 When something agreed in the chat drops out of the summary, the AI does the work in a direction you did not intend<Cite to={refs.copilotContext} />.
 
-A study of coding agents also found that some constraints users stated in real chats were lost from the summaries<Cite to={refs.compactionFriendly} />. It does not happen every time, but when it does, you have to say the same thing again.
+A study of coding agents also found that some constraints users stated in real chats were lost from the summaries<Cite to={refs.compactionFriendly} />. It does not happen every time, but when a constraint drops out, you have to ask the AI to fix the flawed output.
 
 ## When to compact
 
-**Do it when a piece of work is done.** If the next task builds on the result of the one before, compacting when that step is done works well. A task ends where one result is finished. The Claude Code docs also recommend compacting between tasks<Cite to={refs.promptCaching} />.
+If the next task builds on the result of the previous one, it's best to compact once a piece of work wraps up. The Claude Code docs also recommend compacting after each unit of work<Cite to={refs.promptCaching} />. Let's break the meeting-notes work from earlier into units and see where compact fits.
 
-<Figure index={5} title="The meeting notes work split into tasks, and where to compact" align="stretch">
+<Figure index={5} title="Breaking the meeting-notes work into units, and when to compact" align="stretch">
   <WorkUnits data={compactUnitsEn} />
 </Figure>
 
-Once task 1 is done, only the agreed format and rule need to be passed on; the full text of the guide and how note 1 was fixed are no longer needed.
+Once the first task is done, only the result and rules settled there need to carry over to the next task; the reference docs read along the way and intermediate edits are no longer needed. Compacting at that point keeps key rules while clearing out unnecessary context.
 
-What to do depends on what comes next.
+Whether to compact or open a new chat once a task finishes comes down to this.
 
-| When                                                  | Do this                                                                                 |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| A task is done, and the next one builds on its result | Compact                                                                                 |
-| The next task has nothing to do with the last one     | Do not compact; start a new chat                                                        |
-| Your app has no `/compact`                            | Ask the AI to sum up what was agreed and what comes next, then paste it into a new chat |
+| When                                                  | Do this                            |
+| ----------------------------------------------------- | ---------------------------------- |
+| A task is done, and the next one builds on its result | Run compact                        |
+| The next task is unrelated to the previous one        | Start a new chat instead of compact |
 
-Compacting also has the AI read the whole chat it summarizes once, so the bigger the context, the more of your usage limit the compact itself uses<Cite to={refs.costs} />.
+Keep in mind that summarizing a chat also requires the AI to reread the conversation so far, so waiting until too much context has piled up makes compact itself consume more of your usage limit<Cite to={refs.costs} />. Rather than putting it off until the context is full, it's better to compact as each unit of work finishes.
 
-Even after a compact, something can still be lost from the summary, so check once that the first reply after a compact keeps what was agreed.
+Even when you compact manually, details can still drop out during summarization, so check the first reply after compact to make sure the AI still follows what you agreed earlier.
 
 ## Summary
 
 - The context piles up not only your messages but also the files the AI read, and the longer it gets, the more the AI rereads every time it replies, which uses more of your usage limit and can make replies slower or less accurate.
 - Auto compact can happen in the middle of the work, and then things agreed in the chat can be lost from the summary.
-- When you compact once a piece of work is done, the next task starts from a small context.
+- Compacting manually once a task wraps up keeps only the rules you need and trims unnecessary context, letting you carry on with the next task more accurately and efficiently.
 
 If you give an AI a long piece of work in one chat, try compacting each time a piece of work is done.
 

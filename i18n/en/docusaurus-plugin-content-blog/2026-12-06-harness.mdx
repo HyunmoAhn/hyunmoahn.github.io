@@ -2,7 +2,7 @@
 slug: harness
 title: "Why Let AI Check Its Own Work"
 title_meta: "Why Let AI Check Its Own Work - Putting AI to Work"
-description: An AI says the page is done, but it does not work when I press it. This post has an AI make the same web page without checking and with a browser to check in, and explains what a harness is.
+description: Sometimes an AI says it is done, yet what it built doesn't actually work. This post compares having an AI build a web page as usual with letting it check the page directly in a browser, and looks at how to let an AI verify and fix its own work.
 keywords:
   - ai
   - ai agent
@@ -78,23 +78,23 @@ The AI said it was done, so why doesn't it work when I press it?
 {/* The list lives only in src/code-snippet/aiChatSimulator/series/series.ts. This post is marked by its frontmatter slug. */}
 <SeriesList boxed />
 
-## Making it without checking
+## Having it build the page as usual
 
-I ask for an RSVP page for a year-end party. It has "Going" and "Not going" buttons, and pressing one adds 1 to its count. On the right is the page the AI made. Follow the glowing buttons. The numbers at the bottom are how many times I pressed to check and how many times I reported a problem.
+First, let's ask the AI as usual to build an RSVP page for a year-end party. It has "Going" and "Not going" buttons, and pressing one adds 1 to its count. On the left is the AI app and on the right is the page the AI made. Follow the glowing buttons and watch how the counts at the bottom of the page change.
 
-<Figure index={1} title="Making it without checking" align="stretch">
+<Figure index={1} title="Asking the AI to build the page as usual" align="stretch">
   <ChatSimulator scenario={harnessBeforeEn} />
 </Figure>
 
-The AI said it was done. But the page did not work. An AI does not check its result every time before it answers.
+The AI clearly said it was finished, yet the page didn't actually work. An AI doesn't always verify its work and produce a working result every time.
 
-I found every problem by pressing the page myself. Each time the AI said it was fixed, I had to press from the start again, and when something did not work, I had to tell it in words. In this scene the AI had no way to open the page it made, so I looked at the screen for it and told it what I saw.
+I found every broken spot by clicking through the page myself. Each time the AI said it was fixed, I had to test from the beginning again, and whenever something failed I had to explain it in words. In this scenario, the AI had no way to open the page it built, so I looked at the screen in its place and reported what happened.
 
-## Letting it check
+## Letting the AI check its own work
 
 This time, let's make the AI check for itself. First, connect a browser with "Connect tools" under the message box. Then add "When it is done, press the buttons in the browser yourself and check that it works" to the end of the same request. After you send it, watch the AI press the page on the right.
 
-<Figure index={2} title="Connecting a browser and letting it check" align="stretch">
+<Figure index={2} title="Connecting a browser and letting the AI check its own work" align="stretch">
   <ChatSimulator scenario={harnessAfterEn} />
 </Figure>
 
@@ -106,7 +106,7 @@ With a browser tool, an AI opens pages, presses buttons, and reads the screen an
 
 Let's compare the two scenarios.
 
-<Figure index={3} title="Who the repeating part goes through" align="stretch">
+<Figure index={3} title="When I check vs. when the AI checks for itself" align="stretch">
   <LoopCompare data={harnessCompareEn} />
 </Figure>
 
@@ -116,27 +116,27 @@ With no way to check, an AI assumes it made the page right and stops. The Claude
 
 Here is what went on between the AI and the app inside the dashed line on the right, in order.
 
-<Figure index={4} title="What went on when the AI checked" align="stretch">
+<Figure index={4} title="What goes back and forth when the AI checks for itself" align="stretch">
   <AgentLoop data={harnessLoopEn} />
 </Figure>
 
 When the AI presses a button, it asks the app. In step 5 the AI asked for "Going" to be pressed in the browser, and in step 6 the app opened the browser and pressed the button for it.
 
-Look at steps 7 and 8. The result "Going still 0" goes back to the AI. The AI reads that result, decides what to fix and how, and in step 9 asks the app to make that fix. After the fix it asked for the button to be pressed again, and in step 13 Going went up to 1. The AI repeats making, checking, and fixing on its own <Cite to={refs.verificationLoops} />.
+The key here is that the result of clicking the button goes back to the AI. Because it receives feedback like steps 7 and 8 showing the count didn't go up, the AI sees what went wrong, edits the file on its own, and keeps checking until everything works properly <Cite to={refs.verificationLoops} />.
 
-## How to let it check
+## How to let the AI check its own work
 
 In Figure 2, I connected a tool and asked the AI to check. This is the heart of this topic.
 
 **Give it a tool to check with.** Without a tool, the AI cannot see the result. If you are building a web page, connect a browser as a tool so the AI checks by itself.
 
-**Tell it what to check.** At the end of the request, tell it to check the result. For example, "When it is done, press it in the browser and check" or "Add up the total again and check that it matches". Claude's developer docs show how to add a check to the end of a request <Cite to={refs.prompting} />, and the Codex docs also recommend not stopping at asking for a change, but having it check and see the result <Cite to={refs.codexBestPractices} />.
+**Tell it what to check.** At the end of the request, ask it to verify the output. For example, add "When it is done, click through it in the browser and check" or "Recalculate the totals and check that they match." Both the Claude and Codex docs recommend asking the AI to verify its output when you hand off a task <Cite to={refs.prompting} /><Cite to={refs.codexBestPractices} />.
 
 How the AI checks depends on the task.
 
 | Task | How the AI checks | What I do |
 |---|---|---|
-| Making a web page | Opens it in a browser and presses it | Connect a browser |
+| Making a web page | Opens it in a browser and presses it | Connect a browser and ask it to click through and check |
 | Fixing code | Runs the tests and reads the result | "Run the tests and check that they pass" |
 | Making a table or a document | Opens the file again and compares it with the conditions | "Add up the total again and check that it matches" |
 
@@ -144,14 +144,14 @@ Even so, a person has to do the last check.
 
 ## Summary
 
-- With no way to try what it made, an AI assumes it works and stops. Then the checking is left to me.
-- Tell it what to check and give it a tool to check with, and the AI repeats making, checking, and fixing on its own.
+- Without a way to check its output, an AI assumes what it built works and stops, leaving you to click through and point out what is broken yourself.
+- If you connect a tool that can inspect the output and ask the AI to verify its work, it repeats checking and fixing on its own until the result is complete.
 
-If an AI often says it is done when it is not, check whether it had a way to see the result itself.
+If an AI often says it is done when the result doesn't actually work, try connecting a tool it can check with and asking it to verify the output itself.
 
 :::tip[Answer]
 
-Because the AI only wrote the code and did not press anything. Give it a tool to check with, such as a browser, and ask it to check too. Then it presses the page itself, fixes what does not work, and only then says it is done.
+Without a way to check its output, an AI replies that it is finished without ever seeing whether the result actually works. If you connect a tool like a browser so it can inspect the output and ask it to verify its work, the AI checks and fixes issues on its own until you get a working result.
 
 :::
 

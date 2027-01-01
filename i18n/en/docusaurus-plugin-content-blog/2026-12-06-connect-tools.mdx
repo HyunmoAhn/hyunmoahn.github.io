@@ -2,7 +2,7 @@
 slug: connect-tools
 title: "Why AI Can Do More Once Tools Are Connected"
 title_meta: "Why AI Can Do More Once Tools Are Connected - Putting AI to Work"
-description: An AI reads the files on my computer right away, but says it cannot see my mail or my shared drive. This post gives it the same task before and after connecting mail, and explains how an AI reaches the outside through tools.
+description: An AI reads files on your computer right away, yet says it cannot see your mail or shared drive. This post compares giving it the same task before and after connecting a mail tool, and explains how an AI brings in information from external services through tools.
 keywords:
   - ai
   - ai agent
@@ -87,7 +87,7 @@ Let's look at what happens in the AI app during the first request. Inside an AI 
   <AgentLoop data={connectToolsBeforeLoopEn} />
 </Figure>
 
-In the end the AI never reached the mail service. In step 2 the app passed my request to the AI. But the mail service is not connected, so the AI has no way to reach the inbox. That is why it answered that it cannot see it.
+In the end, the AI never reached the mail service. The app passed my request to the AI, but because no mail tool was connected, the AI had no way to access the inbox and replied that it couldn't see my mail.
 
 ## Connecting mail and asking the same thing
 
@@ -115,7 +115,7 @@ This time step 2 is different. When the app passes the request to the AI, it pas
 
 The difference between the two runs is the list of tools. The AI uses only the tools I connected.
 
-The AI does not connect to the mail service itself. In Figure 4 too, no arrow goes from the AI to the mail service. The AI only asks the app to use a tool, and the app connects to the mail service and brings back the information. Anthropic's developer docs say that the AI runs nothing by itself. The AI makes a request, and the app runs it and returns the result <Cite to={refs.howToolUse} />. OpenAI's docs describe the same order <Cite to={refs.functionCalling} />.
+It isn't set up so that the AI connects to the mail service directly. Instead, the AI asks the app to run a tool, and the app connects to the mail service and fetches the information. Both Anthropic and OpenAI explain that the AI doesn't execute tools on its own, but asks the app to run them and receives the results back <Cite to={refs.howToolUse} /><Cite to={refs.functionCalling} />.
 
 ## Tools already connected and tools I connect
 
@@ -136,11 +136,11 @@ But an inbox can be reached only after signing in to the account, so I connect t
 
 Looked at closely, searching the web and searching mail work on the same principle.
 
-<Figure index={5} title="Web search and mail search are both tools" align="stretch">
+<Figure index={5} title="Tool use when searching the web vs. searching mail" align="stretch">
   <ToolPair data={connectToolsPairEn} />
 </Figure>
 
-The AI takes a request, uses a tool, and answers with what it brought back. ChatGPT searches the web by itself when a question needs current information <Cite to={refs.chatgptSearch} />. Claude's developer docs introduce web search as a tool that lets Claude see what is on the web <Cite to={refs.webSearchTool} />.
+It takes a request, runs a tool, and answers using what came back. Both ChatGPT and Claude use a web search tool to pull in information whenever a question needs up-to-date details <Cite to={refs.chatgptSearch} /><Cite to={refs.webSearchTool} />.
 
 There are many tools I can connect besides mail. Whichever AI you use, you can connect services such as Gmail, Google Calendar, Google Drive, and Slack.
 
@@ -151,7 +151,7 @@ There are many tools I can connect besides mail. Whichever AI you use, you can c
 | Shared drive | Download the document and upload it | "Find last quarter's report and summarize it" |
 | Messenger | Copy and paste the conversation | "Sum up what was decided in the project channel yesterday" |
 
-Whichever it is, the flow is the same as Figure 4. A calendar or a drive just takes the place of the mail service.
+Whichever service you connect, it works on the same principle as Figure 4, with the app accessing your calendar or shared drive instead of mail to fetch the information.
 
 If you have heard of MCP, you can think of it as a way of connecting tools <Cite to={refs.mcp} />.
 
@@ -159,8 +159,8 @@ Connecting a tool gives the AI more it can do. Even with the same tool, you can 
 
 ## Summary
 
-- An AI brings in information from the outside world only through tools. That goes for web search and for mail.
-- You connect a tool to the AI, but the AI does not fetch the information itself. The app that uses the AI fetches it.
+- An AI brings in information from external services only through tools, whether for web search or for mail.
+- Even when you connect a tool to an AI, the AI doesn't fetch the data directly; the app running the AI fetches it.
 - Files and web search come built into the AI app, and what needs my sign-in, such as mail, a calendar, or a shared drive, I have to connect myself.
 
 When an AI says it cannot do something, check whether connecting a tool would let it carry on with the work.

@@ -2,7 +2,7 @@
 slug: web-chat-vs-desktop-app
 title: "Why Use a Desktop App Instead of Web Chat"
 title_meta: "Why Use a Desktop App Instead of Web Chat - Putting AI to Work"
-description: A web chat cannot see the files on your computer, so you carry the results over by hand. A desktop app reads and edits the files in a folder you allow. We give both the same task and explain the difference.
+description: Web chat cannot access files on your computer, so you have to copy and edit everything by hand, whereas a desktop app reads and edits files directly in a folder you allow. Let's try the same task in both and see how the experience changes.
 keywords:
   - ai
   - ai agent
@@ -70,7 +70,7 @@ I got what I wanted, but I pasted several times myself. Here is a summary of the
   <TransferFlow data={editDocWebFlowEn} />
 </Figure>
 
-In the whole flow, the AI only replies. I had to do the pasting and editing myself.
+Across the whole flow, the AI simply replies, while I had to paste and update the text myself.
 
 You can attach the file, but the result comes back as a file, and to apply it I have to download that file and overwrite mine myself.
 
@@ -88,12 +88,12 @@ The AI read the file in the folder by itself and asked for permission before edi
   <TransferFlow data={editDocDesktopFlowEn} />
 </Figure>
 
-I only checked. The AI read the file, edited it, and finished the work by itself.
+All I did was check the result. The AI read the file, edited it, and finished the work on its own.
 
 ## Why is it different?
 
-A web chat cannot reach the files on my computer. So I have to give the AI the information piece by piece and paste it in.
-The ChatGPT help says it works with the files attached to the conversation <Cite to={refs.fileUploads} />, and the Claude help says you download the files made in a chat from the conversation <Cite to={refs.createFiles} />.
+Web chat cannot access files on my computer, so I have to feed information to the AI piece by piece and paste the results back myself.
+Both ChatGPT and Claude work only with files attached to the conversation in web chat, and any files they generate have to be downloaded by hand <Cite to={refs.fileUploads} /><Cite to={refs.createFiles} />.
 
 A desktop app reads and writes the files in the folder I choose. Here is a summary of what went between the app and the AI model when the notice was edited in Figure 3.
 
@@ -103,11 +103,11 @@ A desktop app reads and writes the files in the folder I choose. Here is a summa
 
 The key here is that the desktop app and the AI model are separate. The AI model acts as the brain, and it tells the desktop app what to do.
 The desktop app can read and write files, so it can do everything the AI model asks. So when we only allow and check the result, it looks as if the AI does all the work.
-An AI that works this way, with the model deciding what to do and the app reading and editing files, is called an AI agent. This flow is drawn from OpenAI's post on how Codex works <Cite to={refs.agentLoop} />.
+An AI that works this way, with the model deciding what to do and the app reading and editing files, is called an AI agent. OpenAI explains that Codex works through this same flow <Cite to={refs.agentLoop} />.
 
 It looks like a difference between the web and an app, but the real difference is whether the AI can read and write my files.
 
-One caveat: some desktop apps these days support only a chat mode, so you have to find a mode that can edit files, such as Cowork or Codex.
+That said, some desktop apps only offer a chat mode, so look for a mode that can edit files, such as Cowork or Codex.
 
 ## How far does it go when it can read and write files?
 
@@ -129,21 +129,21 @@ Next, when I told it that the client moved the quote deadline up, the AI started
   <TransferFlow data={sortMeetingNotesFlowEn} />
 </Figure>
 
-In its four steps, the AI read 10 files, created 1 and edited 8. Again, I only checked.
+Even when the task grows to cover many files, the AI handles reading, creating, and editing them on its own. Once again, all I had to do was check the result.
 
 ## Summary
 
 Even with the same AI, the way of working changes depending on whether the AI can access my files.
 
-- A web chat cannot reach my computer. I have to bring the files over and edit them myself.
+- Web chat cannot access my computer, so I have to copy files over and apply edits myself.
 - A desktop app reads and edits the files in a folder I allow.
 - When the AI can access files, it reads and edits them on its own.
 
-Reading and writing files is the basis of an AI agent.
+If you find yourself copying file contents back and forth into chat, try connecting a folder in a desktop app and letting the AI handle the files directly.
 
 :::tip[Answer]
 
-A web chat cannot see my files, so it gives the result in the chat and I have to move it myself, while a desktop app reads and edits the files directly. It reads several files and sorts them out on its own. This is where an AI agent starts: reading and writing files.
+Because web chat cannot see your files, it returns results in chat and leaves you to move them by hand, whereas a desktop app reads and edits files directly. A desktop app can also read and organize multiple files at once on its own, making it the better choice whenever your work involves local files.
 
 :::
 

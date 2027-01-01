@@ -78,7 +78,7 @@ const weeklyWork: Step[] = [
   read(
     WEEKLY.id,
     "Read 'December week 1 sales.xlsx'",
-    'New contract with Hanbit Trading, $3,100,000',
+    'New contract with Hanbit Trading $3,100,000, renewal quote planned for Donghae Foods',
   ),
   reply(WEEKLY.id, {
     latency: 2.4,
@@ -118,7 +118,7 @@ const noticeKept = reply(NOTICE.id, {
   latency: 2.3,
   content: [
     {
-      text: 'Please find the results for November below.\n\n- Sales for November came to $7.4M.\n- The contracts with Client A and Client B drove the sales.',
+      text: 'Please find the results for November below.\n\n- Sales for November came to $7.4M.\n- The contracts with Client A and Client B were our main deals this month.',
     },
   ],
   checks: ALL_KEPT,
@@ -134,7 +134,7 @@ const noticeBroken = reply(NOTICE.id, {
     { text: 'Hanbit Trading', mark: 'drift' },
     { text: ' and ' },
     { text: 'Donghae Foods', mark: 'drift' },
-    { text: ' drove the sales.' },
+    { text: ' were our main deals this month.' },
   ],
   checks: ['Formal tone', 'In millions'],
   issues: ['Client names left as they are'],
@@ -217,7 +217,7 @@ export const instructionsAfterEn: Scenario = {
       latency: 1.6,
       content: [
         {
-          text: `I wrote the three rules into ${FILE_NAME}. In a new chat, this file is read before any work starts.`,
+          text: `I wrote the three rules into ${FILE_NAME}. From now on, even in a new chat, I will check these rules first before writing documents.`,
         },
       ],
     },
@@ -249,8 +249,8 @@ export const instructionsPromptEn: PromptCompareData = {
     },
     file: {
       title: `With ${FILE_NAME}`,
-      verdict: 'The app adds the rules',
-      pass: `The app puts what is in ${FILE_NAME} in front`,
+      verdict: 'The app sends the rules along',
+      pass: `The app attaches ${FILE_NAME} in front`,
     },
   },
   legend: {

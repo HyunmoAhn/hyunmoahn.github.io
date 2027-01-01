@@ -37,11 +37,11 @@ const ledgerLabels: SessionLedgerData['labels'] = {
 };
 
 export const cacheResend: ResendFlowData = {
-  app: { title: 'App', note: 'Keeps the whole conversation' },
+  app: { title: 'App', note: 'Keeps the conversation so far' },
   model: {
     title: 'LLM',
     idle: 'No request received',
-    forgotten: 'Keeps nothing once the answer is sent',
+    forgotten: 'Keeps nothing from the request once the reply is sent',
   },
   fixed: [
     { label: 'System prompt', tokens: 12000 },
@@ -85,7 +85,7 @@ export const cacheLayers: LayerCompareData = {
       layers: [
         { group: 'System and tools', items: ['System prompt', 'Tool definitions'] },
         { group: 'Instructions', items: ['CLAUDE.md', 'Memory', 'Rules'] },
-        { group: 'Conversation', items: ['My messages', "The AI's answers", 'Tool results'] },
+        { group: 'Conversation', items: ['My messages', 'AI replies', 'Tool results'] },
       ],
     },
     {
@@ -97,7 +97,7 @@ export const cacheLayers: LayerCompareData = {
           group: 'Instructions',
           items: ['Permission and sandbox settings', 'AGENTS.md', 'Environment info'],
         },
-        { group: 'Conversation', items: ['My messages', "The AI's answers", 'Tool results'] },
+        { group: 'Conversation', items: ['My messages', 'AI replies', 'Tool results'] },
       ],
     },
   ],
@@ -151,7 +151,7 @@ export const cacheReuse: ReuseBarData = {
     },
   ],
   states,
-  note: "How the model handles request 3 of the figure above. The stored result is attention's K and V matrices.",
+  note: "How the model processes Request 3 from Figure 4. The stored result is attention's K and V matrices.",
 };
 
 export const cacheSession: SessionLedgerData = {
@@ -210,7 +210,7 @@ const hit = { text: 'Cache hit', state: 'read' } as const;
 const none = { text: 'No cache', state: 'write' } as const;
 
 export const cacheInvalidation: InvalidationData = {
-  event: 'What happened',
+  event: 'Situation',
   columns: ['System and tools', 'Instructions', 'Conversation'],
   rows: [
     { event: 'Sent the next message', cells: [hit, hit, hit] },
@@ -222,7 +222,7 @@ export const cacheInvalidation: InvalidationData = {
   ],
   // What the reader sees right after the event: the part has no cache to hit.
   states: { ...states, write: 'No cache' },
-  note: 'The columns run from the front of the request to its end. When one changes, every column after it has no cache and is written again by the next request.',
+  note: 'Columns run from the front of the request to the end. When one section changes, everything after it loses its cache and is written again on the next request.',
 };
 
 export const cacheSwitch: SwitchCostData = {
@@ -247,10 +247,10 @@ export const cacheSwitch: SwitchCostData = {
     verdict: 'The input price is 1/{cheaper}, but this request costs {times}× as much',
     context: '100k tokens',
     hit: 'Cache hit',
-    store: 'Written again',
-    resave: 'The whole conversation written again',
+    store: 'Cache write',
+    resave: 'Cache write',
   },
-  note: 'One request that writes a commit message after the model switch. A bar is as long as the conversation the request carried, and the cost on the right includes 1,000 output tokens.',
+  note: 'First-request cost when asking for a commit message right after switching models. Bar length shows conversation tokens sent, and the amount on the right includes 1,000 output tokens.',
 };
 
 export const cacheCompact: RequestCompareData = {
@@ -261,7 +261,7 @@ export const cacheCompact: RequestCompareData = {
       title: 'The first request after compact',
       usages: [
         { read: 150000, write: 0, tag: '150k tokens, all cache hits', label: '150k tokens' },
-        { read: 20000, write: 9000, tag: '29k tokens, the 9k summary written again' },
+        { read: 20000, write: 9000, tag: '29k tokens, 9k written to cache' },
       ],
       verdict: 'It sends one fifth of the input, but this request costs {times}× as much',
     },

@@ -2,7 +2,7 @@
 slug: auto-mode
 title: "Why Leave Approvals to Auto Mode"
 title_meta: "Why Leave Approvals to Auto Mode - Putting AI to Work"
-description: When you press Allow every time the AI does something, the AI you use to go faster makes you wait instead. This post shows on a chat screen how auto mode makes that call for you.
+description: Approving every single action slows work down because the AI keeps waiting on a person. This post compares approving every step with using auto mode, and looks at what auto mode handles on its own and when it still asks.
 keywords:
   - ai
   - ai agent
@@ -52,7 +52,7 @@ Let's first see what it is like without auto mode.
 
 :::note[Question]
 
-What does auto mode do automatically, and why was it made?
+What is auto mode, and why leave approvals to it?
 
 :::
 
@@ -63,7 +63,7 @@ What does auto mode do automatically, and why was it made?
 
 ## The permissions you give an AI
 
-An AI needs permissions on my computer. You can set a mode for how far the AI can go on its own. Before auto mode, there were two main ones (<Cite to={refs.permissionModes}>the permission modes page in the Claude Code docs</Cite>).
+An AI needs permissions on my computer. You can set a mode for how far the AI can go on its own, and before auto mode there were two main options <Cite to={refs.permissionModes} />.
 
 - **Ask every time**: I have to approve each time it edits a file or runs a command. The AI cannot change files carelessly, but it waits until I approve.
 - **Skip permissions**: The AI edits files and runs commands freely. It finishes all the work, but that also means it can do risky things.
@@ -99,14 +99,14 @@ In fact, Anthropic said Claude Code users approve 97% of approval requests as th
 
 ## Giving the tasks with auto mode on
 
-Asking every time is slow, so we use auto mode. The AI does not wait for approval at every step, and for work that is too risky for the AI to decide alone, an AI does the approving.
-Instead of a person approving every request, some of that authority is delegated to the AI.
+Asking every time slows things down, so we use auto mode. The AI no longer waits for approval at every step, while actions that are too risky for the AI to decide alone still ask for approval.
+Instead of a person approving every single request, you delegate part of that authority to the AI.
 
 <Figure index={3} title="Going between two chats with auto mode on" align="stretch">
   <ChatSimulator scenario={autoModeGoodEn} />
 </Figure>
 
-The work this time follows the same flow as Figure 1. But the AI finishes on its own without waiting for a person.
+The work this time follows the same flow as Figure 1, except the AI finishes on its own without waiting for a person.
 
 Drawn the same way as Figure 2, the flow looks like this.
 
@@ -128,7 +128,7 @@ Anthropic's post divides what the AI tries to do into three kinds <Cite to={refs
 Reading and writing, which are considered low risk, the AI does on its own. Fixing the meeting notes and the report in Figure 3 were file edits, so the AI could do them by itself.
 Everything else, an AI judges first. For example, touching files outside the folder or sending information out can be dangerous when done wrong.
 
-The judging step is said to be built to evaluate objectively, without looking at the AI's intent. Even if the AI gives a plausible reason, it is said not to be fooled.
+According to Anthropic, the judging step is built to evaluate actions objectively without looking at the AI's stated intent, so it isn't fooled even if the AI gives a plausible excuse.
 
 OpenAI's Codex works in a similar way: it works freely inside the set folder, and goes through a judging step once it crosses that boundary.
 
@@ -143,8 +143,8 @@ Delegating the right amount of authority to the AI helps you work efficiently.
 
 :::tip[Answer]
 
-Approving every step is a chore, and the AI always waits for a person's approval.
-Auto mode works on its own with the right amount of permission. It does work that can be undone by itself, asks a person for approval on the rest depending on the situation, and so gets more of the work done on its own.
+Approving every step by hand is tedious, and the AI sits idle waiting for a person each time.
+Auto mode lets the AI work on its own with an appropriate level of permission. It handles reversible work by itself, asks a person when an action could be risky depending on the situation, and gets more done on its own.
 
 :::
 

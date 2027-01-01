@@ -5,7 +5,7 @@ export const agentLoopEn: AgentLoopData = {
   lanes: {
     me: { name: 'Me' },
     app: { name: 'Desktop app', note: 'Reads and changes files' },
-    model: { name: 'AI model', note: 'Decides what to do, in text' },
+    model: { name: 'AI model', note: 'Decides what to do' },
   },
   steps: [
     {
@@ -19,7 +19,7 @@ export const agentLoopEn: AgentLoopData = {
     { from: 'app', kind: 'file', text: 'Reads party-notice.txt' },
     { from: 'app', to: 'model', kind: 'send', text: 'The notice text' },
     { from: 'model', to: 'app', kind: 'request', text: 'Change these 3 lines like this' },
-    { from: 'app', to: 'me', kind: 'show', text: 'May I change it?' },
+    { from: 'app', to: 'me', kind: 'show', text: 'May I edit this file?' },
     { from: 'me', to: 'app', kind: 'ask', text: 'Allow' },
     { from: 'app', kind: 'file', text: 'Changes party-notice.txt' },
     { from: 'app', to: 'model', kind: 'send', text: '3 lines changed' },
@@ -31,5 +31,5 @@ export const agentLoopEn: AgentLoopData = {
     },
     { from: 'app', to: 'me', kind: 'show', text: 'Shows the reply in the chat' },
   ],
-  loop: { first: 2, last: 9, label: 'Repeats until the model has nothing more to ask' },
+  loop: { first: 2, last: 9, label: 'Repeats until the AI model has nothing more to ask' },
 };

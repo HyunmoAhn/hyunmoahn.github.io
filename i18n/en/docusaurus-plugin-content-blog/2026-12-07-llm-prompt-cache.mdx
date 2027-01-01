@@ -1,7 +1,7 @@
 ---
 slug: llm-prompt-cache
 title: "What Is the Cached Input on an LLM Price List"
-description: LLM API price lists show cached input apart from regular input. This post explains what it is, when the cache is rebuilt, and how switching models or running compact changes the cost.
+description: Explains what cached input on an LLM API price list is and why it costs so much less, when the cache is invalidated, and how switching models or running compact changes your cost.
 keywords:
   - prompt cache
   - prompt caching
@@ -79,12 +79,12 @@ The API price lists of Claude and OpenAI split the input price into several colu
 
 Claude Fable 5.2 charges $8 per million input tokens, but input that was a cache hit (Hits and refreshes) is $0.20<Cite to={refs.claudePricing} />. GPT-6.2 Astra also charges $8 for input and $0.40 for cached input<Cite to={refs.openaiPricing} />. The amount of input sent is the same, but the price differs by 20 to 40 times.
 
-Coding agents like Claude Code and Codex use these caches to reduce cost<Cite to={refs.cachingIsEverything} />. Once you know how the cache is made and when it is made again, you can also predict how the cost changes when you switch models or run compact.
+Coding agents like Claude Code and Codex use these caches to reduce cost<Cite to={refs.cachingIsEverything} />. Once you know how the cache is made and when it is invalidated, you can also predict how the cost changes when you switch models or run compact.
 
 :::note[Question]
 
 - What is cached input, and why is it cheap?
-- When is the cache made again?
+- When is the cache invalidated?
 - Does switching to a cheaper model or running compact lower the cost?
 
 :::
@@ -101,7 +101,7 @@ Let's press Send and see what goes to the LLM when a message is sent.
   <ResendFlow data={cacheResendEn} />
 </Figure>
 
-The order inside a request is fixed. Here is the order the two apps' documents describe, lined up under the same names.
+The order in which an app packs a request is fixed. Let's compare the request order in Claude Code and Codex.
 
 <Figure index={3} title="What one request carries, and in what order" align="stretch">
   <LayerCompare data={cacheLayersEn} />
@@ -117,9 +117,9 @@ When everything is sent again with each request, the same front part is processe
 
 To use the cache, the request has to be exactly the same byte for byte from the very front, and only the stretch that is the same is a cache hit<Cite to={refs.claudeCaching} /><Cite to={refs.openaiCaching} />. If even one byte in the middle differs, everything from that point on is computed again, even where the content is the same. That is why both apps put what rarely changes at the front and the conversation at the end.
 
-Below are three requests that went out after one message, while the AI used a tool twice.
+Let's look at how the cache is used across follow-up requests as the AI calls tools after a single message.
 
-<Figure index={4} title="Three requests in a row and the cache" align="stretch">
+<Figure index={4} title="How far cache hits reach across consecutive requests" align="stretch">
   <RequestSeries data={cacheRequestsEn} />
 </Figure>
 
@@ -135,7 +135,7 @@ Writing to the cache costs extra, but in general using the cache is more efficie
 
 You can also set how long the cache is kept. Claude can be set from 5 minutes to 1 hour, and OpenAI keeps it for 30 minutes by default and can extend it to 12 hours. The longer the cache is kept, the more it costs to write once.
 
-You can see how much was a cache hit in the `usage` of the response. If request 2 of Figure 4 were sent to the Claude API, values like these would come back. The numbers are examples made to match the figure.
+You can see how much was a cache hit in the `usage` of the response. If request 2 of Figure 4 were sent to the Claude API, values like these would come back.
 
 ```json {4-5}
 {
@@ -167,21 +167,21 @@ You can see how much was a cache hit in the `usage` of the response. If request 
 
 An LLM runs computations when it processes tokens, and results it has already computed are reused instead of being computed again, so they can be used at a low price.
 
-According to ngrok's post, the model is said to build K (key) and V (value) matrices for each token while computing attention, and the cache is said to store these K and V<Cite to={refs.ngrok} />. So when the next request has the same front part, the stored K and V are said to be loaded and only the newly added tokens computed.
+According to ngrok's post, while computing attention the model builds K (key) and V (value) matrices for each token, and the cache stores those K and V matrices<Cite to={refs.ngrok} />. When the next request starts with the same prefix, the model loads the stored K and V and computes only the newly added tokens.
 
 <Figure index={5} title="The part the model computes when there is a cache" align="stretch">
   <ReuseBar data={cacheReuseEn} />
 </Figure>
 
-Since the front part is not computed again, the service has less to compute and the response comes back faster. The price difference can be seen as coming from this too. The Codex team explains that with cache hits, the amount the model processes grows in proportion to the length of the conversation instead of its square<Cite to={refs.codexLoop} />.
+Because the prefix isn't recomputed, total computation drops and responses come back faster, which explains the price gap as well. The Codex team explains that with cache hits, the amount the model processes grows in proportion to the length of the conversation instead of its square<Cite to={refs.codexLoop} />.
 
 For the same reason, when something in the middle changes, the stored result cannot be used for the tokens after it, so they have to be computed again.
 
 ## The Cost of One Session
 
-Let's see how much a short session costs, one that finds why payments fail and fixes it. Press Send. Costs are at Claude Fable 5.2 prices.
+Let's see how much a short session costs, one that finds why payments fail and fixes it. Press Send.
 
-<Figure index={6} title="The requests that went out over three messages" align="stretch">
+<Figure index={6} title="API requests and costs in a single session" align="stretch">
   <SessionLedger data={cacheSessionEn} />
 </Figure>
 
@@ -191,7 +191,7 @@ The tokens add up and are sent with every request, but most of the input was a c
 
 When the front part changes, everything from that point on is computed again and written again. So how much is written again depends on where the change is.
 
-<Figure index={7} title="How much of the cache is lost, by what happened" align="stretch">
+<Figure index={7} title="How much of the cache is invalidated in each situation" align="stretch">
   <InvalidationTable data={cacheInvalidationEn} />
 </Figure>
 
@@ -207,7 +207,7 @@ When the front part changes, everything from that point on is computed again and
 
 It seems the cost would go down if the analysis ran on an expensive model and light work like a commit message ran on a cheaper one. But each model has its own cache, so after a switch the new model has to write the whole conversation so far to its own cache<Cite to={refs.claudeCodeCaching} /><Cite to={refs.codexLoop} /><Cite to={refs.openaiCaching} />.
 
-<Figure index={8} title="One more request after switching models" align="stretch">
+<Figure index={8} title="First-request cost when staying on a model vs. switching" align="stretch">
   <SwitchCost data={cacheSwitchEn} />
 </Figure>
 
@@ -245,7 +245,7 @@ But the AI can no longer see what the summary left out, so it is better to run c
 - Claude Code and Codex send the whole conversation so far with every request. When the front part is the same as in the previous request, the LLM does not compute it again and uses the stored result. The cached input on the price list is the price of the part used this way, and since nothing is computed for it, it is billed at 2.5% to 10% of regular input.
 - Only the stretch that is the same byte for byte from the front is a cache hit. After a long pause, a change to the tool list, the instructions or the model, or compact, everything from the changed point on is written again.
 - Switching to a cheaper model means writing the whole conversation to the new model's cache, which makes the first request after the switch cost more than it would on the original model, so it is better to switch only when a fair amount of work is left.
-- compact throws away the conversation's cache, but it reduces both what is written again and the input of later requests. It pays off when a lot of work is left or before you step away.
+- compact discards the conversation cache, but because it shrinks the total input sent afterward, it is worth running ahead of time when plenty of work remains or before you step away for a while.
 
 :::
 

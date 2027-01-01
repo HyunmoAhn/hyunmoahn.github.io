@@ -139,7 +139,7 @@ const directSteps: Step[] = [
     latency: 4.8,
     content: [
       {
-        text: `I had written the monthly billing price. With annual billing it is ${dollars(LAST.yearly)}, which comes to ${yearTotal(LAST.yearly)} a year for ${SEATS} people. I fixed the table.`,
+        text: `I mistakenly wrote the monthly billing price for ${LAST.name} only. With annual billing it is ${dollars(LAST.yearly)} per person a month, which comes to ${yearTotal(LAST.yearly)} a year for ${SEATS} people.`,
       },
     ],
   }),
@@ -164,7 +164,7 @@ const RESULT_TOKENS = 600;
 
 const task = (service: Service): SubagentTask => ({
   name: `${service.name} research`,
-  brief: `Look into ${service.name} plans. ${BRIEF_CONDITIONS}.`,
+  brief: `Look into ${service.name} plans (${BRIEF_CONDITIONS})`,
   reads: READS.map((read) => ({
     tool: read.tool,
     action: readAction(service, read),
@@ -221,7 +221,7 @@ export const subagentsDelegatedEn: Scenario = {
 export const subagentsBriefEn: TaskBriefData = {
   chats: [
     {
-      label: 'Chat 1',
+      label: 'Main chat',
       task: [
         'Look into the plans of three video meeting services',
         'Make a comparison table that fits the conditions',
@@ -289,7 +289,7 @@ export const subagentsContextsEn: ContextSplitData = {
     read: 'Web pages read for the research',
     result: 'Results sent back by subagents',
   },
-  note: 'Counting what the subagents read, the total read does not go down. What goes down is how much the main chat rereads.',
+  note: "Web pages read by a subagent pile up only in that subagent's own context, leaving only essential results in the main chat.",
 };
 
 // Figure 4: the same work over time. Lengths are made up; only the order and overlap matter.
@@ -303,7 +303,7 @@ const PARALLEL = HAND_OVER + RESEARCH + TABLE;
 export const subagentsTimelineEn: WaitTimelineData = {
   rows: [
     {
-      label: 'In the chat',
+      label: 'AI researches directly',
       spans: [
         { kind: 'ask', size: 0 },
         ...SERVICES.map((service) => ({
@@ -314,7 +314,7 @@ export const subagentsTimelineEn: WaitTimelineData = {
       ],
     },
     {
-      label: 'Handed over',
+      label: 'Main chat (delegated)',
       spans: [
         { kind: 'ask', size: 0 },
         { kind: 'work', size: HAND_OVER },
@@ -337,5 +337,5 @@ export const subagentsTimelineEn: WaitTimelineData = {
     work: 'The AI works',
     wait: 'The main chat waits for the subagents',
   },
-  note: "None of the three needed another one's result, so the three subagents researched at the same time. The bar lengths are set for the explanation.",
+  note: 'Multiple subagents run independent research tasks in parallel, cutting down total time.',
 };

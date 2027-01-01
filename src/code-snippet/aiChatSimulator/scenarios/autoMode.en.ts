@@ -183,7 +183,7 @@ export const autoModeGoodEn: Scenario = {
     salesFilled,
     summaryRequest,
     { ...fileTool(REPORT, EDIT_REPORT, REPORT_EDITED), auto: 'free' },
-    { ...summaryAdded, checks: ['0 approvals pressed'] },
+    { ...summaryAdded, checks: ['No manual approvals needed'] },
     // The notes chat finished while the reader was in the report chat; they go and see it.
     { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
@@ -256,7 +256,7 @@ export const autoModeTimelineEn: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: 'I send a message', work: 'AI works', wait: 'Waits for my approval' },
+  legend: { ask: 'I send a message', work: 'AI works', wait: 'AI waits for my approval' },
   note: 'The meeting notes chat asked for approval while I was in the weekly report chat, and stayed stopped until I came back.',
 };
 
@@ -306,14 +306,14 @@ export const autoModeGoodTimelineEn: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: 'I send a message', work: 'AI works', wait: 'Waits for my approval' },
-  note: 'No chat waited for approval. The meeting notes chat finished while I was in the weekly report chat.',
+  legend: { ask: 'I send a message', work: 'AI works', wait: 'AI waits for my approval' },
+  note: 'Because the AI never had to wait for approval, the meeting notes chat finished while I was working on the weekly report.',
 };
 
 /** Who decides in auto mode, by kind of action. From Anthropic's post on Claude Code auto mode. */
 export const autoModeGateEn: GateDiagramData = {
   judge: 'Checked by the judging step',
-  pass: 'No check',
+  pass: 'No extra check',
   rows: [
     {
       action: 'Read-only actions',
@@ -327,7 +327,7 @@ export const autoModeGateEn: GateDiagramData = {
     },
     {
       action: 'Everything else',
-      example: 'Running commands, files outside the folder, sending things out',
+      example: 'Running commands, accessing files outside the folder, sending data externally',
       judged: true,
       outcomes: [
         { text: 'Runs if safe', tone: 'run' },

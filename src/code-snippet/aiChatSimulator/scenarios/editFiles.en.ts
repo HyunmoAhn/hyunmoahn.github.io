@@ -48,8 +48,7 @@ const changedOnly = (before: string[], after: string[]): CodeBlock['lines'] => {
 
 const NOTICE_REQUEST =
   'push the party back a week to Dec 27, move it to the 2nd floor meeting room, and push the reply deadline back a week too.';
-const NOTICE_REQUEST_2 =
-  'Drop the gift swap and put a prize draw in its place. Raise the fee to $20.';
+const NOTICE_REQUEST_2 = 'Replace the gift swap with a prize draw, and raise the fee to $20.';
 
 export const editDocWebEn: Scenario = {
   surface: 'web',
@@ -82,7 +81,9 @@ export const editDocWebEn: Scenario = {
       kind: 'assistant',
       tokens: 400,
       latency: 2.9,
-      content: [{ text: 'I changed the program and the fee. Replace your file with this again.' }],
+      content: [
+        { text: 'I changed the program and the fee. Paste the text below into your file again.' },
+      ],
       code: [{ file: NOTICE, lines: changedOnly(noticeLines(1), noticeLines(2)) }],
     },
     { kind: 'copy', tokens: 0, from: { block: NOTICE } },
@@ -96,11 +97,11 @@ export const editDocWebFlowEn: TransferFlowData = {
     { lane: 'file', text: 'Copy the whole notice' },
     { lane: 'chat', text: 'Paste into the chat', paste: true },
     { lane: 'chat', text: 'Ask for the change' },
-    { lane: 'chat', text: 'Replies with the new notice as text', ai: true },
+    { lane: 'chat', text: 'Replies in chat with the updated notice', ai: true },
     { lane: 'chat', text: 'Copy the reply' },
     { lane: 'file', text: 'Paste into the file', paste: true },
     { lane: 'chat', text: 'Second request' },
-    { lane: 'chat', text: 'Replies with the notice again', ai: true },
+    { lane: 'chat', text: 'Replies in chat with the re-edited notice', ai: true },
     { lane: 'chat', text: 'Copy the reply' },
     { lane: 'file', text: 'Paste into the file', paste: true },
   ],

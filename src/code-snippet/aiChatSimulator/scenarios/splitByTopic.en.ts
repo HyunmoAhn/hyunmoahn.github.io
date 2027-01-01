@@ -26,7 +26,7 @@ const SALES_REPLY: Step = {
   latency: 2.4,
   content: [
     {
-      text: 'Q3 sales summary\n\n- Revenue reached $1.2M, up 8% from last quarter.\n- We added 40 new customers.\n- New customers drove the growth.',
+      text: 'Q3 sales summary\n\n- Revenue reached $1.2M, up 8% from last quarter.\n- We added 40 new customers.\n- Sales grew alongside the new customers.',
     },
   ],
 };
@@ -200,7 +200,10 @@ export const splitByTopicRereadEn: RereadDiagramData = {
 /** The three pieces of work, all handed to one chat. Shown before the bad scenario. */
 export const splitByTopicBadBriefEn: TaskBriefData = {
   chats: [
-    { label: 'Chat 1', task: ['Draft a meeting agenda', 'Summarize sales', 'Plan a Jeju trip'] },
+    {
+      label: 'Chat 1',
+      task: ['Draft a meeting agenda', 'Summarize the sales report', 'Plan a Jeju trip'],
+    },
   ],
 };
 
@@ -208,7 +211,7 @@ export const splitByTopicBadBriefEn: TaskBriefData = {
 export const splitByTopicGoodBriefEn: TaskBriefData = {
   chats: [
     { label: 'Chat 1', task: 'Draft a meeting agenda' },
-    { label: 'Chat 2', task: 'Summarize sales' },
+    { label: 'Chat 2', task: 'Summarize the sales report' },
     { label: 'Chat 3', task: 'Plan a Jeju trip' },
   ],
 };
