@@ -70,7 +70,7 @@ export default function AiGuide(): React.ReactElement {
       description={translate({
         id: 'aiGuide.description',
         message:
-          '흔히 듣는 AI Agent 사용법과 실제로 일하며 익힌 패턴을, 왜 그렇게 쓰는지와 함께 정리하는 시리즈입니다.',
+          'AI를 처음 사용하는 사람을 위해 AI Agent와 일할 때 알아두면 좋은 개념과 습관을 시나리오 예시로 하나씩 살펴보는 시리즈입니다.',
       })}
     >
       <main className={`container ${style.page} ${keywords.length > 0 ? style.withSide : ''}`}>
@@ -80,8 +80,8 @@ export default function AiGuide(): React.ReactElement {
           </Heading>
           <p className={style.lead}>
             <Translate id="aiGuide.description">
-              흔히 듣는 AI Agent 사용법과 실제로 일하며 익힌 패턴을, 왜 그렇게 쓰는지와 함께
-              정리하는 시리즈입니다.
+              AI를 처음 사용하는 사람을 위해 AI Agent와 일할 때 알아두면 좋은 개념과 습관을 시나리오
+              예시로 하나씩 살펴보는 시리즈입니다.
             </Translate>
           </p>
         </header>

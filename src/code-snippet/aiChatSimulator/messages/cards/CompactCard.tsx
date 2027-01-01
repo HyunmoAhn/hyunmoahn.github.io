@@ -19,7 +19,7 @@ const title = (step: SummaryStep) => {
   if (step.by === 'app')
     return translate({
       id: 'aiChatSimulator.summary.title.app',
-      message: '컨텍스트가 선에 닿아 앱이 대화를 요약했습니다',
+      message: '컨텍스트가 자동 compact 기준에 닿아 앱이 대화를 요약했습니다',
     });
   return translate({
     id: 'aiChatSimulator.summary.title.me',

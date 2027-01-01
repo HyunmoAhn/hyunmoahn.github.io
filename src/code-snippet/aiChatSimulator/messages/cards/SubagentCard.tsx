@@ -161,7 +161,7 @@ export const SubagentCard = ({ step }: { step: SubagentStep }) => {
           : translate(
               {
                 id: 'aiChatSimulator.subagent.waiting',
-                message: 'subagent {count}개에게 맡기고 결과를 기다리는 중 · {done}/{count}',
+                message: 'subagent {count}개에 일을 맡기고 결과를 기다리는 중 · {done}/{count}',
               },
               { count: step.tasks.length, done: finished },
             )}

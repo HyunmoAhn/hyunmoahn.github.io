@@ -40,7 +40,7 @@ export const StaticChat = ({ steps, arriveFrom, typing, className }: StaticChatP
         className={clsx(bubble.bubble, bubble.assistant, bubble.typing, motion.enter)}
         aria-label={translate({
           id: 'aiChatSimulator.messageList.typing',
-          message: '답을 쓰는 중',
+          message: '응답하는 중',
         })}
       >
         <span />

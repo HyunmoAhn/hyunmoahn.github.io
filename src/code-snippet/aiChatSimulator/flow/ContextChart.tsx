@@ -77,7 +77,7 @@ const Row = ({ row, data }: { row: ContextChartRow; data: ContextChartData }) =>
                 {translate(
                   {
                     id: 'aiChatSimulator.contextChart.column',
-                    message: '{label}: 다시 읽은 양 {tokens} 토큰',
+                    message: '{label}: AI가 읽은 양 {tokens} 토큰',
                   },
                   { label: column.label, tokens: formatTokens(column.used) },
                 )}

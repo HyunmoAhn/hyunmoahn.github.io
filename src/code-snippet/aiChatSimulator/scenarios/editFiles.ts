@@ -54,8 +54,7 @@ const changedOnly = (before: string[], after: string[]): CodeBlock['lines'] => {
 
 const NOTICE_REQUEST =
   '송년회를 12월 27일로 일주일 미루고, 장소는 2층 회의실로 바꿔 줘. 참석 확인 마감도 일주일 미뤄 줘.';
-const NOTICE_REQUEST_2 =
-  '선물 교환은 빼고 그 자리에 경품 추첨을 넣어 줘. 회비는 3만 원으로 올려 줘.';
+const NOTICE_REQUEST_2 = '선물 교환은 경품 추첨으로 바꾸고, 회비는 3만 원으로 올려 줘.';
 
 export const editDocWeb: Scenario = {
   surface: 'web',
@@ -77,7 +76,7 @@ export const editDocWeb: Scenario = {
       tokens: 400,
       latency: 3.2,
       content: [
-        { text: '날짜, 장소, 마감일 세 곳을 고쳤습니다. 아래 내용을 파일에 붙여 넣으세요.' },
+        { text: '날짜, 장소, 마감일 세 곳을 고쳤습니다. 아래 내용을 파일에 붙여 넣어 주세요.' },
       ],
       code: [{ file: NOTICE, lines: changedOnly(noticeLines(0), noticeLines(1)) }],
     },
@@ -88,7 +87,7 @@ export const editDocWeb: Scenario = {
       kind: 'assistant',
       tokens: 400,
       latency: 2.9,
-      content: [{ text: '순서와 회비를 고쳤습니다. 아래 내용으로 파일을 다시 바꿔 주세요.' }],
+      content: [{ text: '순서와 회비를 고쳤습니다. 아래 내용을 파일에 다시 붙여 넣어 주세요.' }],
       code: [{ file: NOTICE, lines: changedOnly(noticeLines(1), noticeLines(2)) }],
     },
     { kind: 'copy', tokens: 0, from: { block: NOTICE } },
@@ -102,12 +101,12 @@ export const editDocWebFlow: TransferFlowData = {
     { lane: 'file', text: '안내문 전체 복사' },
     { lane: 'chat', text: '채팅에 붙여넣기', paste: true },
     { lane: 'chat', text: '고칠 내용 요청' },
-    { lane: 'chat', text: '고친 안내문을 글로 답함', ai: true },
-    { lane: 'chat', text: '답 복사' },
+    { lane: 'chat', text: '고친 안내문을 채팅으로 응답', ai: true },
+    { lane: 'chat', text: '응답 복사' },
     { lane: 'file', text: '파일에 붙여넣기', paste: true },
     { lane: 'chat', text: '두 번째 요청' },
-    { lane: 'chat', text: '다시 고친 안내문을 글로 답함', ai: true },
-    { lane: 'chat', text: '답 복사' },
+    { lane: 'chat', text: '다시 고친 안내문을 채팅으로 응답', ai: true },
+    { lane: 'chat', text: '응답 복사' },
     { lane: 'file', text: '파일에 붙여넣기', paste: true },
   ],
 };
@@ -167,7 +166,7 @@ export const editDocDesktopFlow: TransferFlowData = {
   steps: [
     { lane: 'chat', text: '고칠 내용 요청' },
     { lane: 'file', text: '안내문 읽기', ai: true },
-    { lane: 'chat', text: '고쳐도 될지 묻는 말에 승인' },
+    { lane: 'chat', text: '안내문 고치기 승인' },
     { lane: 'file', text: '안내문 고치기', ai: true, edit: true },
     { lane: 'chat', text: '두 번째 요청' },
     { lane: 'chat', text: '승인' },
@@ -358,7 +357,7 @@ const CLIENT = notes[5];
 const todoFile = (quoteMoved: boolean): FileContent => ({
   path: TODO,
   lines: [
-    '내 할 일 (11월 회의록 10개에서)',
+    '내 할 일 (11월 회의록 10개 정리)',
     '',
     '1. [높음] 회고 결과를 팀 위키에 올리기 · 12/1(화) · 11/27 분기 회고',
     quoteMoved
@@ -401,7 +400,7 @@ const highlightSteps = highlightOrder.map((note, index): ToolStep => {
 });
 
 const MEETING_REQUEST =
-  "회의록 폴더에서 내 할 일만 뽑아서 '할 일.docx'로 정리해 줘. 마감이랑 우선순위도 붙이고, 회의록에도 내 할 일을 형광펜으로 표시해 줘. 회의록에는 '지원'으로 적혀 있어.";
+  "회의록 폴더에서 내 할 일만 뽑아서 '할 일.docx'로 정리해 줘. 마감이랑 우선순위도 붙이고, 회의록에도 내 할 일을 형광펜으로 표시해 줘. 회의록에는 내 이름이 '지원'으로 적혀 있어.";
 const MEETING_REQUEST_2 = '고객사에서 견적서를 12월 1일까지 달래. 반영해 줘.';
 
 export const sortMeetingNotes: Scenario = {
@@ -435,7 +434,7 @@ export const sortMeetingNotes: Scenario = {
       latency: 9.4,
       content: [
         {
-          text: `회의록 ${notes.length}개 중 ${markedNotes.length}개에서 지원 님의 할 일 8개를 찾아 '${TODO}'에 마감순으로 정리했습니다. 마감이 일주일 안이거나 고객사 일이면 우선순위를 높음으로 두었습니다. 요구사항 문서는 11/23 회의에서 12/11로 미뤄져서 바뀐 마감을 적었습니다.\n\n회의록에서는 해당 줄을 노란색으로 칠하고 할 일 번호를 붙였습니다. 마감이 없는 2개는 주황색으로 칠했으니, 마감이 정해지면 알려 주세요.`,
+          text: `회의록 ${notes.length}개 중 ${markedNotes.length}개에서 지원 님의 할 일 8개를 찾아 '${TODO}'에 마감순으로 정리했습니다. 마감이 일주일 이내이거나 고객사 관련 일은 우선순위를 높음으로 두었습니다. 요구사항 문서는 11/23 회의에서 마감이 12/11로 미뤄져서 바뀐 날짜로 반영했습니다.\n\n회의록에서는 해당 줄을 노란색으로 칠하고 할 일 번호를 붙였습니다. 마감이 없는 2개는 주황색으로 칠했으니, 마감이 정해지면 알려 주세요.`,
         },
       ],
       checks: ['할 일 8개 정리', `회의록 ${markedNotes.length}개 표시`],
@@ -459,7 +458,7 @@ export const sortMeetingNotes: Scenario = {
       latency: 3.6,
       content: [
         {
-          text: '할 일 목록의 견적서 마감을 12/1(화)로 당기고, 고객사 미팅 회의록 끝에도 바뀐 마감을 적었습니다. 12/1 마감이 두 개라 둘 다 높음으로 두었습니다.',
+          text: '할 일 목록의 견적서 마감을 12/1(화)로 당기고, 고객사 미팅 회의록 끝에도 바뀐 일정을 적었습니다. 12/1 마감인 할 일이 두 개라 우선순위는 둘 다 높음으로 유지했습니다.',
         },
       ],
     },
@@ -474,7 +473,12 @@ export const sortMeetingNotesFlow: TransferFlowData = {
     { lane: 'chat', text: '할 일 파일 만들기 승인' },
     { lane: 'file', text: `${TODO} 만들기`, ai: true, edit: true },
     { lane: 'chat', text: '회의록 고치기 승인' },
-    { lane: 'file', text: `회의록 ${markedNotes.length}개에 형광펜과 번호`, ai: true, edit: true },
+    {
+      lane: 'file',
+      text: `회의록 ${markedNotes.length}개에 형광펜과 번호 표시`,
+      ai: true,
+      edit: true,
+    },
     { lane: 'chat', text: '견적서 마감 변경 요청' },
     { lane: 'chat', text: '승인' },
     { lane: 'file', text: '할 일 목록과 고객사 회의록 같이 고치기', ai: true, edit: true },

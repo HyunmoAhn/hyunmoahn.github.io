@@ -43,7 +43,7 @@ export const ConnectCard = ({ step, approval }: ConnectCardProps) => {
       <ApprovalRow
         question={translate({
           id: 'aiChatSimulator.connect.question',
-          message: 'AI가 이 일을 하도록 허용할까요?',
+          message: 'AI에게 위 권한을 허용할까요?',
         })}
         choices={[
           {

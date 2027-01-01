@@ -73,7 +73,10 @@ export const PagePane = ({ page, state, presses, reports, next, onPress }: PageP
           {page.title}
         </IconLabel>
       }
-      ariaLabel={translate({ id: 'aiChatSimulator.page.ariaLabel', message: '만든 웹 페이지' })}
+      ariaLabel={translate({
+        id: 'aiChatSimulator.page.ariaLabel',
+        message: 'AI가 만든 웹 페이지',
+      })}
     >
       <div className={style.page}>
         {shown ? (

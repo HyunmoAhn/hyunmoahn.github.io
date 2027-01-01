@@ -6,7 +6,7 @@ import { Card, CardBody, CardList, CardStatus, Chip } from '../../ui';
 const howLabel = (how: Exclude<SkillStep['how'], 'wrote'>) =>
   how === 'called'
     ? translate({ id: 'aiChatSimulator.skill.called', message: '내가 직접 호출했습니다' })
-    : translate({ id: 'aiChatSimulator.skill.picked', message: 'AI가 골랐습니다' });
+    : translate({ id: 'aiChatSimulator.skill.picked', message: 'AI가 스스로 골랐습니다' });
 
 /**
  * A skill in the chat. While the AI makes one, each file it puts into the skill's folder is a card
@@ -19,7 +19,7 @@ export const SkillCard = ({ step }: { step: SkillStep }) => {
       <Card
         icon={FilePlus}
         title={translate(
-          { id: 'aiChatSimulator.skill.wrote', message: '{file}를 만들었습니다' },
+          { id: 'aiChatSimulator.skill.wrote', message: '{file} 파일을 만들었습니다' },
           { file: `${step.name}/${step.file?.name ?? ''}` },
         )}
         tone="primary"

@@ -15,7 +15,7 @@ const notesRequest: Step = {
   tabId: NOTES,
   kind: 'user',
   tokens: 120,
-  text: "회의록 폴더의 11월 회의록 10개, 파일 이름을 '날짜 회의 이름'으로 맞추고 맨 위에 참석자 줄을 넣어줘.",
+  text: "회의록 폴더에 있는 11월 회의록 10개의 파일 이름을 '날짜 회의 이름'으로 맞추고, 맨 위에 참석자 명단을 넣어줘.",
 };
 const notesRead: Step = {
   tabId: NOTES,
@@ -30,14 +30,14 @@ const notesDone: Step = {
   kind: 'assistant',
   tokens: 150,
   latency: 1.4,
-  content: [{ text: '회의록 10개의 이름을 맞추고, 맨 위에 참석자 줄을 넣었습니다.' }],
+  content: [{ text: '회의록 10개의 파일 이름을 맞추고, 맨 위에 참석자 명단을 넣었습니다.' }],
 };
 
 const reportRequest: Step = {
   tabId: REPORT,
   kind: 'user',
   tokens: 100,
-  text: '이번 주에 한 일을 주간 보고서로 써줘. 지난주 보고서와 같은 형식으로.',
+  text: '이번 주에 한 일을 지난주와 같은 형식의 주간 보고서로 써줘.',
 };
 const reportRead: Step = {
   tabId: REPORT,
@@ -52,13 +52,13 @@ const reportDrafted: Step = {
   kind: 'assistant',
   tokens: 200,
   latency: 1.8,
-  content: [{ text: "'주간 보고서 12-04.docx'에 초안을 썼습니다. 매출 칸은 비워 뒀어요." }],
+  content: [{ text: "'주간 보고서 12-04.docx'에 초안을 썼습니다. 매출 항목은 비워 두었습니다." }],
 };
 const salesRequest: Step = {
   tabId: REPORT,
   kind: 'user',
   tokens: 80,
-  text: "매출 칸은 '매출 집계.xlsx'에서 가져와서 채워줘.",
+  text: "매출 항목은 '매출 집계.xlsx'에서 가져와서 채워줘.",
 };
 const salesRead: Step = {
   tabId: REPORT,
@@ -66,14 +66,14 @@ const salesRead: Step = {
   tokens: 700,
   tool: '파일',
   action: "'매출 집계.xlsx' 읽기",
-  result: '시트 1개, 이번 주 5줄',
+  result: '시트 1개, 이번 주 내역 5줄',
 };
 const salesFilled: Step = {
   tabId: REPORT,
   kind: 'assistant',
   tokens: 120,
   latency: 1.3,
-  content: [{ text: '매출 칸에 이번 주 숫자를 채웠습니다.' }],
+  content: [{ text: '매출 항목에 이번 주 매출을 채웠습니다.' }],
 };
 const summaryRequest: Step = {
   tabId: REPORT,
@@ -91,7 +91,7 @@ const summaryAdded: Step = {
 
 const RENAME = '문서 10개 이름 바꾸기';
 const RENAMED = '10개 이름 바꿈';
-const ADD_ATTENDEES = '문서 10개 맨 위에 참석자 줄 넣기';
+const ADD_ATTENDEES = '문서 10개 맨 위에 참석자 명단 넣기';
 const ATTENDEES_ADDED = '10개 고침';
 const CREATE_REPORT = "'주간 보고서 12-04.docx' 만들기";
 const REPORT_CREATED = '문서 1개 만듦';
@@ -177,7 +177,7 @@ export const autoModeGood: Scenario = {
     salesFilled,
     summaryRequest,
     { ...fileTool(REPORT, EDIT_REPORT, REPORT_EDITED), auto: 'free' },
-    { ...summaryAdded, checks: ['누른 승인 0번'] },
+    { ...summaryAdded, checks: ['승인을 직접 누르지 않음'] },
     // The notes chat finished while the reader was in the report chat; they go and see it.
     { tabId: NOTES, kind: 'look', tokens: 0 },
   ],
@@ -186,7 +186,7 @@ export const autoModeGood: Scenario = {
 /** What the reader asks for in the two chats, shown before the first scenario. */
 export const autoModeBrief: TaskBriefData = {
   chats: [
-    { label: '채팅 1', task: '회의록 정리' },
+    { label: '채팅 1', task: '회의록 정리하기' },
     { label: '채팅 2', task: '주간 보고서 쓰기' },
   ],
 };
@@ -250,8 +250,8 @@ export const autoModeTimeline: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 승인을 기다림' },
-  note: '회의록 정리는 내가 주간 보고서를 보는 동안 승인을 요청했고, 돌아갈 때까지 멈춰 있었습니다.',
+  legend: { ask: '내가 메시지를 보냄', work: 'AI가 일함', wait: 'AI가 내 승인을 기다림' },
+  note: '주간 보고서를 작성하는 동안 회의록 정리 채팅에서 AI가 승인을 요청했고, 내가 돌아갈 때까지 기다렸습니다.',
 };
 
 /** The good scenario over time, on the same scale: no chat waits, and both end sooner. */
@@ -300,28 +300,28 @@ export const autoModeGoodTimeline: WaitTimelineData = {
       ],
     },
   ],
-  legend: { ask: '내가 채팅을 보냄', work: 'AI가 일함', wait: '내 승인을 기다림' },
-  note: '승인을 기다린 구간이 없습니다. 회의록 정리는 내가 주간 보고서를 보는 동안 끝났습니다.',
+  legend: { ask: '내가 메시지를 보냄', work: 'AI가 일함', wait: 'AI가 내 승인을 기다림' },
+  note: 'AI가 승인을 기다리는 구간이 없어서, 주간 보고서를 작성하는 동안 회의록 정리도 끝났습니다.',
 };
 
 /** Who decides in auto mode, by kind of action. From Anthropic's post on Claude Code auto mode. */
 export const autoModeGate: GateDiagramData = {
-  judge: '판단 단계가 확인',
-  pass: '확인 없음',
+  judge: '판단 단계에서 확인',
+  pass: '별도 확인 없음',
   rows: [
     {
       action: '읽기만 하는 일',
-      example: '파일 읽기, 찾기',
+      example: '파일 읽기, 검색',
       outcomes: [{ text: '바로 실행', tone: 'run' }],
     },
     {
       action: '작업 폴더 안의 파일 고치기',
-      example: '회의록에 참석자 줄 넣기',
+      example: '회의록에 참석자 명단 넣기',
       outcomes: [{ text: '바로 실행', tone: 'run' }],
     },
     {
       action: '그 밖의 일',
-      example: '명령 실행, 폴더 밖 파일, 바깥으로 보내기',
+      example: '명령 실행, 폴더 밖 파일 접근, 외부로 정보 보내기',
       judged: true,
       outcomes: [
         { text: '안전하면 실행', tone: 'run' },

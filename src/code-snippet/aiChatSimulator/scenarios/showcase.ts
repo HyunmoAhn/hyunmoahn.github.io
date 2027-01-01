@@ -50,7 +50,7 @@ export const showcase: Scenario = {
     {
       kind: 'skip',
       tokens: 20000,
-      text: '보고서를 고치며 대화가 25번 더 오갔다',
+      text: '보고서를 고치며 대화가 25번 더 오갔습니다',
     },
     { kind: 'compact', tokens: 0 },
     {

@@ -1,7 +1,7 @@
 ---
 slug: llm-prompt-cache
 title: 'LLM 가격표의 캐시된 입력은 무엇일까'
-description: LLM API 가격표에 일반 입력과 따로 적힌 캐시 입력이 무엇인지, 캐시가 언제 다시 만들어지는지, 모델을 바꾸거나 compact를 하면 비용이 어떻게 달라지는지 설명합니다.
+description: LLM API 가격표의 캐시된 입력이 무엇이고 왜 저렴한지, 캐시가 언제 무효화되고 모델을 바꾸거나 compact를 하면 비용이 어떻게 달라지는지 살펴봅니다.
 keywords:
   - prompt cache
   - 프롬프트 캐시
@@ -88,20 +88,20 @@ Claude나 OpenAI의 API 가격표를 보면 입력 가격이 여러 칸으로 �
 
 <Figure index={1} title="Claude와 OpenAI의 API 가격표" align="stretch">
 
-![Claude API 가격표. 모델마다 Input, Output, 5m writes, 1h writes, Hits and refreshes 가격이 있다](/assets/llm-prompt-cache/claude-pricing.png)
+![Claude API 가격표. 모델마다 Input, Output, 5m writes, 1h writes, Hits and refreshes 가격이 있습니다](/assets/llm-prompt-cache/claude-pricing.png)
 
-![OpenAI API 가격표. 모델마다 Input, Output, Cached input, 30m write, 12h write 가격이 있다](/assets/llm-prompt-cache/openai-pricing.png)
+![OpenAI API 가격표. 모델마다 Input, Output, Cached input, 30m write, 12h write 가격이 있습니다](/assets/llm-prompt-cache/openai-pricing.png)
 
 </Figure>
 
 Claude Fable 5.2는 입력이 100만 토큰에 $8인데, 캐시 hit가 된 입력(Hits and refreshes)은 $0.20입니다<Cite to={refs.claudePricing} />. GPT-6.2 Astra도 입력은 $8이고 캐시된 입력(Cached input)은 $0.40입니다<Cite to={refs.openaiPricing} />. 같은 양의 입력을 보내는데 값이 20배에서 40배까지 차이가 납니다.
 
-Claude Code나 Codex 같은 코딩 에이전트는 이러한 캐시들을 사용하여 비용을 줄입니다<Cite to={refs.cachingIsEverything} />. 캐시가 어떻게 만들어지고 언제 다시 만들어지는지 알면, 모델을 바꾸거나 compact를 할 때 비용이 어떻게 달라지는지도 예상할 수 있습니다.
+Claude Code나 Codex 같은 코딩 에이전트는 이러한 캐시들을 사용하여 비용을 줄입니다<Cite to={refs.cachingIsEverything} />. 캐시가 어떻게 저장되고 언제 무효화되는지 알면, 모델을 바꾸거나 compact를 할 때 비용이 어떻게 달라지는지도 예상할 수 있습니다.
 
 :::note[Question]
 
 - 캐시된 입력은 무엇이고, 왜 쌀까?
-- 캐시는 언제 다시 만들어질까?
+- 캐시는 언제 무효화될까?
 - 싼 모델로 바꾸거나 compact를 하면 비용이 줄어들까?
 
 :::
@@ -114,13 +114,13 @@ LLM API는 이전 요청의 내용을 기억해 두는 형태가 아니어서, �
 
 메시지를 보낼 때 LLM으로 무엇이 넘어가는지 직접 눌러봅시다.
 
-<Figure index={2} title="메시지를 보낼 때마다 LLM으로 가는 것" align="stretch">
+<Figure index={2} title="메시지를 보낼 때마다 앱이 LLM으로 보내는 내용" align="stretch">
   <ResendFlow data={cacheResend} />
 </Figure>
 
-요청에 담기는 순서는 정해져 있습니다. 두 앱의 문서에 나온 순서를 같은 이름으로 맞춰 보면 아래와 같습니다.
+앱이 요청에 내용을 담는 순서는 정해져 있습니다. Claude Code와 Codex의 요청 순서를 비교해봅시다.
 
-<Figure index={3} title="요청 하나에 담기는 것과 그 순서" align="stretch">
+<Figure index={3} title="요청 하나에 담기는 내용과 순서" align="stretch">
   <LayerCompare data={cacheLayers} />
 </Figure>
 
@@ -131,13 +131,13 @@ AI가 도구를 쓰면 도구 요청과 결과도 대화에 들어가고, 결과
 
 ## 앞부분이 같을 때 쓰는 캐시
 
-요청마다 전부 다시 보내면, 대화가 길어질수록 똑같은 앞부분을 매번 처음부터 처리하게 됩니다. 프롬프트 캐시는 앞부분을 처리한 결과를 저장해 두었다가, 다음 요청의 앞부분이 같으면 저장한 결과를 꺼내 쓰는 기능입니다. 이렇게 저장한 결과를 꺼내 쓰는 것을 캐시 hit라고 합니다.
+요청마다 전부 다시 보내면, 대화가 길어질수록 똑같은 앞부분을 매번 처음부터 처리하게 됩니다. 프롬프트 캐시는 앞부분을 처리한 결과를 저장해 두었다가, 다음 요청의 앞부분이 같으면 그 결과를 꺼내 쓰는 기능입니다. 이렇게 캐시에서 꺼내 쓰는 것을 캐시 hit라고 합니다.
 
-캐시를 쓰려면 요청의 맨 앞에서부터 byte 단위로 완전히 같아야 하고, 같은 구간까지만 캐시 hit가 됩니다<Cite to={refs.claudeCaching} /><Cite to={refs.openaiCaching} />. 중간에 1 byte라도 달라지면 그 지점부터 뒤는 내용이 같아도 다시 계산합니다. 그래서 두 앱 모두 잘 바뀌지 않는 것을 앞에 두고 대화를 맨 뒤에 둡니다.
+캐시를 쓰려면 요청의 맨 앞에서부터 byte 단위로 완전히 같아야 하고, 같은 구간까지만 캐시 hit가 됩니다<Cite to={refs.claudeCaching} /><Cite to={refs.openaiCaching} />. 중간에 1 byte라도 달라지면 그 지점부터 뒤는 내용이 같아도 다시 계산합니다. 그래서 Claude Code나 Codex 모두 잘 바뀌지 않는 것을 앞에 두고 대화를 맨 뒤에 둡니다.
 
-아래는 메시지 하나를 보낸 뒤 AI가 도구를 두 번 쓰면서 나간 요청 세 개입니다.
+메시지 하나를 보낸 뒤 AI가 도구를 쓰면서 요청이 이어질 때 캐시가 어떻게 쓰이는지 살펴봅시다.
 
-<Figure index={4} title="이어지는 요청 세 개와 캐시" align="stretch">
+<Figure index={4} title="이어지는 요청에서 캐시 hit가 되는 범위" align="stretch">
   <RequestSeries data={cacheRequests} />
 </Figure>
 
@@ -153,7 +153,7 @@ LLM API는 입력을 세 가지로 나눠 값을 매기기 때문에 가격표�
 
 캐시를 얼마나 유지할지 설정을 할 수도 있습니다. Claude는 5분에서 1시간으로 설정할 수 있고, OpenAI에서는 기본은 30분이고 12시간까지 늘릴 수 있습니다. 캐시가 길수록 한 번 저장하는 데 비싼 비용을 받습니다.
 
-캐시 hit가 얼마나 됐는지는 응답의 `usage`에서 확인할 수 있습니다. Figure 4의 요청 2를 Claude API로 보냈다면 아래와 같은 값이 돌아옵니다. 숫자는 그림에 맞춰 넣은 예시입니다.
+캐시 hit가 얼마나 됐는지는 응답의 `usage`에서 확인할 수 있습니다. Figure 4의 요청 2를 Claude API로 보냈다면 아래와 같은 값이 돌아옵니다.
 
 ```json {4-5}
 {
@@ -191,15 +191,15 @@ ngrok의 글에 따르면 모델은 attention을 계산하면서 토큰마다 K(
   <ReuseBar data={cacheReuse} />
 </Figure>
 
-앞부분을 다시 계산하지 않으니 서비스가 해야 하는 계산이 줄어들고 응답도 빨라집니다. 가격 차이도 여기서 나온다고 볼 수 있습니다. Codex 팀은 캐시 hit가 되면 모델이 처리하는 양이 대화 길이의 제곱이 아니라 대화 길이에 비례하게 된다고 설명합니다<Cite to={refs.codexLoop} />.
+앞부분을 다시 계산하지 않으니 계산량이 줄어들고 응답도 빨라집니다. 가격 차이도 여기서 나온다고 볼 수 있습니다. Codex 팀은 캐시 hit가 되면 모델이 처리하는 양이 대화 길이의 제곱이 아니라 대화 길이에 비례하게 된다고 합니다<Cite to={refs.codexLoop} />.
 
 같은 이유로 중간이 달라지면 그 뒤에 있는 토큰은 저장해 둔 결과를 쓸 수 없어서 다시 계산해야 합니다.
 
 ## 세션 하나의 비용
 
-결제 실패의 원인을 찾아 고치는 짧은 세션에서 비용이 얼마나 나오는지 살펴봅시다. 보내기를 눌러 보세요. 값은 Claude Fable 5.2의 가격으로 계산했습니다.
+결제 실패의 원인을 찾아 고치는 짧은 세션에서 비용이 얼마나 나오는지 살펴봅시다. 보내기를 눌러 보세요.
 
-<Figure index={6} title="메시지 세 개를 보내는 동안 나간 요청" align="stretch">
+<Figure index={6} title="세션 하나에서 나간 API 요청과 비용" align="stretch">
   <SessionLedger data={cacheSession} />
 </Figure>
 
@@ -209,13 +209,13 @@ ngrok의 글에 따르면 모델은 attention을 계산하면서 토큰마다 K(
 
 앞부분이 바뀌면 그 지점부터 뒤를 다시 계산하고 다시 저장합니다. 그래서 어디가 바뀌느냐에 따라 다시 저장하는 범위가 달라집니다.
 
-<Figure index={7} title="일어난 일에 따라 캐시가 없어지는 범위" align="stretch">
+<Figure index={7} title="상황에 따라 캐시가 무효화되는 범위" align="stretch">
   <InvalidationTable data={cacheInvalidation} />
 </Figure>
 
-**오래 쉬었을 때.** 유지 시간이 지나면 캐시가 사라져서 다음 요청은 입력 전부를 다시 저장합니다. 15만 토큰이 쌓인 대화를 두고 자리를 비웠다가 돌아오면, 다음 요청 하나에서 15만 토큰을 모두 저장 가격으로 냅니다.
+**오래 쉬었을 때.** 유지 시간이 지나면 캐시가 사라져서 다음 요청은 입력 전부를 다시 저장합니다. 15만 토큰이 쌓인 대화를 두고 자리를 비웠다가 돌아오면, 다음 요청에서는 15만 토큰을 모두 저장 가격으로 계산합니다.
 
-**도구 목록이 바뀔 때.** 도구 정의는 요청의 앞쪽에 있어서, 도구가 더해지거나 빠지면 그 뒤를 전부 다시 저장합니다.
+**도구 목록이 바뀔 때.** 도구 정의는 요청의 앞쪽에 있기 때문에, 도구가 더해지거나 빠지면 그 뒤를 전부 다시 저장합니다.
 
 **지침이 바뀔 때.** 지침은 시스템 프롬프트와 도구 뒤에 있으므로 시스템 프롬프트와 도구 정의는 그대로 hit가 되고 지침부터 다시 저장합니다. 그래서 Claude Code나 Codex 모두 세션 중에는 이미 캐시에 저장한 앞부분을 바꾸지 않고, 바뀐 내용을 나중에 반영하거나 뒤에 덧붙입니다<Cite to={refs.claudeCodeCaching} /><Cite to={refs.codexLoop} />.
 
@@ -225,7 +225,7 @@ ngrok의 글에 따르면 모델은 attention을 계산하면서 토큰마다 K(
 
 분석은 비싼 모델로 하고, 커밋 메시지 같은 가벼운 일은 싼 모델로 바꿔서 하면 비용이 줄어들 것 같습니다. 하지만 캐시는 모델마다 따로 있기 때문에, 모델을 바꾸면 새 모델은 지금까지의 대화 전부를 자기 캐시에 다시 저장해야 합니다<Cite to={refs.claudeCodeCaching} /><Cite to={refs.codexLoop} /><Cite to={refs.openaiCaching} />.
 
-<Figure index={8} title="모델을 바꾸고 요청을 하나 더 보냈을 때" align="stretch">
+<Figure index={8} title="모델을 유지할 때와 바꿨을 때 첫 요청의 비용" align="stretch">
   <SwitchCost data={cacheSwitch} />
 </Figure>
 
@@ -235,11 +235,11 @@ Sonnet 5.5는 Fable 5.2보다 저렴한 모델이지만 캐시의 차이 때문�
 
 물론, 모델을 바꾸고도 계속 작업을 수행한다면 Sonnet 5.5의 비용이 저렴해서 어느 순간부터는 비용을 덜 쓰게 됩니다. 그래서 간단한 작업을 하고 끝낼 거라면 모델을 유지하는 게 오히려 쌀 수 있고, 작업이 꽤 남았을 때만 싼 모델로 바꾸는 게 이득이 될 수 있습니다.
 
-Claude Code를 만든 팀은 세션 중간에 모델을 바꾸지 말고 가벼운 일은 서브에이전트에게 맡기라고 권합니다<Cite to={refs.cachingIsEverything} />. 서브에이전트는 자기 캐시를 따로 쓰기 때문에 메인 대화의 캐시에 영향을 주지 않습니다<Cite to={refs.claudeCodeCaching} />.
+Claude에서는 세션 중간에 모델을 바꾸지 말고 가벼운 일은 subagent에게 맡기라고 권장합니다<Cite to={refs.cachingIsEverything} />. subagent는 자기 캐시를 따로 쓰기 때문에 메인 대화의 캐시에 영향을 주지 않습니다<Cite to={refs.claudeCodeCaching} />.
 
 ## compact를 할 때
 
-compact를 하면 지금까지의 대화가 요약으로 바뀝니다. 대화 부분의 내용이 달라지므로 그 부분의 캐시는 무효가 되고, 앞에 있는 시스템 프롬프트는 그대로 캐시 hit가 됩니다<Cite to={refs.claudeCodeCaching} />.
+compact를 하면 지금까지의 대화가 요약으로 바뀝니다. 대화 부분의 내용이 달라지므로 그 부분의 캐시는 무효화되고, 앞에 있는 시스템 프롬프트는 그대로 캐시 hit가 됩니다<Cite to={refs.claudeCodeCaching} />.
 
 캐시를 버리니 손해처럼 보이지만, 전체 input 양 자체가 줄어듭니다.
 
@@ -252,7 +252,7 @@ compact를 한 뒤에 보내는 요청 두 개를 같은 대화를 그대로 이
 
 첫 요청은 요약을 다시 저장해야 해서 compact를 한 쪽의 비용이 더 비쌉니다. 하지만 그다음 요청부터는 요약도 hit가 되고 보내는 양도 줄어서 compact를 한 쪽이 훨씬 쌉니다.
 
-자리를 비우기 전에는 compact가 바로 이득입니다. 캐시가 만료된 뒤에 돌아오면 전부를 다시 저장해야 하는데, 15만 토큰을 다시 저장하면 $1.50이고 compact를 해 둔 2만 9천 토큰을 다시 저장하면 $0.29입니다. Claude에서도 캐시가 있을 때 compact를 하라고 권장합니다<Cite to={refs.sessions} />.
+자리를 오래 비우기 전이라면 compact를 미리 해 두는 게 좋습니다. 캐시가 만료된 뒤에 돌아오면 입력 전부를 다시 저장해야 하기 때문에, 15만 토큰을 그대로 두면 비용이 $1.50이지만 compact로 줄여 둔 2만 9천 토큰은 $0.29로 계산됩니다. Claude에서도 캐시가 있을 때 compact를 하라고 권장합니다<Cite to={refs.sessions} />.
 
 하지만 요약에 담기지 않은 내용은 AI가 더는 볼 수 없기 때문에, 작업이 일단락된 시점에 compact를 하는 게 좋습니다<Cite to={refs.claudeCodeCaching} />.
 
@@ -261,9 +261,9 @@ compact를 한 뒤에 보내는 요청 두 개를 같은 대화를 그대로 이
 :::tip[Answer]
 
 - Claude Code나 Codex는 요청마다 지금까지의 대화를 전부 다시 보냅니다. 앞부분이 이전 요청과 똑같으면 LLM은 그 부분을 다시 계산하지 않고 저장해 둔 결과를 꺼내 씁니다. 가격표의 캐시된 입력은 이렇게 꺼내 쓴 부분의 값이고, 계산을 하지 않는 만큼 일반 입력의 2.5~10%만 받습니다.
-- 캐시는 앞에서부터 byte 단위로 같은 구간까지만 hit가 됩니다. 오래 쉬거나, 도구 목록·지침·모델을 바꾸거나, compact를 하면 달라진 지점부터 뒤를 다시 저장합니다.
+- 캐시는 요청의 맨 앞에서부터 byte 단위로 같은 구간까지만 hit가 되고, 오래 쉬거나 도구 목록, 지침, 모델을 바꾸거나 compact를 하면 달라진 지점부터 캐시가 무효화되어 다시 저장합니다.
 - 싼 모델로 바꾸면 대화 전부를 새 모델의 캐시에 다시 저장해야 해서 바꾼 뒤 첫 요청은 원래 모델보다 비싸기 때문에, 작업이 꽤 남았을 때만 바꾸는 게 좋습니다.
-- compact는 대화의 캐시를 버리지만 다시 저장하는 양과 그 뒤 요청의 입력을 줄입니다. 작업이 많이 남았거나 자리를 비우기 전이라면 이득입니다.
+- compact는 대화의 캐시를 버리지만 그 뒤에 보내는 전체 입력 양을 줄여 주기 때문에, 작업이 많이 남았거나 자리를 오래 비우기 전이라면 미리 해 두는 게 좋습니다.
 
 :::
 

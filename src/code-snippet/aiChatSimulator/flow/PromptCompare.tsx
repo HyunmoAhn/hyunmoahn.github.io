@@ -23,7 +23,7 @@ export const PromptCompare = ({ data }: PromptCompareProps) => {
   const chat = data.chats[picked];
   const { none, file } = data.sides;
 
-  const pickLabel = translate({ id: 'aiChatSimulator.promptCompare.pick', message: '보낼 채팅' });
+  const pickLabel = translate({ id: 'aiChatSimulator.promptCompare.pick', message: '살펴볼 채팅' });
   const typedLabel = translate({
     id: 'aiChatSimulator.promptCompare.typed',
     message: '내가 적은 것',

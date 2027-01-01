@@ -20,7 +20,7 @@ const INBOX: Inbox = {
     { id: 'receipt', from: '클라우드 서비스', subject: '결제 영수증' },
     { id: 'meeting', from: '이도윤', subject: '회의 일정 변경', reply: true },
     { id: 'delivery', from: '온라인 서점', subject: '배송 출발 안내' },
-    { id: 'security', from: '계정 팀', subject: '새 기기 로그인 알림' },
+    { id: 'security', from: '계정 보안팀', subject: '새 기기 로그인 알림' },
     { id: 'party', from: '박서연', subject: '송년회 참석 확인', reply: true },
     { id: 'report', from: '분석 도구', subject: '주간 리포트' },
     { id: 'webinar', from: '개발자 콘퍼런스', subject: '웨비나 초대' },
@@ -47,7 +47,7 @@ export const connectToolsBefore: Scenario = {
       latency: 1.4,
       content: [
         {
-          text: '저는 메일함을 볼 수 없어요. 연결된 메일 도구가 없습니다.\n\n메일 내용을 붙여 넣어 주시면 그 안에서 골라 드릴게요.',
+          text: '연결된 메일 도구가 없어서 메일함을 직접 확인할 수 없어요.\n\n메일 내용을 복사해 붙여 넣어 주시면 답장해야 할 메일을 추려 드릴게요.',
         },
       ],
     },
@@ -64,10 +64,10 @@ export const connectToolsBefore: Scenario = {
       latency: 2.0,
       content: [
         {
-          text: '붙여 주신 3통 중 답장이 필요한 것은 2통입니다.\n\n- 견적 요청 (김지원): 금요일까지 회신\n- 송년회 참석 확인 (박서연): 12월 20일까지\n\n뉴스레터는 답장하지 않아도 됩니다.',
+          text: '붙여 넣어 주신 메일 3통 중 답장이 필요한 메일은 2통입니다.\n\n- 견적 요청 (김지원): 금요일까지 회신 요청\n- 송년회 참석 확인 (박서연): 12월 20일까지 참석 여부 회신\n\n뉴스레터는 답장하지 않아도 됩니다.',
         },
       ],
-      issues: ['붙여 넣은 3통만 봄', '어제 온 메일은 12통', '회의 일정 변경 메일 빠짐'],
+      issues: ['붙여 넣은 3통만 확인함', '어제 온 메일은 12통', '회의 일정 변경 메일 누락'],
     },
     // The same second request as connectToolsAfter, which the AI cannot carry out here.
     { kind: 'user', tokens: 60, text: '송년회는 참석한다고 답장 보내 줘.' },
@@ -80,7 +80,7 @@ export const connectToolsBefore: Scenario = {
           text: '저는 메일을 보낼 수 없어요. 대신 보낼 문구를 써 드릴게요.\n\n"서연 님, 송년회 참석합니다. 초대해 주셔서 감사합니다."\n\n메일 앱에서 직접 붙여 넣어 보내 주세요.',
         },
       ],
-      issues: ['답장은 보내지 못함', '문구만 받아서 내가 직접 보내야 함'],
+      issues: ['답장을 직접 보내지 못함', '문구만 받아서 내가 직접 보내야 함'],
     },
   ],
 };
@@ -98,7 +98,7 @@ export const connectToolsAfter: Scenario = {
       tokens: 0,
       service: 'Gmail',
       account: '내 Google',
-      grants: ['메일 검색하고 읽기', '답장 쓰고 보내기 (보내기 전에 승인)'],
+      grants: ['메일 검색하고 읽기', '답장 작성하고 보내기 (보내기 전 승인 필요)'],
     },
     { kind: 'user', tokens: 80, text: REQUEST },
     {
@@ -122,10 +122,10 @@ export const connectToolsAfter: Scenario = {
       latency: 2.4,
       content: [
         {
-          text: '어제 온 메일 12통 중 답장이 필요한 것은 3통입니다.\n\n- 견적 요청 (김지원): 금요일까지 회신\n- 회의 일정 변경 (이도윤): 목요일 3시가 되는지 답 요청\n- 송년회 참석 확인 (박서연): 12월 20일까지\n\n나머지 9통은 뉴스레터와 알림입니다.',
+          text: '어제 온 메일 12통 중 답장이 필요한 메일은 3통입니다.\n\n- 견적 요청 (김지원): 금요일까지 회신 요청\n- 회의 일정 변경 (이도윤): 목요일 3시로 변경 가능한지 확인 요청\n- 송년회 참석 확인 (박서연): 12월 20일까지 참석 여부 회신\n\n나머지 9통은 뉴스레터와 알림입니다.',
         },
       ],
-      checks: ['12통을 모두 봄', '회의 일정 변경 메일 찾음'],
+      checks: ['12통을 모두 확인함', '회의 일정 변경 메일 찾음'],
     },
     { kind: 'user', tokens: 60, text: '송년회는 참석한다고 답장 보내 줘.' },
     {
@@ -155,17 +155,17 @@ export const connectToolsLoop: AgentLoopData = {
     me: { name: '나' },
     app: { name: '앱', note: '도구를 대신 실행합니다' },
     model: { name: 'AI', note: '쓸 도구를 고릅니다' },
-    service: { name: '메일 서비스', note: '내 로그인으로 열립니다' },
+    service: { name: '메일 서비스', note: '연결한 계정으로 접근합니다' },
   },
   steps: [
     { from: 'me', to: 'app', kind: 'ask', text: '답장해야 하는 메일만 추려 줘' },
     { from: 'app', to: 'model', kind: 'send', text: '요청과 쓸 수 있는 도구 목록' },
     { from: 'model', to: 'app', kind: 'request', text: '메일 검색 도구로 어제 메일을 찾아 줘' },
-    { from: 'app', to: 'service', kind: 'call', text: '내 로그인으로 어제 받은 메일 검색' },
+    { from: 'app', to: 'service', kind: 'call', text: '연결한 계정으로 어제 받은 메일 검색' },
     { from: 'service', to: 'app', kind: 'result', text: '메일 12통' },
     { from: 'app', to: 'model', kind: 'send', text: '메일 12통의 내용' },
-    { from: 'model', to: 'app', kind: 'answer', text: '답장이 필요한 것은 3통입니다.' },
-    { from: 'app', to: 'me', kind: 'show', text: '답을 채팅에 보여 줌' },
+    { from: 'model', to: 'app', kind: 'answer', text: '답장이 필요한 메일은 3통입니다.' },
+    { from: 'app', to: 'me', kind: 'show', text: '응답을 채팅에 보여 줌' },
   ],
   loop: { first: 2, last: 5, label: 'AI가 더 시킬 일이 없을 때까지 반복' },
 };
@@ -184,13 +184,13 @@ export const connectToolsBeforeLoop: AgentLoopData = {
   steps: [
     { from: 'me', to: 'app', kind: 'ask', text: '답장해야 하는 메일만 추려 줘' },
     { from: 'app', to: 'model', kind: 'send', text: '메일을 추려 달라는 요청' },
-    { from: 'model', kind: 'miss', text: '메일 서비스에 닿을 방법이 없음' },
+    { from: 'model', kind: 'miss', text: '연결된 메일 도구가 없어 접근할 수 없음' },
     { from: 'model', to: 'app', kind: 'answer', text: '메일함은 볼 수 없습니다.' },
-    { from: 'app', to: 'me', kind: 'show', text: '답을 채팅에 보여 줌' },
+    { from: 'app', to: 'me', kind: 'show', text: '응답을 채팅에 보여 줌' },
     { from: 'me', to: 'app', kind: 'ask', text: '메일 3통을 복사해 붙여 넣음' },
     { from: 'app', to: 'model', kind: 'send', text: '붙여 넣은 메일 3통' },
-    { from: 'model', to: 'app', kind: 'answer', text: '답장이 필요한 것은 2통입니다.' },
-    { from: 'app', to: 'me', kind: 'show', text: '답을 채팅에 보여 줌' },
+    { from: 'model', to: 'app', kind: 'answer', text: '답장이 필요한 메일은 2통입니다.' },
+    { from: 'app', to: 'me', kind: 'show', text: '응답을 채팅에 보여 줌' },
   ],
 };
 
@@ -212,12 +212,12 @@ export const connectToolsPair: ToolPairData = {
       reach: 'mail',
       origin: '내가 연결한 도구',
       connected: true,
-      ask: '어제 온 메일 중에 답장할 것만 추려 줘.',
+      ask: REQUEST,
       tool: 'Gmail',
       action: '어제 받은 메일 검색',
       result: '메일 12통',
-      answer: '어제 온 12통 중 답장이 필요한 것은 3통입니다.',
+      answer: '어제 온 메일 12통 중 답장이 필요한 메일은 3통입니다.',
     },
   ],
-  note: '둘 다 도구입니다. 앱과 내 컴퓨터 바깥의 정보는 도구로 가져옵니다.',
+  note: '웹 검색과 메일 검색 모두 같은 원리로 도구를 사용해 외부 세계의 정보를 가져옵니다.',
 };

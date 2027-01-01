@@ -60,7 +60,7 @@ const formatSteps: Step[] = [
   {
     kind: 'user',
     tokens: 150,
-    text: `'${GUIDE}'를 참고해서 10월 회의록 10개 맨 위에 '참석자'와 '정한 것' 두 줄을 넣으려고 해. 1번 회의록에 먼저 넣어서 보여 줘.`,
+    text: `'${GUIDE}'를 참고해서 10월 회의록 10개 맨 위에 '참석자'와 '결정 사항' 두 줄을 넣으려고 해. 먼저 1번 회의록에 넣어서 보여 줘.`,
   },
   file(`'${GUIDE}' 읽기`, '28쪽을 읽음', 11500),
   file(`'${FIRST}' 읽기`, '회의록 1개를 읽음', 1600),
@@ -69,7 +69,7 @@ const formatSteps: Step[] = [
     tokens: 400,
     content: [
       {
-        text: '안내에 맞춰 1번 회의록 맨 위에 두 줄을 넣었습니다.\n참석자: 한서윤 팀장, 오태민 매니저, 정하린 대리\n정한 것: 송년회를 12월 27일로 옮김',
+        text: '안내 문서에 맞춰 1번 회의록 맨 위에 두 줄을 넣었습니다.\n참석자: 한서윤 팀장, 오태민 매니저, 정하린 대리\n결정 사항: 송년회 일정을 12월 27일로 변경',
       },
     ],
   }),
@@ -85,7 +85,7 @@ const REST = '좋아. 나머지 9개도 같은 형식으로 넣어 줘.';
 const twoThree = file('2~3번 회의록 읽고 두 줄 넣기', '2개 고침', 4000);
 const fromFour = reply({
   tokens: 100,
-  content: [{ text: '2~3번에 넣었습니다. 이어서 4번부터 넣겠습니다.' }],
+  content: [{ text: '2~3번 회의록까지 반영했습니다. 이어서 4번부터 진행하겠습니다.' }],
 });
 const fourFive = file('4~5번 회의록 읽고 두 줄 넣기', '2개 고침', 4000);
 const sixSeven = file('6~7번 회의록 읽고 두 줄 넣기', '2개 고침', 4000);
@@ -95,9 +95,9 @@ const autoSummary: SummaryStep = {
   kind: 'summary',
   by: 'app',
   tokens: 1500,
-  during: '나머지 9개 중 4개를 넣고 6번으로 넘어가던 중',
-  kept: ['회의록 10개 맨 위에 두 줄 넣기', '5번까지 끝남, 6번부터 할 차례'],
-  lost: ['참석자는 직함 빼고 이름만 (대화 중에 정함)'],
+  during: '5번 회의록까지 마치고 6번으로 넘어가던 중',
+  kept: ['회의록 10개 맨 위에 두 줄 넣기', '5번까지 완료, 6번부터 진행할 차례'],
+  lost: ['참석자는 직함 빼고 이름만 표기 (대화 중에 정한 규칙)'],
   dropped: ['회의록 작성 안내 원문'],
 };
 
@@ -105,12 +105,15 @@ const mySummary: SummaryStep = {
   kind: 'summary',
   by: 'me',
   tokens: 1200,
-  kept: ['맨 위 두 줄은 참석자, 정한 것', '참석자는 직함 빼고 이름만', '1번 끝남, 다음은 2~10번'],
-  dropped: ['회의록 작성 안내 원문, 1번 시안과 고친 과정'],
+  kept: [
+    '맨 위 두 줄은 참석자, 결정 사항',
+    '참석자는 직함 빼고 이름만 표기',
+    '1번 완료, 다음은 2~10번',
+  ],
+  dropped: ['회의록 작성 안내 원문, 1번 회의록 초안과 수정 과정'],
 };
 
-const DONE_TEXT =
-  '나머지 회의록에도 두 줄을 넣어서 10개를 모두 끝냈습니다. 예를 들어 6번 회의록에는 ';
+const DONE_TEXT = '나머지 회의록 작업도 마쳐서 10개를 모두 정리했습니다. 예를 들어 6번 회의록에는 ';
 
 const scenario = (steps: Step[]): Scenario => ({
   tabs: TABS,
@@ -140,8 +143,8 @@ export const compactAuto = scenario([
       { text: '류지호 사원, 한서윤 팀장, 오태민 매니저', mark: 'drift' },
       { text: "'를 넣었습니다." },
     ],
-    checks: ['10개 모두 넣음'],
-    issues: ['정한 것과 다르게 직함이 들어감'],
+    checks: ['10개 모두 완료'],
+    issues: ['정한 규칙과 다르게 직함이 들어감'],
   }),
   { kind: 'user', tokens: 100, text: '직함은 빼고 이름만 쓰기로 했잖아. 6번부터 다시 들어갔어.' },
   file('6~10번 회의록 고치기', '5개 고침', 2000),
@@ -166,7 +169,7 @@ export const compactManual = scenario([
   reply({
     tokens: 300,
     content: [{ text: `${DONE_TEXT}'참석자: 류지호, 한서윤, 오태민'을 넣었습니다.` }],
-    checks: ['정한 형식 지킴', '10개 모두 넣음'],
+    checks: ['정한 규칙 지킴', '10개 모두 완료'],
   }),
 ]);
 
@@ -175,8 +178,8 @@ export const compactBrief: TaskBriefData = {
     {
       label: '채팅 1',
       task: [
-        '안내 문서를 보고 1번 회의록에 두 줄 형식 정하기',
-        '나머지 9개 회의록에 같은 형식으로 넣기',
+        '안내 문서를 참고해 1번 회의록에서 두 줄 형식 정하기',
+        '나머지 9개 회의록에도 같은 형식으로 두 줄 넣기',
       ],
     },
   ],
@@ -201,7 +204,7 @@ const columnLabel = (step: Step, labels: ColumnLabels) => {
 export const contextColumns = (
   steps: Step[],
   limit: number,
-  labels: ColumnLabels = { reply: '답', summary: '대화 요약' },
+  labels: ColumnLabels = { reply: 'AI 응답', summary: '대화 요약' },
 ): ContextColumn[] => {
   const columns: ContextColumn[] = [];
   for (let index = 0; index < steps.length; index++) {
@@ -233,17 +236,17 @@ const rereadSum = (columns: ContextColumn[]) =>
   aboutTokens(columns.reduce((sum, { used }) => sum + used, 0));
 
 const LEGEND = {
-  used: 'AI가 다시 읽은 양',
+  used: 'AI가 읽은 양',
   app: '자동 compact',
-  me: '내가 한 compact',
+  me: '직접 한 compact',
   appMark: '자동',
-  meMark: '내가',
-  bad: '정한 것과 다른 답',
+  meMark: '직접',
+  bad: '규칙을 놓친 응답',
   full: '가득 참',
 };
-const SUM = 'AI가 다시 읽은 양 합계';
+const SUM = 'AI가 읽은 양 합계';
 const FORMAT = '형식 정하기';
-const REST_GROUP = '나머지 9개 넣기';
+const REST_GROUP = '나머지 9개에 적용하기';
 
 /** Figure 1: the same work with no compact at all, until the context has no room left. */
 const fillColumns = contextColumns(
@@ -266,9 +269,9 @@ export const compactFill: ContextChartData = {
   legend: { ...LEGEND, line: '컨텍스트 한도' },
   rows: [
     {
-      title: 'compact 없이 이어 갈 때',
+      title: 'compact 없이 작업을 이어 갈 때',
       tone: 'bad',
-      verdict: '가득 차서 다 못 함',
+      verdict: '컨텍스트가 가득 차서 중단됨',
       columns: fillColumns,
       groups: [
         { first: 0, last: 5, label: FORMAT },
@@ -277,14 +280,14 @@ export const compactFill: ContextChartData = {
       counts: [
         { label: SUM, value: rereadSum(fillColumns) },
         {
-          label: '한 번 일하는 데 걸린 시간',
+          label: '응답에 걸린 시간',
           value: `${latencyFor(firstStep)}초 → ${latencyFor(lastStep)}초`,
         },
-        { label: '넣은 회의록', value: '7개' },
+        { label: '완료한 회의록', value: '7개' },
       ],
     },
   ],
-  note: 'AI가 다시 읽은 양 합계는 AI가 도구를 쓰거나 답할 때마다 다시 읽은 양을 더한 값입니다.',
+  note: 'AI가 읽은 양 합계는 AI가 도구를 쓰거나 응답할 때마다 읽은 컨텍스트 양을 모두 더한 값입니다.',
 };
 
 const autoColumns = contextColumns(compactAuto.steps, CONTEXT_LIMIT);
@@ -293,23 +296,23 @@ const manualColumns = contextColumns(compactManual.steps, CONTEXT_LIMIT);
 const autoRow: ContextChartRow = {
   title: '자동 compact에 맡길 때',
   tone: 'bad',
-  verdict: '정한 것과 다르게 함',
+  verdict: '정한 규칙을 놓침',
   columns: autoColumns,
   groups: [
     { first: 0, last: 5, label: FORMAT },
     { first: 6, last: 12, label: REST_GROUP },
-    { first: 13, last: 14, label: '다시 고치기' },
+    { first: 13, last: 14, label: '다시 수정하기' },
   ],
   counts: [
     { label: SUM, value: rereadSum(autoColumns) },
-    { label: '다시 고친 회의록', value: '5개' },
+    { label: '다시 수정한 회의록', value: '5개' },
   ],
 };
 
 const manualRow: ContextChartRow = {
-  title: '일이 일단락될 때 내가 compact를 할 때',
+  title: '일이 일단락된 뒤 직접 compact 할 때',
   tone: 'good',
-  verdict: '정한 대로 함',
+  verdict: '정한 규칙대로 완료함',
   columns: manualColumns,
   groups: [
     { first: 0, last: 5, label: FORMAT },
@@ -317,7 +320,7 @@ const manualRow: ContextChartRow = {
   ],
   counts: [
     { label: SUM, value: rereadSum(manualColumns) },
-    { label: '다시 고친 회의록', value: '0개' },
+    { label: '다시 수정한 회의록', value: '0개' },
   ],
 };
 
@@ -325,34 +328,34 @@ const manualRow: ContextChartRow = {
 export const compactChart: ContextChartData = {
   contextLimit: CONTEXT_LIMIT,
   autoCompactAt: AUTO_COMPACT_AT,
-  legend: { ...LEGEND, line: '자동 compact 선' },
+  legend: { ...LEGEND, line: '자동 compact 기준선' },
   rows: [autoRow, manualRow],
-  note: 'AI가 다시 읽은 양 합계는 AI가 도구를 쓰거나, 답하거나, 요약할 때마다 다시 읽은 양을 더한 값입니다.',
+  note: 'AI가 읽은 양 합계는 AI가 도구를 쓰거나 응답·요약할 때마다 읽은 컨텍스트 양을 모두 더한 값입니다.',
 };
 
 /** Figure 5: the same work split into its two pieces, and where a compact belongs. */
 export const compactUnits: WorkUnitsData = {
   legend: {
     me: '내가 보낸 요청',
-    ai: 'AI가 한 일',
-    gate: 'compact를 할 자리',
-    auto: '자동 compact가 일어난 자리',
+    ai: 'AI가 한 작업',
+    gate: 'compact를 하는 시점',
+    auto: '자동 compact가 일어난 시점',
   },
   units: [
     {
       title: FORMAT,
       steps: [
-        { by: 'me', text: '안내 문서를 보고 1번에 두 줄 넣어 줘' },
-        { by: 'ai', text: '안내 문서 읽기 · 1번 읽고 두 줄 넣기' },
+        { by: 'me', text: '안내 문서를 참고해 1번 회의록에 두 줄 넣어 줘' },
+        { by: 'ai', text: '안내 문서 읽기 · 1번 회의록 읽고 두 줄 넣기' },
         { by: 'me', text: '직함 빼고 이름만 써 줘' },
-        { by: 'ai', text: '1번 고치기' },
+        { by: 'ai', text: '1번 회의록 수정하기' },
       ],
       sections: [
-        { label: '다음 일에 넘길 것', tone: 'keep', items: mySummary.kept },
+        { label: '다음 작업에 넘길 내용', tone: 'keep', items: mySummary.kept },
         {
-          label: '더는 필요 없는 것',
+          label: '더 이상 필요 없는 내용',
           tone: 'drop',
-          items: ['안내 문서 원문', '1번 시안과 고친 과정'],
+          items: ['안내 문서 원문', '1번 회의록 초안과 수정 과정'],
         },
       ],
     },
@@ -362,22 +365,22 @@ export const compactUnits: WorkUnitsData = {
         { by: 'me', text: '나머지 9개도 같은 형식으로 넣어 줘' },
         { by: 'ai', text: twoThree.action },
         { by: 'ai', text: fourFive.action },
-        { autoCompact: '자동 compact가 일어난 자리 (일하는 도중)' },
+        { autoCompact: '자동 compact가 일어난 시점 (작업 도중)' },
         { by: 'ai', text: sixSeven.action },
         { by: 'ai', text: eightTen.action },
       ],
       sections: [
         {
-          label: '이 일에 필요한 것',
+          label: '이 작업에 필요한 내용',
           tone: 'plain',
-          items: ['1번 일에서 넘겨받은 형식과 규칙, 그리고 회의록 하나씩'],
+          items: ['1번 작업에서 정한 형식·규칙과 정리할 각 회의록 파일'],
         },
       ],
     },
   ],
   gate: {
     title: '여기서 compact',
-    note: '일 하나가 끝나고 다음 일이 그 결과만 이어받는 자리',
+    note: '작업 하나가 끝나고 결과만 다음 작업으로 넘기는 시점',
     command: '/compact',
   },
 };

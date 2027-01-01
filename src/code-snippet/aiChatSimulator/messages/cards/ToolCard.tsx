@@ -27,15 +27,18 @@ const autoLabel = (auto: NonNullable<ToolStep['auto']>) => {
     case 'free':
       return translate({
         id: 'aiChatSimulator.tool.auto.free',
-        message: '작업 폴더 안의 일 · 묻지 않고 실행',
+        message: '작업 폴더 안의 일 · 승인 없이 실행',
       });
     case 'allowed':
       return translate({
         id: 'aiChatSimulator.tool.auto.allowed',
-        message: '자동 모드가 확인하고 실행',
+        message: '자동 모드에서 확인 후 실행',
       });
     case 'blocked':
-      return translate({ id: 'aiChatSimulator.tool.auto.blocked', message: '자동 모드가 막음' });
+      return translate({
+        id: 'aiChatSimulator.tool.auto.blocked',
+        message: '자동 모드에서 차단함',
+      });
   }
 };
 

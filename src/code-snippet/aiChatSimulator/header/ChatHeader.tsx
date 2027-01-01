@@ -39,7 +39,7 @@ export const ApprovalHeader = ({ pressed, unasked }: ApprovalHeaderProps) => (
       <Counter
         label={translate({
           id: 'aiChatSimulator.header.approvals.unasked',
-          message: '묻지 않고 한 일',
+          message: 'AI가 승인 없이 한 일',
         })}
         value={unasked}
         counted={false}

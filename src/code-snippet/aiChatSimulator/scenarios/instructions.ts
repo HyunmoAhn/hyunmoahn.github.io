@@ -21,11 +21,16 @@ const FOLDER = '~/문서/영업팀';
 const FILE_NAME = 'AGENTS.md';
 
 /** The team's rules, as the instruction file lists them. */
-const RULES = ['존댓말로 쓴다', '금액은 억 단위로 쓴다', '고객사 이름은 A사, B사로 바꿔 쓴다'];
+const RULES = [
+  '문서는 존댓말로 작성한다',
+  '금액은 억 단위로 표기한다',
+  '고객사 이름은 A사, B사로 바꿔 적는다',
+];
 /** The same rules as the reader types them into a request. */
-const TYPED_RULES = '존댓말로 쓰고, 금액은 억 단위로 쓰고, 고객사 이름은 A사, B사로 바꿔 써 줘.';
+const TYPED_RULES =
+  '존댓말로 작성하고, 금액은 억 단위로 적고, 고객사 이름은 A사, B사로 바꿔 써 줘.';
 /** The rules as typed in the chat where the reader forgets the one about client names. */
-const TYPED_RULES_SHORT = '존댓말로 쓰고, 금액은 억 단위로 써 줘.';
+const TYPED_RULES_SHORT = '존댓말로 작성하고, 금액은 억 단위로 적어 줘.';
 const ALL_KEPT = ['존댓말', '억 단위', 'A사, B사'];
 
 const WEEKLY = { id: 'weekly', title: '주간 보고 쓰기', request: '12월 1주 주간 보고 써 줘.' };
@@ -56,7 +61,11 @@ const reply = (tabId: string, fields: Reply): AssistantStep => ({
 
 /** What the AI does for each piece of work when it has all three rules. */
 const weeklyWork: Step[] = [
-  read(WEEKLY.id, "'12월 1주 매출.xlsx' 읽기", '한빛상사 신규 계약 310,000,000원'),
+  read(
+    WEEKLY.id,
+    "'12월 1주 매출.xlsx' 읽기",
+    '한빛상사 신규 계약 310,000,000원, 동해물산 재계약 견적 예정',
+  ),
   reply(WEEKLY.id, {
     latency: 2.4,
     content: [
@@ -78,7 +87,7 @@ const minutesWork: Step[] = [
     latency: 2.2,
     content: [
       {
-        text: '11월 영업 회의 요약\n\n- A사 납기를 12월 20일로 앞당기기로 했습니다.\n- B사 단가는 1.2억 원 선에서 다시 협의합니다.',
+        text: '11월 영업 회의 요약\n\n- A사 납기를 12월 20일로 앞당기기로 했습니다.\n- B사 단가는 1.2억 원 선에서 다시 협의하기로 했습니다.',
       },
     ],
     checks: ALL_KEPT,
@@ -95,7 +104,7 @@ const noticeKept = reply(NOTICE.id, {
   latency: 2.3,
   content: [
     {
-      text: '11월 실적을 공지합니다.\n\n- 11월 매출은 7.4억 원입니다.\n- A사와 B사 계약이 매출을 이끌었습니다.',
+      text: '11월 실적을 공지합니다.\n\n- 11월 매출은 7.4억 원입니다.\n- A사와 B사 계약이 이번 달 주요 실적입니다.',
     },
   ],
   checks: ALL_KEPT,
@@ -109,10 +118,10 @@ const noticeBroken = reply(NOTICE.id, {
     { text: '한빛상사', mark: 'drift' },
     { text: '와 ' },
     { text: '동해물산', mark: 'drift' },
-    { text: ' 계약이 매출을 이끌었습니다.' },
+    { text: ' 계약이 이번 달 주요 실적입니다.' },
   ],
   checks: ['존댓말', '억 단위'],
-  issues: ['고객사 이름이 그대로'],
+  issues: ['고객사 이름을 그대로 적음'],
 });
 
 export const instructionsBrief: TaskBriefData = {
@@ -192,7 +201,7 @@ export const instructionsAfter: Scenario = {
       latency: 1.6,
       content: [
         {
-          text: `${FILE_NAME}에 규칙 세 줄을 적어 두었습니다. 새 채팅에서는 일을 시작하기 전에 이 파일부터 읽습니다.`,
+          text: `${FILE_NAME}에 규칙 세 가지를 적어 두었습니다. 앞으로 새 채팅을 열어도 이 규칙을 먼저 확인하고 문서를 작성합니다.`,
         },
       ],
     },
@@ -224,8 +233,8 @@ export const instructionsPrompt: PromptCompareData = {
     },
     file: {
       title: `${FILE_NAME}가 있을 때`,
-      verdict: '규칙을 앱이 붙임',
-      pass: `앱이 ${FILE_NAME} 내용을 앞에 붙입니다`,
+      verdict: '앱이 규칙을 함께 보냄',
+      pass: `앱이 ${FILE_NAME} 내용을 앞에 붙여 보냅니다`,
     },
   },
   legend: { me: '내가 적은 것', app: '앱이 붙인 것', base: '앱이 늘 넣는 것' },

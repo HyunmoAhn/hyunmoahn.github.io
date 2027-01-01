@@ -31,8 +31,8 @@ const SEATS = 12;
 
 const REQUEST =
   '우리 팀이 쓸 화상회의 서비스를 고르려고 해. 가온미트, 나루콜, 다솜룸 요금제를 조사해서 비교표를 만들어 줘.';
-const CONDITIONS = `${SEATS}명이 쓰고, 연간 결제 가격으로, 회의 녹화가 되는 요금제만 봐 줘.`;
-const BRIEF_CONDITIONS = `${SEATS}명, 연간 결제 가격, 회의 녹화가 되는 요금제`;
+const CONDITIONS = `${SEATS}명이 쓸 거고, 회의 녹화를 지원하는 요금제를 연간 결제 가격으로 비교해 줘.`;
+const BRIEF_CONDITIONS = `${SEATS}명, 연간 결제 가격, 회의 녹화 지원`;
 
 interface Service {
   name: string;
@@ -65,7 +65,7 @@ const yearTotal = (perSeat: number) => {
 /** What reading up on one service takes, whoever does it. */
 const READS = [
   { tool: '웹 검색', what: '요금제', verb: '검색', result: '검색 결과 8건', tokens: 1500 },
-  { tool: '웹', what: '요금 페이지', verb: '읽기', result: '요금제 4개의 가격표', tokens: 6000 },
+  { tool: '웹', what: '요금 페이지', verb: '읽기', result: '요금제 4종 가격표', tokens: 6000 },
   { tool: '웹', what: '녹화 도움말', verb: '읽기', result: '녹화 기능 안내', tokens: 5000 },
   { tool: '웹', what: '사용 후기', verb: '읽기', result: '후기 글 1편', tokens: 4000 },
 ] as const;
@@ -128,7 +128,7 @@ const directSteps: Step[] = [
     kind: 'tool',
     tool: '웹',
     action: `'${LAST.name} 요금 페이지' 다시 읽기`,
-    result: '요금제 4개의 가격표',
+    result: READS[1].result,
     tokens: READS[1].tokens,
   },
   reply({
@@ -136,7 +136,7 @@ const directSteps: Step[] = [
     latency: 4.8,
     content: [
       {
-        text: `월간 결제 가격을 적었습니다. 연간 결제는 ${won(LAST.yearly)}이고 ${SEATS}명 1년에 ${yearTotal(LAST.yearly)}입니다. 표를 고쳤습니다.`,
+        text: `다솜룸만 월간 결제 가격으로 잘못 적었습니다. 연간 결제 가격은 1인 월 ${won(LAST.yearly)}이고, ${SEATS}명 1년에 ${yearTotal(LAST.yearly)}입니다.`,
       },
     ],
   }),
@@ -161,7 +161,7 @@ const RESULT_TOKENS = 600;
 
 const task = (service: Service): SubagentTask => ({
   name: `${service.name} 조사`,
-  brief: `${service.name} 요금제 조사. ${BRIEF_CONDITIONS}.`,
+  brief: `${service.name} 요금제 조사 (${BRIEF_CONDITIONS})`,
   reads: READS.map((read) => ({
     tool: read.tool,
     action: readAction(service, read),
@@ -188,7 +188,7 @@ const delegatedSteps: Step[] = [
     latency: 2.1,
     content: [{ text: '세 서비스를 비교했습니다.' }],
     table: { head: TABLE_HEAD, rows: SERVICES.map((service) => tableRow(service)) },
-    checks: ['연간 결제 가격', '녹화가 되는 요금제'],
+    checks: ['연간 결제 가격', '회의 녹화 지원'],
   }),
   // The same question as in Figure 1. The answer is in the result, so nothing is read again.
   ask(CHECK, 60),
@@ -197,7 +197,7 @@ const delegatedSteps: Step[] = [
     latency: 2.2,
     content: [
       {
-        text: `네, 연간 결제 가격입니다. subagent가 돌려준 결과에 1인 월 ${won(LAST.yearly)}(연간 결제)으로 적혀 있고, ${SEATS}명 1년에 ${yearTotal(LAST.yearly)}입니다.`,
+        text: `네, 연간 결제 가격입니다. subagent가 전달한 결과에 연간 결제 기준 1인 월 ${won(LAST.yearly)}으로 정리되어 있고, ${SEATS}명 1년에 ${yearTotal(LAST.yearly)}입니다.`,
       },
     ],
     checks: ['웹 페이지를 다시 읽지 않음'],
@@ -218,7 +218,7 @@ export const subagentsDelegated: Scenario = {
 export const subagentsBrief: TaskBriefData = {
   chats: [
     {
-      label: '채팅 1',
+      label: '메인 채팅',
       task: ['화상회의 서비스 세 곳의 요금제 조사하기', '조건에 맞춰 비교표 만들기'],
     },
   ],
@@ -283,7 +283,7 @@ export const subagentsContexts: ContextSplitData = {
     read: '조사하며 읽은 웹 페이지',
     result: 'subagent가 돌려준 결과',
   },
-  note: 'subagent가 읽은 양까지 더하면 전체로 읽은 양은 줄지 않습니다. 줄어든 것은 메인 채팅이 다시 읽는 양입니다.',
+  note: 'subagent가 읽은 웹 페이지는 각 subagent의 컨텍스트에만 쌓이고, 메인 채팅에는 꼭 필요한 결과만 남습니다.',
 };
 
 // Figure 4: the same work over time. Lengths are made up; only the order and overlap matter.
@@ -297,7 +297,7 @@ const PARALLEL = HAND_OVER + RESEARCH + TABLE;
 export const subagentsTimeline: WaitTimelineData = {
   rows: [
     {
-      label: '직접 조사할 때',
+      label: 'AI가 직접 조사',
       spans: [
         { kind: 'ask', size: 0 },
         ...SERVICES.map((service) => ({
@@ -308,7 +308,7 @@ export const subagentsTimeline: WaitTimelineData = {
       ],
     },
     {
-      label: '맡길 때',
+      label: '맡긴 메인 채팅',
       spans: [
         { kind: 'ask', size: 0 },
         { kind: 'work', size: HAND_OVER },
@@ -331,5 +331,5 @@ export const subagentsTimeline: WaitTimelineData = {
     work: 'AI가 일함',
     wait: '메인 채팅이 subagent를 기다림',
   },
-  note: '세 조사는 서로의 결과가 필요 없어서 subagent 셋이 같은 시간에 조사했습니다. 막대의 길이는 설명을 위해 정해 둔 값입니다.',
+  note: '의존성이 없는 조사 작업을 여러 subagent가 병렬로 수행해서 전체 작업 시간이 줄어듭니다.',
 };

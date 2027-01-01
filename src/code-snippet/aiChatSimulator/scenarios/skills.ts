@@ -30,17 +30,17 @@ const ROWS_TEXT = ROWS.toLocaleString('en-US');
 const LOAD = { label: 'AI가 읽은 주문 내역', unit: '행' };
 
 /** The steps of the work as the reader types them into a request. */
-const TYPED_STEPS = `${ORDERS}에서 그 주 주문을 고객사별로 더하고(취소된 주문은 빼고), 지난주 보고와 비교해 줘. ${TEMPLATE}에 맞춰 써서 보고 폴더에 저장해 줘.`;
+const TYPED_STEPS = `${ORDERS}에서 취소된 주문은 빼고 해당 주 주문을 고객사별로 더한 뒤, 지난주 보고서와 비교해 줘. ${TEMPLATE}에 맞춰 작성해서 보고 폴더에 저장해 줘.`;
 /** The steps as typed the week the reader forgets to leave out cancelled orders. */
-const TYPED_STEPS_SHORT = `${ORDERS}에서 그 주 주문을 고객사별로 더하고, 지난주 보고와 비교해 줘. ${TEMPLATE}에 맞춰 써서 보고 폴더에 저장해 줘.`;
+const TYPED_STEPS_SHORT = `${ORDERS}에서 해당 주 주문을 고객사별로 더한 뒤, 지난주 보고서와 비교해 줘. ${TEMPLATE}에 맞춰 작성해서 보고 폴더에 저장해 줘.`;
 /** The same steps as the skill lists them. */
 const SKILL_STEPS = [
-  `${CODE}로 주문을 고객사별로 더한다`,
-  '지난 보고와 비교한다',
-  `${TEMPLATE}에 맞춰 쓴다`,
+  `${CODE}를 실행해 고객사별 주문 합계를 구한다`,
+  '이전 보고서와 매출을 비교한다',
+  `${TEMPLATE}에 맞춰 보고서를 작성한다`,
   '보고 폴더에 저장한다',
 ];
-const WHEN = '주간·월간 매출 보고를 쓸 때';
+const WHEN = '주간·월간 매출 보고서를 작성할 때';
 const DESCRIPTION = `${WHEN} 사용`;
 
 const tool = (tabId: string, fields: Omit<ToolStep, 'kind' | 'tabId' | 'tokens'>): ToolStep => ({
@@ -244,7 +244,7 @@ export const skillsAfter: Scenario = {
   model: MODEL,
   folder: FOLDER,
   steps: [
-    { kind: 'skip', tabId: MAKE.id, tokens: 26000, text: '12월 1주 주간 보고를 쓴 대화' },
+    { kind: 'skip', tabId: MAKE.id, tokens: 26000, text: '12월 1주 주간 보고서를 작성한 대화' },
     {
       kind: 'user',
       tabId: MAKE.id,
@@ -258,7 +258,7 @@ export const skillsAfter: Scenario = {
     ]),
     wrote(MAKE.id, { name: TEMPLATE, kind: '양식' }, [
       '제목과 기간',
-      '매출과 지난 보고와의 차이',
+      '매출과 이전 보고서와의 차이',
       '매출이 많은 고객사 순서',
     ]),
     wrote(MAKE.id, { name: 'SKILL.md', kind: '지침' }, SKILL_STEPS, WHEN),
@@ -310,26 +310,26 @@ export const skillsSteps: ChatPairData = {
     { title: DEC2.title, steps: [ask(DEC2_ASK), ...dec2Work] },
     { title: NOV.title, steps: [ask(NOV_ASK), ...novWork] },
   ],
-  note: '순서 네 단계는 같고, 기간과 비교할 보고는 요청에 맞춰 AI가 바꿉니다.',
+  note: '순서 네 단계는 같고, 집계 기간과 비교할 이전 보고서는 AI가 요청에 맞춰 스스로 바꿉니다.',
 };
 
 /** Figure 4: who adds up the orders. */
 export const skillsCode: ChatPairData = {
   panes: [
     {
-      title: '스킬 없이',
+      title: '스킬을 사용하지 않을 때',
       chip: { text: 'AI가 직접 더함', tone: 'bad' },
       steps: [readOrders(DEC1.id), still(dec1Broken)],
       counts: [{ label: LOAD.label, value: `${ROWS_TEXT}${LOAD.unit}`, tone: 'bad' }],
     },
     {
-      title: '스킬로',
+      title: '스킬을 사용할 때',
       chip: { text: '스크립트가 더함', tone: 'good' },
       steps: [runCode(DEC2.id, '12월 2주', 196), still(dec2Reply)],
       counts: [{ label: LOAD.label, value: `0${LOAD.unit}`, tone: 'good' }],
     },
   ],
-  note: '스크립트는 같은 파일을 넣으면 같은 합계를 내고, AI는 그 결과만 받아 보고를 씁니다.',
+  note: '스크립트는 같은 파일을 넣으면 항상 같은 합계를 내고, AI는 그 결과만 받아 보고서를 작성합니다.',
 };
 
 /** Figure 5: the reader names the skill, or the AI picks it. */
@@ -364,7 +364,7 @@ export const skillsPrompt: PromptLayersData = {
       verdict: '스킬을 사용하지 않음',
       layers: [
         ...shared('송년회 공지 써 줘.'),
-        { from: 'empty', title: '스킬의 순서는 들어가지 않음' },
+        { from: 'empty', title: '스킬의 내용은 들어가지 않음' },
       ],
     },
     {
@@ -381,7 +381,7 @@ export const skillsPrompt: PromptLayersData = {
   legend: {
     base: '앱이 늘 넣는 것',
     me: '내가 적은 것',
-    skill: '스킬에서 온 것',
+    skill: '스킬 관련 내용',
     code: '스크립트가 돌려준 것',
   },
 };

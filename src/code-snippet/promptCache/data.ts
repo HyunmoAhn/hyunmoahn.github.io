@@ -39,15 +39,15 @@ const states: StateLabels = {
 const ledgerLabels: SessionLedgerData['labels'] = {
   ledger: 'API 요청',
   input: '보낸 입력',
-  cost: '값',
+  cost: '비용',
   read: states.read,
   write: states.write,
   plain: states.plain,
   output: '출력',
   cached: '캐시가 있을 때',
   uncached: '캐시가 없다면',
-  share: '입력 가운데 캐시 hit',
-  empty: '메시지를 보내면 그 뒤에서 오간 API 요청이 여기에 쌓입니다.',
+  share: '전체 입력 중 캐시 hit',
+  empty: '메시지를 보내면 나간 API 요청이 여기에 쌓입니다.',
   next: '다음 메시지',
   send: '보내기',
   done: '메시지를 모두 보냈습니다.',
@@ -65,11 +65,11 @@ export const tool = (name: string, action: string, result: string): Step => ({
 export const skip = (text: string): Step => ({ kind: 'skip', tokens: 0, text });
 
 export const cacheResend: ResendFlowData = {
-  app: { title: '앱', note: '대화 전체를 가지고 있습니다' },
+  app: { title: '앱', note: '지금까지의 대화를 보관합니다' },
   model: {
     title: 'LLM',
     idle: '받은 요청이 없습니다',
-    forgotten: '답을 보낸 뒤에는 받은 것을 남겨 두지 않습니다',
+    forgotten: '응답을 보낸 뒤에는 요청 내용을 남겨 두지 않습니다',
   },
   fixed: [
     { label: '시스템 프롬프트', tokens: 12000 },
@@ -100,7 +100,7 @@ export const cacheResend: ResendFlowData = {
     done: '메시지를 모두 보냈습니다.',
     restart: '처음부터',
   },
-  note: '새로 보내는 것은 메시지 하나지만, 요청에는 그 앞의 것이 전부 다시 실려 갑니다.',
+  note: '새로 보내는 건 메시지 하나지만, 요청에는 그 앞의 내용까지 전부 다시 들어갑니다.',
 };
 
 export const cacheLayers: LayerCompareData = {
@@ -109,20 +109,20 @@ export const cacheLayers: LayerCompareData = {
   stacks: [
     {
       title: 'Claude Code',
-      note: 'Claude 문서의 설명',
+      note: 'Claude 문서 기준',
       layers: [
         { group: '시스템·도구', items: ['시스템 프롬프트', '도구 정의'] },
         { group: '지침', items: ['CLAUDE.md', '메모리', '규칙'] },
-        { group: '대화', items: ['내 메시지', 'AI의 답', '도구 결과'] },
+        { group: '대화', items: ['내 메시지', 'AI 응답', '도구 결과'] },
       ],
     },
     {
       title: 'Codex',
-      note: 'OpenAI 글의 설명',
+      note: 'OpenAI 블로그 기준',
       layers: [
         { group: '시스템·도구', items: ['instructions', 'tools'] },
         { group: '지침', items: ['권한·샌드박스 설정', 'AGENTS.md', '환경 정보'] },
-        { group: '대화', items: ['내 메시지', 'AI의 답', '도구 결과'] },
+        { group: '대화', items: ['내 메시지', 'AI 응답', '도구 결과'] },
       ],
     },
   ],
@@ -144,8 +144,8 @@ export const cacheRequests: RequestSeriesData = {
   ],
   // This figure only tells a hit from what is new; the storing price is in the note.
   states: { ...states, write: '새 입력' },
-  labels: { tokens: '토큰', cost: '입력 값', uncached: '캐시가 없다면' },
-  note: 'Claude Fable 5.2의 가격으로 계산한 입력 값입니다. 새 입력은 캐시에 저장하는 값(100만 토큰에 $10)으로, 캐시 hit는 $0.20으로 계산했습니다. 캐시가 없을 때의 입력은 $8입니다.',
+  labels: { tokens: '토큰', cost: '입력 비용', uncached: '캐시가 없다면' },
+  note: 'Claude Fable 5.2 가격으로 계산한 입력 비용입니다. 새 입력은 캐시 저장 가격(100만 토큰당 $10), 캐시 hit는 $0.20으로 계산했고, 캐시가 없을 때의 일반 입력 가격은 $8입니다.',
 };
 
 export const cacheReuse: ReuseBarData = {
@@ -159,7 +159,7 @@ export const cacheReuse: ReuseBarData = {
           state: 'plain',
           size: 5,
         },
-        { label: '새 4,400 토큰', note: '계산합니다', state: 'plain', size: 1 },
+        { label: '새로 붙은 4,400 토큰', note: '계산합니다', state: 'plain', size: 1 },
       ],
     },
     {
@@ -171,12 +171,12 @@ export const cacheReuse: ReuseBarData = {
           state: 'read',
           size: 5,
         },
-        { label: '새 4,400 토큰', note: '계산하고 저장합니다', state: 'write', size: 1 },
+        { label: '새로 붙은 4,400 토큰', note: '계산하고 저장합니다', state: 'write', size: 1 },
       ],
     },
   ],
   states,
-  note: '위 그림의 요청 3을 모델이 처리하는 모습입니다. 저장해 두는 계산 결과는 attention의 K, V 행렬입니다.',
+  note: 'Figure 4의 요청 3을 모델이 처리하는 과정입니다. 저장해 두는 계산 결과는 attention의 K, V 행렬입니다.',
 };
 
 export const cacheSession: SessionLedgerData = {
@@ -224,11 +224,11 @@ export const cacheSession: SessionLedgerData = {
     ],
   },
   labels: ledgerLabels,
-  note: '메시지 하나를 보내면 AI가 도구를 쓸 때마다 요청이 하나씩 더 나갑니다. 막대의 길이는 요청에 실어 보낸 입력의 양이고, 값은 Claude Fable 5.2의 가격으로 계산했습니다.',
+  note: '메시지 하나를 보내면 AI가 도구를 쓸 때마다 요청이 하나씩 더 나갑니다. 막대 길이는 요청으로 보낸 입력 양이고, 비용은 Claude Fable 5.2 가격으로 계산했습니다.',
 };
 
 export const cacheInvalidation: InvalidationData = {
-  event: '일어난 일',
+  event: '상황',
   columns: ['시스템·도구', '지침', '대화'],
   rows: [
     {
@@ -240,7 +240,7 @@ export const cacheInvalidation: InvalidationData = {
       ],
     },
     {
-      event: '유지 시간이 지나도록 쉼',
+      event: '오래 쉬어 유지 시간이 지남',
       cells: [
         { text: '캐시 없음', state: 'write' },
         { text: '캐시 없음', state: 'write' },
@@ -282,7 +282,7 @@ export const cacheInvalidation: InvalidationData = {
   ],
   // What the reader sees right after the event: the part has no cache to hit.
   states: { ...states, write: '캐시 없음' },
-  note: '칸은 요청의 앞에서 뒤 순서입니다. 한 칸이 달라지면 그 뒤의 칸은 모두 캐시가 없어서, 다음 요청에서 다시 저장합니다.',
+  note: '열은 요청의 앞부분부터 뒷부분 순서입니다. 한 구간이 달라지면 그 뒤는 모두 캐시가 무효화되어 다음 요청에서 다시 저장합니다.',
 };
 
 export const cacheSwitch: SwitchCostData = {
@@ -301,27 +301,27 @@ export const cacheSwitch: SwitchCostData = {
     { stay: ASTRA, move: SOL },
   ],
   labels: {
-    stay: '그대로',
-    move: '바꿈',
+    stay: '유지',
+    move: '변경',
     price: '입력 100만 토큰에 {price}',
     verdict: '입력 가격은 {cheaper}분의 1인데 이 요청은 {times}배 비용이 비쌉니다',
     context: '10만 토큰',
     hit: '캐시 hit',
-    store: '다시 저장',
-    resave: '대화 전체를 다시 저장',
+    store: '캐시 저장',
+    resave: '캐시 저장',
   },
-  note: '모델을 바꾼 뒤 커밋 메시지를 쓰는 요청 하나입니다. 막대의 길이는 요청에 실어 보낸 대화의 토큰이고, 오른쪽 값은 출력 1,000 토큰까지 더한 요청의 값입니다.',
+  note: '모델을 바꾼 뒤 커밋 메시지를 요청했을 때의 첫 요청 비용입니다. 막대 길이는 요청으로 보낸 대화의 토큰 수이고, 오른쪽 금액은 출력 1,000 토큰을 포함한 요청 비용입니다.',
 };
 
 export const cacheCompact: RequestCompareData = {
   model: FABLE,
-  sides: ['그대로 이어 가기', 'compact하고 이어 가기'],
+  sides: ['그대로 이어 가기', 'compact를 하고 이어 가기'],
   requests: [
     {
       title: 'compact 뒤 첫 요청',
       usages: [
         { read: 150000, write: 0, tag: '15만 토큰, 모두 캐시 hit', label: '15만 토큰' },
-        { read: 20000, write: 9000, tag: '2만 9천 토큰, 요약 9천 토큰은 다시 저장' },
+        { read: 20000, write: 9000, tag: '2만 9천 토큰, 9천 토큰은 캐시 저장' },
       ],
       verdict: '보내는 양은 5분의 1인데 이 요청은 {times}배 비용이 비쌉니다',
     },
@@ -331,9 +331,9 @@ export const cacheCompact: RequestCompareData = {
         { read: 150000, write: 0, tag: '15만 토큰, 모두 캐시 hit', label: '15만 토큰' },
         { read: 29000, write: 0, tag: '2만 9천 토큰, 요약도 캐시 hit' },
       ],
-      verdict: '요청 하나가 {fraction}분의 1 값이 됩니다',
+      verdict: '요청 하나의 비용이 {fraction}분의 1로 줄어듭니다',
     },
   ],
   states,
-  note: '막대의 길이는 요청 하나에 실어 보낸 입력의 양이고, 값은 Claude Fable 5.2의 가격으로 계산했습니다. 출력의 값은 두 쪽이 같아서 뺐습니다.',
+  note: '막대 길이는 요청 하나에 보낸 입력 양이고, 비용은 Claude Fable 5.2 가격으로 계산했습니다. 출력 비용은 두 쪽이 같아서 뺐습니다.',
 };

@@ -24,7 +24,7 @@ const PAGE: Page = {
 };
 
 const REQUEST =
-  '송년회 참석 투표 페이지를 만들어 줘. 참석, 불참 버튼이 있고 누르면 그쪽 숫자가 올라가게.';
+  '송년회 참석 투표 페이지를 만들어 줘. 참석, 불참 버튼이 있고 누르면 그쪽 숫자가 올라가게 해 줘.';
 const CHECK_REQUEST = '다 만들면 브라우저에서 직접 눌러 보고 되는지 확인해 줘.';
 
 /** The page as it opens: nobody has pressed anything. */
@@ -78,7 +78,7 @@ export const harnessBefore: Scenario = {
       kind: 'assistant',
       tokens: 90,
       latency: 1.6,
-      content: [{ text: '고쳤습니다. 이제 불참은 따로 셉니다.' }],
+      content: [{ text: '고쳤습니다. 이제 불참을 누르면 불참 숫자가 올라갑니다.' }],
     },
     { kind: 'press', tokens: 0, button: 'yes', page: press('me', 'yes', 1, 0, 'good', '참석 1명') },
     { kind: 'press', tokens: 0, button: 'no', page: press('me', 'no', 1, 1, 'good', '불참 1명') },
@@ -86,7 +86,7 @@ export const harnessBefore: Scenario = {
       kind: 'press',
       tokens: 0,
       button: 'yes',
-      page: press('me', 'yes', 2, 1, 'good', '참석 2명. 이제 됩니다'),
+      page: press('me', 'yes', 2, 1, 'good', '참석 2명 · 정상 동작'),
     },
   ],
 };
@@ -135,7 +135,7 @@ export const harnessAfter: Scenario = {
       ...browser,
       action: "'참석' 누르기",
       result: '참석 2명, 불참 1명',
-      page: press('ai', 'yes', 2, 1, 'good', '참석 2명. 이제 됩니다'),
+      page: press('ai', 'yes', 2, 1, 'good', '참석 2명 · 정상 동작'),
     },
     {
       kind: 'assistant',
@@ -144,7 +144,7 @@ export const harnessAfter: Scenario = {
       page: fresh,
       content: [
         {
-          text: '완성했습니다. 브라우저에서 직접 눌러서 확인했어요.\n\n- 참석을 누르면 참석만 1명 오릅니다.\n- 불참을 누르면 불참만 1명 오릅니다.\n\n만드는 중에 문제 두 가지를 찾아 고쳤습니다. 참석을 눌러도 숫자가 그대로였고, 불참이 참석으로 세어졌습니다.',
+          text: '완성했습니다. 브라우저에서 직접 눌러 보고 확인했습니다.\n\n- 참석을 누르면 참석 숫자가 1명 올라갑니다.\n- 불참을 누르면 불참 숫자가 1명 올라갑니다.\n\n확인하는 과정에서 참석을 눌러도 숫자가 그대로이던 문제와, 불참을 눌렀을 때 참석 숫자가 올라가던 문제를 찾아 고쳤습니다.',
         },
       ],
       checks: ['직접 눌러서 확인함', '문제 2건을 찾아 고침'],
@@ -159,9 +159,9 @@ export const harnessCompare: LoopCompareData = {
   legend: { me: '나', ai: 'AI' },
   sides: [
     {
-      title: '확인할 방법이 없을 때',
+      title: 'AI가 확인할 방법이 없을 때',
       tone: 'bad',
-      verdict: '확인이 내 일로 남음',
+      verdict: '내가 일일이 확인함',
       note: '되풀이할 때마다 내가 확인합니다',
       before: [{ who: 'me', text: '만들어 달라고 요청' }],
       loop: {
@@ -170,20 +170,20 @@ export const harnessCompare: LoopCompareData = {
           { who: 'ai', text: '코드를 씀' },
           { who: 'ai', text: '"완성했습니다" (짐작)' },
           { who: 'me', text: '열어서 눌러 봄' },
-          { who: 'result', tone: 'bad', text: '안 됨' },
+          { who: 'result', tone: 'bad', text: '동작하지 않음' },
           { who: 'me', text: '어디가 안 되는지 알려 줌' },
         ],
       },
-      after: [{ who: 'result', tone: 'good', text: '됨 (내가 확인)' }],
+      after: [{ who: 'result', tone: 'good', text: '정상 동작 (내가 확인)' }],
       counts: [
         { label: '내가 눌러 본 횟수', value: 6 },
         { label: '안 된다고 알려 준 횟수', value: 2 },
       ],
     },
     {
-      title: '확인할 방법이 있을 때',
+      title: 'AI가 확인할 방법이 있을 때',
       tone: 'good',
-      verdict: '확인을 AI가 함',
+      verdict: 'AI가 스스로 확인함',
       note: 'AI가 확인하고 고치기를 되풀이합니다',
       before: [{ who: 'me', text: '브라우저를 연결하고, 만든 뒤 확인까지 요청' }],
       loop: {
@@ -191,14 +191,14 @@ export const harnessCompare: LoopCompareData = {
         steps: [
           { who: 'ai', text: '코드를 씀' },
           { who: 'ai', text: '브라우저에서 열어서 눌러 봄' },
-          { who: 'result', tone: 'bad', text: '안 됨' },
+          { who: 'result', tone: 'bad', text: '동작하지 않음' },
           { who: 'ai', text: '결과를 읽고 고침' },
         ],
       },
       after: [
-        { who: 'ai', text: '"눌러서 확인했습니다" (써 본 결과)' },
+        { who: 'ai', text: '"눌러서 확인했습니다" (직접 확인한 결과)' },
         { who: 'me', text: '마지막에 한 번 눌러 봄' },
-        { who: 'result', tone: 'good', text: '됨' },
+        { who: 'result', tone: 'good', text: '정상 동작' },
       ],
       counts: [
         { label: '내가 눌러 본 횟수', value: 2 },
@@ -219,8 +219,8 @@ export const harnessLoop: AgentLoopData = {
   steps: [
     { from: 'me', to: 'app', kind: 'ask', text: '투표 페이지를 만들고 직접 확인해 줘' },
     { from: 'app', to: 'model', kind: 'send', text: '요청과 쓸 수 있는 도구 목록' },
-    { from: 'model', to: 'app', kind: 'request', text: '이 내용으로 파일을 써 줘' },
-    { from: 'app', kind: 'file', text: `${FILE} 쓰기` },
+    { from: 'model', to: 'app', kind: 'request', text: '이 내용으로 파일을 만들어 줘' },
+    { from: 'app', kind: 'file', text: `${FILE} 만들기` },
     { from: 'model', to: 'app', kind: 'request', text: "브라우저에서 '참석'을 눌러 줘" },
     { from: 'app', to: 'service', kind: 'call', text: "페이지를 열고 '참석'을 누름" },
     { from: 'service', to: 'app', kind: 'result', text: '참석 0명 그대로' },
@@ -232,7 +232,7 @@ export const harnessLoop: AgentLoopData = {
     { from: 'service', to: 'app', kind: 'result', text: '참석 1명' },
     { from: 'app', to: 'model', kind: 'send', text: '숫자가 1명으로 오름' },
     { from: 'model', to: 'app', kind: 'answer', text: '눌러서 확인했습니다.' },
-    { from: 'app', to: 'me', kind: 'show', text: '답을 채팅에 보여 줌' },
+    { from: 'app', to: 'me', kind: 'show', text: '응답을 채팅에 보여 줌' },
   ],
-  loop: { first: 2, last: 13, label: '눌러 본 결과가 맞을 때까지 반복' },
+  loop: { first: 2, last: 13, label: '제대로 동작할 때까지 반복' },
 };

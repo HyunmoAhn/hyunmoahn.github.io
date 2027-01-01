@@ -16,7 +16,7 @@ const MEETING_REPLY: Step = {
 };
 
 const SALES_REQUEST =
-  '고마워. 이번엔 3분기 매출 보고서를 3줄로 요약해줘. 매출 12억, 전 분기보다 8% 증가, 신규 고객 40곳.';
+  '고마워. 이번엔 아래 내용으로 3분기 매출 보고서 요약 3줄만 써줘. 매출 12억, 전 분기보다 8% 증가, 신규 고객 40곳.';
 
 const SALES_REPLY: Step = {
   kind: 'assistant',
@@ -24,7 +24,7 @@ const SALES_REPLY: Step = {
   latency: 2.4,
   content: [
     {
-      text: '3분기 매출 요약\n\n- 매출 12억 원으로 전 분기 대비 8% 늘었습니다.\n- 신규 고객 40곳을 확보했습니다.\n- 신규 고객 증가가 매출 성장을 이끌었습니다.',
+      text: '3분기 매출 요약\n\n- 매출은 12억 원으로 전 분기 대비 8% 늘었습니다.\n- 신규 고객 40곳을 확보했습니다.\n- 신규 고객이 늘면서 매출도 함께 증가했습니다.',
     },
   ],
 };
@@ -85,7 +85,7 @@ export const splitByTopicBad: Scenario = {
     {
       kind: 'skip',
       tokens: 22000,
-      text: '메일 답장, 엑셀 수식 질문, 제주도 맛집 추천으로 대화가 30번 더 오갔다',
+      text: '메일 답장, 엑셀 수식 질문, 제주도 맛집 추천으로 대화가 30번 더 오갔습니다',
     },
     {
       kind: 'user',
@@ -139,7 +139,7 @@ export const splitByTopicGood: Scenario = {
       kind: 'skip',
       tabId: 'trip',
       tokens: 12000,
-      text: '제주도 맛집 추천으로 대화가 15번 더 오갔다',
+      text: '제주도 맛집 추천으로 대화가 15번 더 오갔습니다',
     },
     {
       kind: 'user',
@@ -171,7 +171,7 @@ export const splitByTopicBadSnapshot: Snapshot = {
     {
       kind: 'skip',
       tokens: 0,
-      text: '매출 요약과 제주도 여행 일정을 시킨 뒤 대화가 30번 더 오갔다',
+      text: '매출 요약과 제주도 여행 일정을 시킨 뒤 대화가 30번 더 오갔습니다',
     },
     { kind: 'user', tokens: 100, text: ADD_HIRING_REQUEST },
     BAD_FINAL_REPLY,
@@ -182,33 +182,38 @@ export const splitByTopicBadSnapshot: Snapshot = {
 export const splitByTopicReread: RereadDiagramData = {
   blocks: [
     { text: '회의', tokens: 200, main: true },
-    { text: '답', tokens: 900, main: true },
+    { text: '응답', tokens: 900, main: true },
     { text: '매출', tokens: 150 },
-    { text: '답', tokens: 700 },
+    { text: '응답', tokens: 700 },
     { text: '여행', tokens: 150 },
-    { text: '답', tokens: 1400 },
+    { text: '응답', tokens: 1400 },
     { text: '대화 30번', tokens: 22000, size: 2.4 },
     { text: '채용 추가', tokens: 100, main: true, size: 1.4 },
   ],
   rows: [
-    { label: '1번째 답', count: 1 },
-    { label: '2번째 답', count: 3 },
-    { label: '3번째 답', count: 5 },
-    { label: '마지막 답', count: 8 },
+    { label: '첫 번째 응답', count: 1 },
+    { label: '두 번째 응답', count: 3 },
+    { label: '세 번째 응답', count: 5 },
+    { label: '마지막 응답', count: 8 },
   ],
   legend: { main: '회의 안건', other: '다른 주제' },
 };
 
 /** The three pieces of work, all handed to one chat. Shown before the bad scenario. */
 export const splitByTopicBadBrief: TaskBriefData = {
-  chats: [{ label: '채팅 1', task: ['회의 안건 짜기', '매출 요약하기', '제주 여행 일정 짜기'] }],
+  chats: [
+    {
+      label: '채팅 1',
+      task: ['회의 안건 정리하기', '매출 보고서 요약하기', '제주 여행 일정 짜기'],
+    },
+  ],
 };
 
 /** The same work, one piece per chat. Shown before the good scenario. */
 export const splitByTopicGoodBrief: TaskBriefData = {
   chats: [
-    { label: '채팅 1', task: '회의 안건 짜기' },
-    { label: '채팅 2', task: '매출 요약하기' },
+    { label: '채팅 1', task: '회의 안건 정리하기' },
+    { label: '채팅 2', task: '매출 보고서 요약하기' },
     { label: '채팅 3', task: '제주 여행 일정 짜기' },
   ],
 };

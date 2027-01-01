@@ -40,13 +40,13 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
           })
         : translate({
             id: 'aiChatSimulator.composer.hint.approve',
-            message: '위의 승인 요청에 답해 주세요',
+            message: '위의 승인 요청에서 버튼을 눌러 주세요',
           });
     case 'connect':
       return translate(
         {
           id: 'aiChatSimulator.composer.hint.connect',
-          message: '아래의 "도구 연결" 버튼을 눌러 {service}을 연결해 주세요',
+          message: '아래의 "도구 연결" 버튼을 눌러 {service} 도구를 연결해 주세요',
         },
         { service: action.step.service },
       );
@@ -77,7 +77,7 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
         : translate(
             {
               id: 'aiChatSimulator.composer.hint.copyBlock',
-              message: '답의 {file} 코드에서 "복사"를 눌러 주세요',
+              message: '위 응답의 "{file}"에서 "복사"를 눌러 주세요',
             },
             { file: action.step.from.block },
           );
@@ -118,7 +118,7 @@ const hintFor = (action: ReaderAction | undefined, tabs: ChatTab[], mode?: strin
     case 'done':
       return translate({
         id: 'aiChatSimulator.composer.hint.done',
-        message: '끝까지 봤어요. 오른쪽 위 ↺ 버튼으로 처음부터 다시 볼 수 있어요',
+        message: '시나리오가 끝났습니다. 오른쪽 위 ↺ 버튼으로 처음부터 다시 볼 수 있습니다',
       });
     default:
       return translate({
