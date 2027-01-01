@@ -1,28 +1,33 @@
 ---
 name: blog-voice
-description: hmos.dev 글의 문맥·문체 지침을 적용하고, 작성자가 문장을 고칠 때마다 그 교정을 지침에 쌓는다. blog/·game/의 한국어 글을 쓰거나 고칠 때, 작성자가 "어색해", "AI 답변 같아", "이 표현 고쳐줘"처럼 문장을 고쳐 달라고 할 때, "/blog-voice", "문체 지침에 추가해줘", "내가 고친 것 반영해줘"에 사용한다.
+description: hmos.dev 글(본문, frontmatter, Figure, 시나리오, UI 문구, 영어판)의 문맥·문체 지침을 적용하고, 작성자가 문장을 고칠 때마다 그 교정을 지침에 쌓는다. blog/·game/·i18n/en/ 글이나 시나리오·UI 문구를 쓰거나 고칠 때, 작성자가 "어색해", "AI 답변 같아", "이 표현 고쳐줘"처럼 문장을 고쳐 달라고 할 때, "/blog-voice", "문체 지침에 추가해줘", "내가 고친 것 반영해줘"에 사용한다.
 ---
 
 # blog-voice
 
-지침은 `docs/writing-voice.md`(문맥, 말투, 문장, 용어, AI가 쓴 티, 교정 기록)에 있다.
-정규식으로 잡는 규칙은 `docs/writing-voice.rules.txt`에 있다. 이 스킬은 지침을 쓰는 순서와
-지침을 키우는 순서만 정한다. 규칙 내용을 여기에 복사하지 않는다.
+지침은 `docs/writing-voice.md`(문맥, 말투, 문장, 용어, AI가 쓴 티, 그림·시나리오·화면 문구, 영어판, 교정 기록)에 있다.
+정규식으로 잡는 규칙은 `docs/writing-voice.rules.txt`(한국어)와 `docs/writing-voice.en.rules.txt`(영어)에 있다.
+이 스킬은 지침을 쓰는 순서와 지침을 키우는 순서만 정한다. 규칙 내용을 여기에 복사하지 않는다.
 
 ## 글을 쓰거나 고칠 때
 
-1. `docs/writing-voice.md`를 읽는다. "AI가 쓴 티"와 "교정 기록"은 끝까지 읽는다.
-2. 글을 쓴다. 작성자가 직접 쓴 문단은 맞춤법과 문법만 고친다.
+1. `docs/writing-voice.md`를 읽는다. "AI가 쓴 티", "그림, 시나리오, 화면 문구", "영어판", "교정 기록"은 끝까지 읽는다.
+2. 글을 쓴다. 본문뿐 아니라 frontmatter `description`, `Figure` 제목·`note`, 시나리오·데이터 파일, 공통 UI 문구까지 같은 기준으로 점검한다. 작성자가 직접 쓴 문단은 맞춤법과 문법만 고친다.
 3. 검사한다. 글을 Edit·Write로 고치면 hook(`.claude/hooks/voice-lint.sh`)이 알아서 돌린다.
    직접 돌릴 때는 아래 명령을 쓴다.
 
    ```bash
-   ~/.agents/skills/habit/skills/humanize/scripts/lint-ko.sh --rules docs/writing-voice.rules.txt --no-block <파일>
+   ~/.agents/skills/habit/skills/humanize/scripts/lint-ko.sh --rules docs/writing-voice.rules.txt --no-block <한국어 파일>
    ```
 
-4. 정규식이 못 잡는 규칙(짧은 대비, 추상적인 이유 한 줄, 은유, 반복)은 "AI가 쓴 티" 목록을
-   옆에 두고 문단마다 다시 읽어서 찾는다.
-5. 일반적인 번역투·한자어 검사는 `habit:humanize`가 맡는다. 두 기준이 부딪히면 이 저장소의
+4. 영어판이 있는 글은 한국어 변경을 영어판(`i18n/en/...`, `*.en.ts`, `i18n/en/code.json`)에도 동기화하고, `docs/writing-voice.md`의 "영어판" 기준과 아래 명령으로 검사한다.
+
+   ```bash
+   ~/.agents/skills/habit/skills/humanize/scripts/lint-ko.sh --rules docs/writing-voice.en.rules.txt --no-block <영어 파일>
+   ```
+
+5. 정규식이 못 잡는 규칙(짧은 대비, 추상적인 이유 한 줄, 은유, 반복, 화면과 대사의 사실 일치)은 "AI가 쓴 티"와 해당 절을 옆에 두고 문단마다 다시 읽어서 찾는다.
+6. 일반적인 번역투·한자어 검사는 `habit:humanize`가 맡는다. 두 기준이 부딪히면 이 저장소의
    `docs/writing-voice.md`를 따른다.
 
 ## 교정을 기록할 때

@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
-# PostToolUse(Edit|Write): 한국어 글을 고치면 docs/writing-voice.rules.txt로 검사한다.
+# PostToolUse(Edit|Write): 한국어·영어 글과 시나리오·UI 문구를 고치면
+# docs/writing-voice.rules.txt 또는 docs/writing-voice.en.rules.txt로 검사한다.
 # 걸린 줄이 있으면 exit 2로 Claude에게 돌려준다. 검사 도구가 없으면 조용히 지나간다.
 set -uo pipefail
 
 ROOT="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 LINT="$HOME/.agents/skills/habit/skills/humanize/scripts/lint-ko.sh"
-RULES="$ROOT/docs/writing-voice.rules.txt"
 
 FILE=$(jq -r '.tool_input.file_path // empty' 2>/dev/null) || exit 0
 case "$FILE" in
-  "$ROOT"/blog/*.md|"$ROOT"/blog/*.mdx|"$ROOT"/game/*.md|"$ROOT"/game/*.mdx) ;;
+  "$ROOT"/i18n/en/docusaurus-plugin-content-blog/*.md|\
+  "$ROOT"/i18n/en/docusaurus-plugin-content-blog/*.mdx|\
+  "$ROOT"/src/code-snippet/*.en.ts|\
+  "$ROOT"/i18n/en/code.json)
+    RULES="$ROOT/docs/writing-voice.en.rules.txt"
+    ;;
+  "$ROOT"/blog/*.md|\
+  "$ROOT"/blog/*.mdx|\
+  "$ROOT"/game/*.md|\
+  "$ROOT"/game/*.mdx|\
+  "$ROOT"/src/code-snippet/aiChatSimulator/scenarios/*.ts|\
+  "$ROOT"/src/code-snippet/promptCache/data.ts|\
+  "$ROOT"/src/pages/ai-guide/index.tsx)
+    RULES="$ROOT/docs/writing-voice.rules.txt"
+    ;;
   *) exit 0 ;;
 esac
 [[ -x "$LINT" && -r "$RULES" && -r "$FILE" ]] || exit 0

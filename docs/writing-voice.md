@@ -193,6 +193,30 @@ hmos.dev 글의 독자, 말투, 문장을 정한다. 형식(뼈대, 출처, 그�
    - ❌ 먼저 subagent 없이 한 채팅에서 조사를 시켜봅시다.
    - ✅ 먼저 평소처럼 AI에게 조사를 시켜봅니다.
 
+## 그림, 시나리오, 화면 문구
+
+- 본문뿐 아니라 frontmatter `description`, `Figure` 제목(`title`), 그림 아래 설명(`note`), 범례·막대·태그 라벨, 공통 UI 문구(`translate()` 기본 메시지), 시리즈 안내 페이지(`/ai-guide`)도 같은 말투(`~습니다`체)와 용어, "AI가 쓴 티" 규칙을 따른다. 시뮬레이터 속 등장인물과 AI의 대사만 예외다.
+- **화면과 대사의 사실 일치:** 시뮬레이터의 AI 응답은 화면에서 실제로 일어난 일과 도구 결과에 있는 사실만 말한다. 화면의 표가 바뀌지 않았는데 "표를 고쳤습니다"라고 답하거나, 파일·도구 읽기 결과에 없는 회사나 숫자를 AI 응답에서 지어낸 것처럼 말하지 않는다.
+- **대상에 맞는 이름:** `.txt` 안내문이나 일반 문서를 힌트·설명에서 "코드"라고 부르지 않는다.
+- **그림 `note`에도 해명·방어 문구를 두지 않는다:** "전체로 읽은 양은 줄지 않습니다", "막대의 길이는 설명을 위해 정해 둔 값입니다", "숫자는 그림에 맞춰 넣은 예시입니다"처럼 본문에서 빼는 단서와 해명(규칙 11, 13, 20)은 그림 `note`나 코드 블록 앞에도 적지 않는다.
+- **같은 상태는 같은 라벨:** 한 그림이나 연결된 그림의 범례, 막대 안 문구, 요약 태그에서 같은 상태(예: `캐시 저장`, `캐시 없음`, `캐시 hit`)를 다른 말(`다시 저장`, `대화 전체를 다시 저장`)로 섞어 쓰지 않는다.
+- **안내·상태 문구의 주어:** 대사가 아닌 화면 라벨·카운터·접근성 이름에도 누가 하는 일인지 적는다(예: "만든 웹 페이지" 대신 "AI가 만든 웹 페이지", "묻지 않고 한 일" 대신 "AI가 승인 없이 한 일").
+
+## 영어판
+
+- **한국어판과 내용·구조 동기화:** 한국어 글을 고치거나 작성자가 본문을 다시 쓰면 대응하는 영어 글(`i18n/en/docusaurus-plugin-content-blog/`), 영어 시나리오·데이터(`*.en.ts`), 공통 번역(`i18n/en/code.json`)도 함께 맞춘다. frontmatter `description`, 질문·정리·Answer, 표의 행(한국어에서 지운 행이 영어에 남지 않게), `Figure` 제목과 `note`, 시나리오의 사실관계를 같이 갱신한다.
+- **현지화는 유지하고 사실관계는 맞춘다:** 존댓말 규칙을 `formal tone`으로, 원·억 단위를 `$`·`millions`로, 한국 회사·파일 이름을 `Client A`/`Client B`와 영어 파일명으로 바꾼 현지화는 유지하되, 도구 실행 결과와 AI 응답의 데이터는 서로 맞아야 한다.
+- **영어에서도 "AI가 쓴 티"(규칙 1~21)를 그대로 피한다:**
+  - 짧은 두 문장 대비·단정("These are not real AI responses. The scenario is scripted.", "The AI said it was done. But the page did not work.") 대신 이유와 결과를 한 문장으로 잇는다(규칙 1, 3, 15).
+  - 분열문("What goes down is...", "The one who copied the mail was me.") 대신 주어부터 순서대로 쓴다(규칙 2).
+  - 빈 예고("Let's look at what the skill did on this screen in three parts.", "One caveat:")는 빼고 할 말을 바로 쓴다(규칙 5).
+  - 추상 비유("reaches the outside", "sit between", "Who the repeating part goes through", "drove the growth", "takes the place of") 대신 실제 동작과 평이한 말(`external services`, `When I check vs. when the AI checks for itself`, `Sales grew alongside...`)을 쓴다(규칙 4, 7).
+  - 그림 속 단계·개수 재나열("In its four steps, the AI read 10 files, created 1 and edited 8.", "0 approvals pressed")과 경구식 마무리("Reading and writing files is the basis of an AI agent.", "This is where an AI agent starts: ...")를 피하고 독자가 얻는 변화로 맺는다(규칙 17, 18).
+  - 여러 제품의 공통 동작은 제품별로 문장을 쪼개지 않고(`ChatGPT says ..., and Claude says ...`) 하나로 묶어 쓴다(규칙 19).
+  - 쓰기 전 상태를 "without a skill", "without checking", "without an instruction file"로 에둘러 쓰지 않고 "as usual"이나 실제로 하는 행동("Typing the rules into every chat by hand")으로 바로 쓴다(규칙 21).
+  - 한국어 "~라고 합니다"를 "According to X, ... is said to ..."처럼 수동태로 거듭 직역하지 않는다. 출처(`<Cite />`나 `According to X`, `X docs explain that ...`)를 밝혔으면 능동태 현재형으로 간결하게 쓴다.
+  - 영어 AI 상투어(`delve`, `crucial`, `pivotal`, `seamless`, `effortlessly`, `game-changer`, `streamline`, `moreover`, `furthermore`)와 문단마다 남발하는 em-dash(`—`)를 피한다.
+
 ## 교정 기록
 
 작성자가 고친 문장을 날짜순으로 쌓는다. 같은 종류가 두 번 나오면 위 "AI가 쓴 티"에 규칙으로 올리고, 정규식으로 잡을 수 있으면 [writing-voice.rules.txt](writing-voice.rules.txt)에도 더한다.

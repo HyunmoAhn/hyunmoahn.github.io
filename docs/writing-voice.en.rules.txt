@@ -1,0 +1,20 @@
+# hmos.dev 영어판 문체 규칙 사전
+#
+# docs/writing-voice.md의 "영어판" 가운데 정규식으로 잡을 수 있는 것만 둔다.
+# .claude/hooks/voice-lint.sh가 영어 글·시나리오·번역 파일을 고칠 때마다 이 사전으로 검사한다.
+#
+#   id|||등급|||정규식|||바꿀 말|||왜
+#
+# 구분자는 파이프 세 개다. 등급: E = 거의 항상 고친다 / W = 맥락 보고 판단한다
+# 정규식은 Perl 문법, UTF-8, 줄 단위다.
+
+en-cite-parens|||E|||\(\s*<Cite\b|||괄호 제거: <Cite to={refs.키} />|||Cite는 첫 등장에 괄호를 자동 생성하므로 수동 괄호를 쓰지 않는다
+en-is-said-to|||W|||(?i)\bis said to\b|||According to X / X docs say that ... (능동태)|||"~라고 합니다" 직역 수동태("is said to")를 피한다
+en-meta-excuse|||E|||(?i)(made to match the figure|bar lengths are set for the explanation|numbers are examples made)|||(지운다)|||규칙 11, 20. 그림·예시 수치 해명 문구를 넣지 않는다
+en-skill-read|||W|||(?i)\breads? the (same )?skill\b(?!['’]s\b)|||uses the skill|||용어. AI가 스킬로 일하는 것은 "read a skill"이 아니라 "use a skill" (스킬의 내용을 읽을 때는 예외)
+en-outside-metaphor|||W|||(?i)\b(reaches? the outside|changes? the outside)\b|||external services / outside your computer|||규칙 4, 7. 추상 비유("the outside") 대신 구체적인 말을 쓴다
+en-step-recount|||W|||(?i)\bIn its (two|three|four|five|six|seven|eight|nine|ten|\d+) steps,|||그림의 단계 수를 다시 세지 않고 의미를 쓴다|||규칙 17. 그림이 보여 준 단계 수를 본문에서 다시 세지 않는다
+en-zero-count|||W|||(?i)\b0 approvals pressed\b|||No manual approvals needed|||규칙 17. "0번" 같은 숫자 나열 대신 무슨 뜻인지로 쓴다
+en-ai-buzzwords|||W|||(?i)\b(delve|crucial|pivotal|seamless|effortlessly|game-changer|streamline|moreover|furthermore)\b|||평이한 일상 영어 단어로 바꾼다|||영어 AI 상투어를 피한다
+en-one-caveat|||W|||(?i)\bOne caveat:|||That said, / Of course,|||영어 AI식 상투 전환("One caveat:")을 피한다
+en-signpost-parts|||W|||(?i)Let's look at [^.]{1,50} in (two|three|four|\d+) parts\.|||(지운다)|||규칙 5. 절 구성을 예고만 하는 문장은 지운다

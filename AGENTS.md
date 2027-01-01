@@ -41,7 +41,9 @@ Node 버전은 `.nvmrc`, 패키지 매니저는 pnpm이다.
 - 새 글은 본문부터 쓰지 않는다. writing-style.md의 "쓰기 전에 구조부터"에 따라 구조를 먼저 보여 주고, 사용자가 동의한 뒤에 본문을 쓴다. 구조가 바뀌지 않는 작은 수정은 예외다.
 - 근거로 삼은 글은 일반 링크 대신 `Cite`로 달고 `## Reference`는 `<References refs={refs} />`로 쓴다. 번호는 직접 적지 않는다. 자세한 규칙은 writing-style.md의 "출처"에 있다.
 - 작성자가 문장을 고쳐 주거나 어색하다고 짚으면, 글을 고친 뒤 그 교정을 `docs/writing-voice.md`의 "교정 기록"에 더한다. 절차는 `.claude/skills/blog-voice/SKILL.md`에 있다. 문체가 아닌 교정(사실, 그림, 구조)은 기록하지 않는다.
+- 문체 지침(`docs/writing-voice.md`)은 본문뿐 아니라 frontmatter `description`, `Figure` 제목·`note`·라벨, 시나리오 대사(`scenarios/*.ts`), 공통 UI 문구(`translate()`), `/ai-guide` 설명에도 함께 적용한다.
 - `blog/`에 새 글을 쓰면 영어판이 필요한지 사용자에게 확인한다. 지금 공개된 `blog/` 글은 모두 영어판이 있다.
+- 영어판이 있는 글을 고치거나 작성자가 한국어 본문을 다시 쓰면, 대응하는 영어 글(`i18n/en/docusaurus-plugin-content-blog/`), 영어 시나리오·데이터(`*.en.ts`), `i18n/en/code.json`의 내용·구조·문체도 함께 맞춘다.
 
 ## 지켜야 할 것
 
